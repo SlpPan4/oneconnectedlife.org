@@ -3,9 +3,9 @@
   <div class="flex justify-between items-center">
     <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
     <div class="flex gap-1 text-sm">
-      <%= link_to "Practice", root_path(mode: "practice"),
+      <%= link_to "Practice", promises_root_path(mode: "practice"),
             class: "px-3 py-1.5 rounded-full border #{@mode == 'practice' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}" %>
-      <%= link_to "Real", root_path(mode: "real"),
+      <%= link_to "Real", promises_root_path(mode: "real"),
             class: "px-3 py-1.5 rounded-full border #{@mode == 'real' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}" %>
     </div>
   </div>
