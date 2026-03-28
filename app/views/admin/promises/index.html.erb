@@ -1,0 +1,68 @@
+<%= turbo_stream_from "admin_promises" %>
+
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold text-gray-900">Promises</h1>
+
+  <div class="flex gap-2 flex-wrap">
+    <%= link_to "All", admin_promises_path, class: "text-xs px-3 py-1.5 rounded-lg #{params[:status].blank? ? 'bg-blue-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'}" %>
+    <% %w[offered active fulfilled_pending satisfied cancelled lapsed].each do |status| %>
+      <%= link_to status.humanize, admin_promises_path(status: status), class: "text-xs px-3 py-1.5 rounded-lg #{params[:status] == status ? 'bg-blue-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'}" %>
+    <% end %>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 border-b border-gray-200">
+        <tr>
+          <% [
+            ["Title", "title"],
+            ["Performer", "performer"],
+            ["Customer", "customer"],
+            ["Status", "status"],
+            ["Created", "created_at"],
+            ["Deadline", "deadline"],
+            ["Type", "promise_type"],
+          ].each do |label, column| %>
+            <% next_direction = (@sort_column == column && @sort_direction == "asc") ? "desc" : "asc" %>
+            <th class="text-left px-4 py-3 font-medium text-gray-600">
+              <%= link_to admin_promises_path(sort: column, direction: next_direction, status: params[:status]), class: "hover:text-gray-900 inline-flex items-center gap-1" do %>
+                <%= label %>
+                <% if @sort_column == column %>
+                  <span class="text-blue-600"><%= @sort_direction == "asc" ? "\u2191" : "\u2193" %></span>
+                <% end %>
+              <% end %>
+            </th>
+          <% end %>
+          <th class="text-right px-4 py-3 font-medium text-gray-600">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @promises.each do |promise| %>
+          <% fake = promise.customer.bot? || promise.performer.bot? %>
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3">
+              <%= link_to promise.title, admin_promise_path(promise), class: "font-medium text-gray-900 hover:text-blue-600" %>
+            </td>
+            <td class="px-4 py-3"><%= link_to promise.performer.display_name, admin_user_path(promise.performer), class: "text-gray-900 hover:text-blue-600" %></td>
+            <td class="px-4 py-3"><%= link_to promise.customer.display_name, admin_user_path(promise.customer), class: "text-gray-900 hover:text-blue-600" %></td>
+            <td class="px-4 py-3">
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600"><%= promise.status %></span>
+            </td>
+            <td class="px-4 py-3 text-gray-600"><%= promise.created_at.to_date %></td>
+            <td class="px-4 py-3 text-gray-600"><%= format_datetime(promise.deadline) %></td>
+            <td class="px-4 py-3">
+              <% if fake %>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Practice</span>
+              <% else %>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700">Real</span>
+              <% end %>
+            </td>
+            <td class="px-4 py-3 text-right">
+              <%= link_to "Edit", edit_admin_promise_path(promise), class: "text-xs text-blue-600 hover:text-blue-800" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

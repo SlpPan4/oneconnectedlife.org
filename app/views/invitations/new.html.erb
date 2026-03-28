@@ -1,0 +1,32 @@
+<div class="mx-auto max-w-lg">
+  <h1 class="text-2xl font-bold text-gray-900 mb-6">Invite a Friend</h1>
+
+  <p class="text-sm text-gray-600 mb-6">Invite someone to be your mutual accountability partner. When they sign up, you'll automatically be connected — each able to make and accept promises with the other.</p>
+
+  <%= form_with model: @invitation, url: invitations_path, class: "space-y-4" do |f| %>
+    <% if @invitation.errors.any? %>
+      <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+        <ul class="list-disc list-inside text-sm">
+          <% @invitation.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div>
+      <%= f.label :name, "Friend's name", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :name, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true, placeholder: "Their name" %>
+    </div>
+
+    <div>
+      <%= f.label :email, "Friend's email", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.email_field :email, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true, placeholder: "friend@example.com" %>
+    </div>
+
+    <div class="flex gap-3">
+      <%= f.submit "Send invitation", class: "bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
+      <%= link_to "Cancel", customer_relationships_path, class: "py-2 px-4 text-gray-500 hover:text-gray-700" %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,53 @@
+# == Schema Information
+#
+# Table name: users
+#
+#  id                             :integer          not null, primary key
+#  admin                          :boolean          default(FALSE), not null
+#  bot                            :boolean          default(FALSE), not null
+#  coach_approved                 :boolean          default(FALSE), not null
+#  coach_requested_at             :datetime
+#  email_address                  :string           not null
+#  end_of_day_hour                :integer          default(18), not null
+#  estimated_promise_keeping_rate :integer
+#  name                           :string           not null
+#  onboarding_completed           :boolean          default(FALSE), not null
+#  onboarding_phase               :string
+#  password_digest                :string           not null
+#  promise_definition             :text
+#  provider                       :string
+#  satisfaction_target            :integer          default(85), not null
+#  timezone                       :string           default("UTC"), not null
+#  uid                            :string
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#
+# Indexes
+#
+#  index_users_on_email_address     (email_address) UNIQUE
+#  index_users_on_provider_and_uid  (provider,uid) UNIQUE
+#
+FactoryBot.define do
+  factory :user do
+    name { Faker::Name.name }
+    sequence(:email_address) { |n| "user#{n}@example.com" }
+    password { "password123" }
+    password_confirmation { "password123" }
+    onboarding_completed { true }
+
+    trait :admin do
+      admin { true }
+    end
+
+    trait :bot do
+      name { "Fernando Flores" }
+      email_address { "fernando@promisetracker.bot" }
+      bot { true }
+      onboarding_completed { true }
+    end
+
+    trait :new_user do
+      onboarding_completed { false }
+    end
+  end
+end

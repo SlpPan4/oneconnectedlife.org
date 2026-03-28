@@ -1,0 +1,185 @@
+class ModuleDefinition
+  DEFINITIONS = {
+    promise_tracker: {
+      name: "Promise Tracker",
+      description: "Track promises with integrity. Learn what a promise really is, make them to real people, and build a track record.",
+      path: "/promises",
+      visibility: :public,
+      access_type: :join,
+      icon: "clipboard-check"
+    },
+    action_game: {
+      name: "The Action Game",
+      description: "Gamify focused work with 30-minute action blocks. Commit, focus, review, relax.",
+      path: "/actions",
+      visibility: :public,
+      access_type: :join,
+      icon: "play-circle"
+    },
+    connection_games: {
+      name: "Connection Games",
+      description: "Structured games for authentic human connection. In-person and online.",
+      path: "/games",
+      visibility: :public,
+      access_type: :join,
+      icon: "users"
+    },
+    friends_on_call: {
+      name: "Friends On Call",
+      description: "Peer-to-peer support. Declare your availability, reach out when you need someone.",
+      path: "/friends",
+      visibility: :public,
+      access_type: :join,
+      icon: "phone"
+    },
+    missing_manual: {
+      name: "Missing Manual",
+      description: "Structured self-disclosure. Answer frontloading questions and share your manual with people you trust.",
+      path: "/manual",
+      visibility: :public,
+      access_type: :join,
+      icon: "book-open"
+    },
+    authentic_dating_club: {
+      name: "Authentic Dating Club",
+      description: "Values-aligned dating. Apply to join a curated community.",
+      path: "/dating",
+      visibility: :public,
+      access_type: :apply,
+      icon: "heart"
+    },
+    ocl_coaching: {
+      name: "One Connected Life Coaching",
+      description: "Life coaching grounded in connection, integrity, and alignment.",
+      path: "/coaching",
+      visibility: :public,
+      access_type: :apply,
+      icon: "compass"
+    },
+    authentic_poetry: {
+      name: "Authentic Poetry",
+      description: "Poetry as duende practice. Read, write, and explore.",
+      path: "/poetry",
+      visibility: :public,
+      access_type: :apply,
+      icon: "feather"
+    },
+    proflow: {
+      name: "ProFlow",
+      description: "Productivity coaching using Actions, Promises, Planning Game, GTD, and Atomic Habits.",
+      path: "/proflow",
+      visibility: :hidden,
+      access_type: :accept,
+      icon: "zap"
+    },
+    authentic_embrace: {
+      name: "Authentic Embrace",
+      description: "Dance and teaching dance with authenticity.",
+      path: "/embrace",
+      visibility: :hidden,
+      access_type: :accept,
+      icon: "music"
+    },
+    programmer_happiness: {
+      name: "Programmer Happiness Project",
+      description: "Happiness and fulfillment for developers.",
+      path: "/programmer-happiness",
+      visibility: :hidden,
+      access_type: :accept,
+      icon: "code"
+    },
+    cobalt: {
+      name: "CoBALT",
+      description: "Community Building And Leadership Training. Facilitator training and leadership development.",
+      path: "/cobalt",
+      visibility: :hidden,
+      access_type: :accept,
+      icon: "award"
+    },
+    subtle_energy: {
+      name: "Subtle Energy",
+      description: "Moving chi. Coaching and practice.",
+      path: "/subtle-energy",
+      visibility: :hidden,
+      access_type: :accept,
+      icon: "wind"
+    },
+    grey_list: {
+      name: "The Grey List",
+      description: "Mediation for accused community leaders. An alternative to cancellation.",
+      path: "/grey-list",
+      visibility: :hidden,
+      access_type: :accept,
+      icon: "shield"
+    },
+    before_you_leave: {
+      name: "Before You Leave",
+      description: "Support with radical honesty.",
+      path: "/before-you-leave",
+      visibility: :hidden,
+      access_type: nil,
+      icon: "sun"
+    }
+  }.freeze
+
+  attr_reader :key, :name, :description, :path, :visibility, :access_type, :icon
+
+  def initialize(key)
+    attrs = DEFINITIONS.fetch(key)
+    @key = key
+    @name = attrs[:name]
+    @description = attrs[:description]
+    @path = attrs[:path]
+    @visibility = attrs[:visibility]
+    @access_type = attrs[:access_type]
+    @icon = attrs[:icon]
+  end
+
+  def public?
+    visibility == :public
+  end
+
+  def hidden?
+    visibility == :hidden
+  end
+
+  def joinable?
+    access_type == :join
+  end
+
+  def requires_application?
+    access_type == :apply
+  end
+
+  def invite_only?
+    access_type == :accept
+  end
+
+  def requires_payment?
+    access_type == :unlock
+  end
+
+  def available?
+    access_type.present?
+  end
+
+  class << self
+    def all
+      DEFINITIONS.keys.map { |key| new(key) }
+    end
+
+    def public_modules
+      all.select(&:public?)
+    end
+
+    def find(key)
+      key = key.to_sym
+      raise ArgumentError, "Unknown module: #{key}" unless DEFINITIONS.key?(key)
+      new(key)
+    end
+
+    def keys
+      DEFINITIONS.keys
+    end
+  end
+end

@@ -1,0 +1,72 @@
+<div class="mx-auto max-w-2xl space-y-6">
+  <nav class="text-sm text-gray-500">
+    <%= link_to "Dashboard", root_path, class: "hover:text-gray-700" %> <span class="mx-1">/</span>
+    <%= link_to @promise.title, promise_path(@promise), class: "hover:text-gray-700" %> <span class="mx-1">/</span>
+    <span class="text-gray-900">Renegotiate</span>
+  </nav>
+
+  <h1 class="text-2xl font-bold text-gray-900">Request Renegotiation</h1>
+
+  <%= form_with url: propose_renegotiation_promise_path(@promise), method: :patch, class: "space-y-4" do |f| %>
+    <div class="grid grid-cols-2 gap-3 mb-2">
+      <p class="text-xs font-medium text-gray-400">Current</p>
+      <p class="text-xs font-medium text-purple-500">Proposed</p>
+    </div>
+
+    <div>
+      <p class="text-sm font-medium text-gray-700 mb-1">Title</p>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-gray-100 rounded-lg p-2 text-sm text-gray-400 line-through"><%= @promise.title %></div>
+        <%= f.text_field :title, value: @promise.title, class: "rounded-lg border border-amber-400 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm px-3 py-2" %>
+      </div>
+    </div>
+
+    <div>
+      <p class="text-sm font-medium text-gray-700 mb-1">Conditions of satisfaction</p>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-gray-100 rounded-lg p-2 text-sm text-gray-400 line-through whitespace-pre-wrap"><%= @promise.conditions_of_satisfaction %></div>
+        <%= f.text_area :conditions_of_satisfaction, value: @promise.conditions_of_satisfaction, rows: 3, class: "rounded-lg border border-amber-400 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm px-3 py-2" %>
+      </div>
+    </div>
+
+    <div>
+      <p class="text-sm font-medium text-gray-700 mb-1">Due date</p>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-gray-100 rounded-lg p-2 text-sm text-gray-400 line-through"><%= format_datetime(@promise.deadline) %></div>
+        <div class="flex items-center gap-2">
+          <%= f.datetime_local_field :deadline, value: @promise.deadline.in_time_zone.strftime("%Y-%m-%dT%H:%M"), class: "flex-1 rounded-lg border border-amber-400 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm" %>
+          <span class="text-xs text-gray-400 shrink-0"><%= Time.zone.name %></span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <%= f.label :note, "Note (optional)", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_area :note, rows: 1, class: "w-full rounded-lg border border-amber-400 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm px-3 py-2" %>
+    </div>
+
+    <div class="flex gap-3">
+      <%= f.submit "Request Renegotiation", class: "bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 cursor-pointer text-sm font-medium" %>
+      <%= link_to "Cancel", promise_path(@promise), class: "px-4 py-2 text-gray-500 hover:text-gray-700 text-sm font-medium" %>
+    </div>
+  <% end %>
+
+  <%# History %>
+  <div class="bg-white rounded-lg border border-gray-200 p-5">
+    <h2 class="text-sm font-semibold text-gray-800 mb-3">History</h2>
+    <div class="space-y-3">
+      <% @promise.versions.includes(:actor).order(:version_number).each do |v| %>
+        <div class="flex gap-3 text-sm">
+          <div class="text-gray-400 text-xs whitespace-nowrap pt-0.5"><%= format_time_short(v.created_at) %></div>
+          <div>
+            <span class="font-medium text-gray-900"><%= v.actor.display_name %></span>
+            <span class="text-gray-600"><%= v.action.humanize.downcase %></span>
+            <% if v.note.present? %>
+              <span class="text-gray-500">- "<%= v.note %>"</span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

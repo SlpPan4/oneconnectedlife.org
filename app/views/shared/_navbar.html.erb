@@ -1,0 +1,80 @@
+<nav class="bg-white shadow-sm border-b border-gray-200" data-controller="toggle">
+  <div class="container mx-auto max-w-6xl px-4">
+    <div class="flex justify-between items-center h-16">
+      <div class="flex items-center gap-6">
+        <%= link_to "One Connected Life", root_path, class: "text-xl font-bold text-gray-900" %>
+        <% if authenticated? %>
+          <div class="hidden md:flex items-center gap-4">
+            <%= link_to "Promises", promises_root_path, class: "text-sm text-gray-600 hover:text-gray-900" %>
+            <%= link_to "Modules", modules_path, class: "text-sm text-gray-600 hover:text-gray-900" %>
+          </div>
+        <% end %>
+      </div>
+
+      <% if authenticated? %>
+        <%# Desktop nav %>
+        <div class="hidden md:flex items-center gap-4">
+          <% unread_count = Current.user.notifications.unread.count %>
+          <%= link_to notifications_path, class: "relative text-gray-600 hover:text-gray-900" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
+            </svg>
+            <% if unread_count > 0 %>
+              <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center"><%= unread_count > 9 ? "9+" : unread_count %></span>
+            <% end %>
+          <% end %>
+          <%= link_to settings_path, class: "flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900" do %>
+            <%= image_tag Current.user.gravatar_url(size: 64), class: "w-8 h-8 rounded-full", alt: Current.user.display_name %>
+            <%= Current.user.display_name %>
+          <% end %>
+          <% if Current.user.onboarding_phase.present? %>
+            <%= button_to "Exit tutorial", exit_tutorial_onboarding_path, method: :post, class: "text-sm text-amber-600 hover:text-amber-800 cursor-pointer" %>
+          <% end %>
+          <% if Current.user.admin? %>
+            <%= link_to "Admin", admin_root_path, class: "text-xs bg-purple-600 text-white px-3 py-1 rounded-lg hover:bg-purple-700 font-medium" %>
+          <% end %>
+          <%= button_to "Sign out", session_path, method: :delete, class: "text-sm text-gray-500 hover:text-gray-700" %>
+        </div>
+
+        <%# Mobile hamburger %>
+        <div class="md:hidden flex items-center gap-3">
+          <% unread_count = Current.user.notifications.unread.count %>
+          <%= link_to notifications_path, class: "relative text-gray-600" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
+            </svg>
+            <% if unread_count > 0 %>
+              <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center"><%= unread_count > 9 ? "9+" : unread_count %></span>
+            <% end %>
+          <% end %>
+          <button type="button" data-action="click->toggle#toggle" class="text-gray-600 hover:text-gray-900">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      <% else %>
+        <div class="flex items-center gap-4">
+          <%= link_to "Sign in", new_session_path, class: "text-sm text-gray-600 hover:text-gray-900" %>
+          <%= link_to "Sign up", new_registration_path, class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700" %>
+        </div>
+      <% end %>
+    </div>
+
+    <%# Mobile menu (hidden by default) %>
+    <% if authenticated? %>
+      <div class="hidden md:hidden border-t border-gray-200 py-3 space-y-2" data-toggle-target="content">
+        <%= link_to "Promises", promises_root_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
+        <%= link_to "Modules", modules_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
+        <%= link_to "Settings", settings_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
+        <% if Current.user.onboarding_phase.present? %>
+          <%= button_to "Exit tutorial", exit_tutorial_onboarding_path, method: :post, class: "block text-sm text-amber-600 hover:text-amber-800 py-1 cursor-pointer" %>
+        <% end %>
+        <% if Current.user.admin? %>
+          <%= link_to "Admin", admin_root_path, class: "block text-sm text-purple-600 hover:text-purple-800 font-medium py-1" %>
+        <% end %>
+        <%= button_to "Sign out", session_path, method: :delete, class: "block text-sm text-gray-500 hover:text-gray-700 py-1" %>
+      </div>
+    <% end %>
+  </div>
+</nav>

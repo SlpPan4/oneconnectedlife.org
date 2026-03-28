@@ -1,0 +1,15 @@
+<div class="container mx-auto max-w-6xl px-4 mt-4">
+  <% if notice.present? %>
+    <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg flex justify-between items-center" role="alert" data-controller="flash">
+      <span><%= notice %></span>
+      <button type="button" data-action="click->flash#dismiss" class="text-green-600 hover:text-green-800 cursor-pointer">&times;</button>
+    </div>
+  <% end %>
+
+  <% if alert.present? %>
+    <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg flex justify-between items-center" role="alert" data-controller="flash">
+      <span><%= alert %></span>
+      <button type="button" data-action="click->flash#dismiss" class="text-red-600 hover:text-red-800 cursor-pointer">&times;</button>
+    </div>
+  <% end %>
+</div>

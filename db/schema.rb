@@ -1,0 +1,199 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
+
+ActiveRecord::Schema[8.1].define(version: 2026_03_28_120857) do
+  create_table "challenge_enrollments", force: :cascade do |t|
+    t.datetime "accepted_at", null: false
+    t.integer "challenge_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "ends_at", null: false
+    t.json "progress_data"
+    t.string "status", default: "active", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["challenge_id"], name: "index_challenge_enrollments_on_challenge_id"
+    t.index ["user_id", "challenge_id", "status"], name: "idx_enrollments_user_challenge_status"
+    t.index ["user_id"], name: "index_challenge_enrollments_on_user_id"
+  end
+
+  create_table "challenges", force: :cascade do |t|
+    t.boolean "available", default: true, null: false
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.integer "duration_days", null: false
+    t.string "name", null: false
+    t.boolean "recurring", default: false, null: false
+    t.text "reward_text"
+    t.integer "success_threshold"
+    t.integer "target_count", null: false
+    t.datetime "updated_at", null: false
+    t.string "verification_key", null: false
+    t.index ["verification_key"], name: "index_challenges_on_verification_key", unique: true
+  end
+
+  create_table "customer_relationships", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "customer_id", null: false
+    t.string "initiated_by", null: false
+    t.integer "missed_confirmations", default: 0, null: false
+    t.integer "performer_id", null: false
+    t.datetime "probation_at"
+    t.string "status", default: "pending", null: false
+    t.datetime "suspended_at"
+    t.datetime "updated_at", null: false
+    t.index ["customer_id", "performer_id"], name: "index_customer_relationships_on_customer_id_and_performer_id", unique: true
+    t.index ["customer_id"], name: "index_customer_relationships_on_customer_id"
+    t.index ["performer_id"], name: "index_customer_relationships_on_performer_id"
+  end
+
+  create_table "invitations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.datetime "expires_at", null: false
+    t.integer "inviter_id", null: false
+    t.string "name", null: false
+    t.string "status", default: "pending", null: false
+    t.string "token", null: false
+    t.datetime "updated_at", null: false
+    t.index ["inviter_id", "email"], name: "index_invitations_on_inviter_id_and_email"
+    t.index ["inviter_id"], name: "index_invitations_on_inviter_id"
+    t.index ["token"], name: "index_invitations_on_token", unique: true
+  end
+
+  create_table "module_registrations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "enabled_at", null: false
+    t.string "module_key", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id", "module_key"], name: "index_module_registrations_on_user_id_and_module_key", unique: true
+    t.index ["user_id"], name: "index_module_registrations_on_user_id"
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.string "notification_type", null: false
+    t.integer "promise_id"
+    t.datetime "read_at"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["promise_id"], name: "index_notifications_on_promise_id"
+    t.index ["user_id", "created_at"], name: "index_notifications_on_user_id_and_created_at"
+    t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
+  create_table "promise_versions", force: :cascade do |t|
+    t.string "action", null: false
+    t.integer "actor_id", null: false
+    t.text "conditions_of_satisfaction"
+    t.datetime "created_at", null: false
+    t.datetime "deadline"
+    t.text "note"
+    t.integer "promise_id", null: false
+    t.text "so_that"
+    t.string "title"
+    t.integer "version_number", null: false
+    t.index ["actor_id"], name: "index_promise_versions_on_actor_id"
+    t.index ["promise_id", "version_number"], name: "index_promise_versions_on_promise_id_and_version_number", unique: true
+    t.index ["promise_id"], name: "index_promise_versions_on_promise_id"
+  end
+
+  create_table "promises", force: :cascade do |t|
+    t.integer "cancel_proposed_by"
+    t.text "conditions_of_satisfaction", null: false
+    t.text "confirmation_note"
+    t.datetime "created_at", null: false
+    t.integer "customer_id", null: false
+    t.datetime "deadline", null: false
+    t.datetime "deadline_reminded_at"
+    t.text "decline_note"
+    t.text "fulfillment_note"
+    t.text "learning"
+    t.integer "performer_id", null: false
+    t.string "promise_type", default: "self", null: false
+    t.text "reflection"
+    t.integer "renegotiation_proposed_by"
+    t.text "so_that", null: false
+    t.string "status", default: "acceptance_pending", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.integer "version_number", default: 1, null: false
+    t.index ["customer_id", "status"], name: "index_promises_on_customer_id_and_status"
+    t.index ["customer_id"], name: "index_promises_on_customer_id"
+    t.index ["performer_id", "status"], name: "index_promises_on_performer_id_and_status"
+    t.index ["performer_id"], name: "index_promises_on_performer_id"
+    t.index ["status", "deadline"], name: "index_promises_on_status_and_deadline"
+  end
+
+  create_table "sessions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "ip_address"
+    t.datetime "updated_at", null: false
+    t.string "user_agent"
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "training_lessons", force: :cascade do |t|
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.boolean "free", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "published", default: false, null: false
+    t.string "slug"
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.string "video_url"
+    t.index ["slug"], name: "index_training_lessons_on_slug", unique: true
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.boolean "admin", default: false, null: false
+    t.boolean "bot", default: false, null: false
+    t.boolean "coach_approved", default: false, null: false
+    t.datetime "coach_requested_at"
+    t.datetime "created_at", null: false
+    t.string "email_address", null: false
+    t.integer "end_of_day_hour", default: 18, null: false
+    t.integer "estimated_promise_keeping_rate"
+    t.string "name", null: false
+    t.boolean "onboarding_completed", default: false, null: false
+    t.string "onboarding_phase"
+    t.string "password_digest", null: false
+    t.text "promise_definition"
+    t.string "provider"
+    t.integer "satisfaction_target", default: 85, null: false
+    t.string "timezone", default: "UTC", null: false
+    t.string "uid"
+    t.datetime "updated_at", null: false
+    t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
+  end
+
+  add_foreign_key "challenge_enrollments", "challenges"
+  add_foreign_key "challenge_enrollments", "users"
+  add_foreign_key "customer_relationships", "users", column: "customer_id"
+  add_foreign_key "customer_relationships", "users", column: "performer_id"
+  add_foreign_key "invitations", "users", column: "inviter_id"
+  add_foreign_key "module_registrations", "users"
+  add_foreign_key "notifications", "promises"
+  add_foreign_key "notifications", "users"
+  add_foreign_key "promise_versions", "promises"
+  add_foreign_key "promise_versions", "users", column: "actor_id"
+  add_foreign_key "promises", "users", column: "customer_id"
+  add_foreign_key "promises", "users", column: "performer_id"
+  add_foreign_key "sessions", "users"
+end

@@ -1,0 +1,47 @@
+<div class="max-w-3xl mx-auto space-y-8">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900">Basic Training</h1>
+    <p class="text-gray-600 mt-2">Learn the fundamentals of formal promises and commitment management.</p>
+  </div>
+
+  <div class="space-y-3">
+    <% @lessons.each_with_index do |lesson, i| %>
+      <% locked = lesson.locked_for?(Current.user) %>
+      <% if locked %>
+        <div class="bg-white rounded-lg border border-gray-200 p-5 flex items-center justify-between opacity-60">
+          <div class="flex items-center gap-4">
+            <span class="text-sm font-medium text-gray-400 w-6"><%= i + 1 %></span>
+            <div>
+              <p class="font-medium text-gray-500"><%= lesson.title %></p>
+              <% if lesson.video_url.present? %>
+                <p class="text-xs text-gray-400 mt-0.5">Video lesson</p>
+              <% end %>
+            </div>
+          </div>
+          <span class="text-xs font-medium text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full">Locked</span>
+        </div>
+      <% else %>
+        <%= link_to training_lesson_path(lesson), class: "block bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <span class="text-sm font-medium text-gray-400 w-6"><%= i + 1 %></span>
+              <div>
+                <p class="font-medium text-gray-900"><%= lesson.title %></p>
+                <% if lesson.video_url.present? %>
+                  <p class="text-xs text-gray-500 mt-0.5">Video lesson</p>
+                <% end %>
+              </div>
+            </div>
+            <span class="text-xs font-medium text-green-700 bg-green-50 px-2.5 py-1 rounded-full">Free</span>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @lessons.empty? %>
+    <div class="text-center py-12 text-gray-500">
+      <p>Lessons are coming soon.</p>
+    </div>
+  <% end %>
+</div>

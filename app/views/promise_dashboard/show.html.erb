@@ -1,0 +1,132 @@
+<%= turbo_stream_from "dashboard_user_#{Current.user.id}" %>
+<div class="space-y-8">
+  <div class="flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
+    <div class="flex gap-1 text-sm">
+      <%= link_to "Practice", root_path(mode: "practice"),
+            class: "px-3 py-1.5 rounded-full border #{@mode == 'practice' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}" %>
+      <%= link_to "Real", root_path(mode: "real"),
+            class: "px-3 py-1.5 rounded-full border #{@mode == 'real' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}" %>
+    </div>
+  </div>
+
+  <%# Promises awaiting my action as customer %>
+  <% if @awaiting_action.any? %>
+    <section>
+      <h2 class="text-lg font-semibold text-gray-800 mb-3">Awaiting Your Action</h2>
+      <div class="space-y-2">
+        <% @awaiting_action.each do |promise| %>
+          <%= render "promises/promise", promise: promise %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <%# Metrics %>
+  <section id="metrics-section">
+    <h2 class="text-lg font-semibold text-gray-800 mb-3">My Metrics <span class="text-sm font-normal text-gray-500">(30 days)</span></h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <%= render "metrics_card", label: "Satisfaction Rate", value: @metrics.satisfaction_rate, suffix: "%", empty_text: "No resolved promises yet" %>
+      <%= render "metrics_card", label: "Recovery Rate", value: @metrics.recovery_rate, suffix: "%", empty_text: "No resolved promises yet" %>
+      <%= render "metrics_card", label: "Active Promises", value: @metrics.active_count, suffix: "", empty_text: nil %>
+    </div>
+    <% streak = @metrics.streak_to_target(Current.user.satisfaction_target) %>
+    <% if streak && streak > 0 %>
+      <p class="text-sm text-gray-500 mt-2">Keep your next <%= streak %> promise<%= streak == 1 ? "" : "s" %> to reach your <%= Current.user.satisfaction_target %>% target.</p>
+    <% elsif @metrics.satisfaction_rate && streak == 0 %>
+      <p class="text-sm text-green-600 mt-2">You're above your <%= Current.user.satisfaction_target %>% target.</p>
+    <% end %>
+  </section>
+
+  <%# Active challenges %>
+  <% if @active_enrollments.any? %>
+    <section>
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-lg font-semibold text-gray-800">Active Challenges</h2>
+        <%= link_to "All challenges", challenges_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
+      </div>
+      <div class="space-y-3">
+        <% @active_enrollments.each do |enrollment| %>
+          <%= render "challenges/challenge_progress", enrollment: enrollment %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <%# Post-tutorial challenge offer %>
+  <% if Current.user.onboarding_completed? && @active_enrollments.empty? && Current.user.challenge_enrollments.empty? %>
+    <% sprint = Challenge.find_by(verification_key: "fifteen_in_seven") %>
+    <% if sprint&.available? %>
+      <section>
+        <div class="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-5">
+          <h3 class="font-semibold text-gray-900 mb-1">Ready for a real challenge?</h3>
+          <p class="text-sm text-gray-600 mb-3">Make 15 promises in 7 days — keep 13. There's a surprise if you make it.</p>
+          <%= button_to "Accept challenge", enroll_challenge_path(sprint), method: :post, class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
+        </div>
+      </section>
+    <% end %>
+  <% end %>
+
+  <%# Promises list with filter %>
+  <section data-controller="promise-filter" data-promise-filter-default-value="active">
+    <div class="flex justify-between items-center mb-3">
+      <div class="flex items-center gap-3">
+        <h2 class="text-lg font-semibold text-gray-800">My Promises</h2>
+        <div class="flex gap-1 text-xs">
+          <button data-action="click->promise-filter#filter" data-promise-filter-status-param="active"
+                  class="px-2.5 py-1 rounded-full border cursor-pointer"
+                  data-promise-filter-target="filterBtn">In Progress</button>
+          <button data-action="click->promise-filter#filter" data-promise-filter-status-param="all"
+                  class="px-2.5 py-1 rounded-full border cursor-pointer"
+                  data-promise-filter-target="filterBtn">All</button>
+        </div>
+      </div>
+      <%= link_to "New Promise", new_promise_path, id: "new-promise-btn", class: "text-sm bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700" %>
+    </div>
+    <% if @all_promises.any? %>
+      <div class="space-y-2">
+        <% @all_promises.each do |promise| %>
+          <div data-promise-filter-target="promise"
+               data-status="<%= promise.status.in?(%w[satisfied cancelled lapsed declined]) ? 'resolved' : 'active' %>">
+            <%= render "promises/promise", promise: promise %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-500 text-sm">No promises yet. <%= link_to "Create one", new_promise_path, class: "text-blue-600 hover:text-blue-800" %>.</p>
+    <% end %>
+  </section>
+
+  <%# Customer view: my clients %>
+  <% if @client_summaries&.any? %>
+    <section>
+      <h2 class="text-lg font-semibold text-gray-800 mb-3">My Performers</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <% @client_summaries.each do |summary| %>
+          <div class="bg-white rounded-lg border border-gray-200 p-4">
+            <div class="flex justify-between items-start mb-3">
+              <span class="font-medium text-gray-900"><%= summary[:performer].display_name %></span>
+              <span class="text-xs text-gray-500"><%= summary[:active_count] %> active</span>
+            </div>
+            <div class="flex gap-4 text-sm">
+              <div>
+                <span class="text-gray-500">Satisfaction:</span>
+                <span class="font-medium"><%= summary[:satisfaction_rate] ? "#{summary[:satisfaction_rate]}%" : "N/A" %></span>
+              </div>
+              <div>
+                <span class="text-gray-500">Recovery:</span>
+                <span class="font-medium"><%= summary[:recovery_rate] ? "#{summary[:recovery_rate]}%" : "N/A" %></span>
+              </div>
+            </div>
+            <% if summary[:relationship].on_probation? %>
+              <div class="mt-2">
+                <span class="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">On Probation</span>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+</div>

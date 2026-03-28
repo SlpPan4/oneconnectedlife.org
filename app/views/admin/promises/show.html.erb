@@ -1,0 +1,39 @@
+<div class="mx-auto max-w-2xl space-y-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-xl font-bold text-gray-900"><%= @promise.title %></h1>
+    <div class="flex gap-2">
+      <%= link_to "Edit", edit_admin_promise_path(@promise), class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700" %>
+      <%= button_to "Delete", admin_promise_path(@promise), method: :delete, class: "text-sm bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 cursor-pointer", data: { turbo_confirm: "Permanently delete this promise?" } %>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-5 space-y-3 text-sm">
+    <p><strong>Status:</strong> <%= @promise.status %></p>
+    <p><strong>Performer:</strong> <%= link_to @promise.performer.display_name, admin_user_path(@promise.performer), class: "text-blue-600 hover:text-blue-800" %></p>
+    <p><strong>Customer:</strong> <%= link_to @promise.customer.display_name, admin_user_path(@promise.customer), class: "text-blue-600 hover:text-blue-800" %></p>
+    <p><strong>Conditions:</strong> <%= @promise.conditions_of_satisfaction %></p>
+    <p><strong>So that:</strong> <%= @promise.so_that %></p>
+    <p><strong>Deadline:</strong> <%= format_datetime_long(@promise.deadline) %></p>
+    <p><strong>Version:</strong> <%= @promise.version_number %></p>
+  </div>
+
+  <section>
+    <h2 class="text-sm font-semibold text-gray-800 mb-3">Version History</h2>
+    <div class="space-y-2">
+      <% @versions.each do |v| %>
+        <div class="bg-white rounded-lg border border-gray-200 px-4 py-2 flex gap-3 text-sm">
+          <span class="text-gray-400 text-xs whitespace-nowrap pt-0.5"><%= format_time_short(v.created_at) %></span>
+          <div>
+            <span class="font-medium text-gray-900"><%= v.actor.display_name %></span>
+            <span class="text-gray-600"><%= v.action.humanize.downcase %></span>
+            <% if v.note.present? %>
+              <span class="text-gray-500">- "<%= v.note %>"</span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <p><%= link_to "Back to promises", admin_promises_path, class: "text-sm text-gray-500 hover:text-gray-700" %></p>
+</div>

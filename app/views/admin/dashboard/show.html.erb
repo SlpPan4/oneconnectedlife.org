@@ -1,0 +1,56 @@
+<div class="space-y-8">
+  <h1 class="text-2xl font-bold text-gray-900">Admin</h1>
+
+  <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <p class="text-sm text-gray-500">Users</p>
+      <p class="text-2xl font-bold text-gray-900"><%= @user_count %></p>
+    </div>
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <p class="text-sm text-gray-500">Promises</p>
+      <p class="text-2xl font-bold text-gray-900"><%= @promise_count %></p>
+    </div>
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <p class="text-sm text-gray-500">Active</p>
+      <p class="text-2xl font-bold text-gray-900"><%= @active_promise_count %></p>
+    </div>
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <p class="text-sm text-gray-500">Satisfied</p>
+      <p class="text-2xl font-bold text-gray-900"><%= @satisfied_count %></p>
+    </div>
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <p class="text-sm text-gray-500">Lapsed</p>
+      <p class="text-2xl font-bold text-gray-900"><%= @lapsed_count %></p>
+    </div>
+  </div>
+
+  <div class="flex gap-4">
+    <%= link_to "Promises", admin_promises_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm" %>
+    <%= link_to "Users", admin_users_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm" %>
+    <%= link_to "Module Registrations", admin_module_registrations_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm" %>
+  </div>
+
+  <section>
+    <h2 class="text-lg font-semibold text-gray-800 mb-3">Recent Users</h2>
+    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="text-left px-4 py-3 font-medium text-gray-600">Name</th>
+            <th class="text-left px-4 py-3 font-medium text-gray-600">Email</th>
+            <th class="text-left px-4 py-3 font-medium text-gray-600">Joined</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @recent_users.each do |user| %>
+            <tr class="border-b border-gray-100 hover:bg-gray-50">
+              <td class="px-4 py-3"><%= link_to user.display_name, admin_user_path(user), class: "text-gray-900 hover:text-blue-600" %></td>
+              <td class="px-4 py-3 text-gray-600"><%= user.email_address %></td>
+              <td class="px-4 py-3 text-gray-600"><%= user.created_at.to_date %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

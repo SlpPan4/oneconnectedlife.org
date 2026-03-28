@@ -1,0 +1,72 @@
+<div class="space-y-8">
+  <div class="flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-900">My Relationships</h1>
+    <div class="flex gap-2">
+      <%= link_to "Invite a friend", new_invitation_path, class: "bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm" %>
+      <%= link_to "Add relationship", new_customer_relationship_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm" %>
+    </div>
+  </div>
+
+  <%# My customers (people who accept my promises) %>
+  <section>
+    <h2 class="text-lg font-semibold text-gray-800 mb-3">My Customers</h2>
+    <p class="text-sm text-gray-500 mb-3">People who accept and assess your promises.</p>
+    <% if @as_performer.any? %>
+      <div class="space-y-2">
+        <% @as_performer.each do |rel| %>
+          <div class="bg-white rounded-lg border border-gray-200 px-4 py-3 flex justify-between items-center">
+            <div>
+              <span class="font-medium text-gray-900"><%= rel.customer.display_name %></span>
+              <% if rel.customer.bot? %>
+                <span class="ml-2 text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">Bot</span>
+              <% end %>
+              <% if rel.status == "pending" %>
+                <span class="ml-2 text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">Pending</span>
+              <% elsif rel.on_probation? %>
+                <span class="ml-2 text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">On Probation</span>
+              <% end %>
+            </div>
+            <div class="flex items-center gap-2">
+              <% if rel.status == "pending" && rel.initiated_by == "customer" %>
+                <%= button_to "Accept", customer_relationship_path(rel), method: :patch, class: "text-sm text-green-600 hover:text-green-800 font-medium cursor-pointer" %>
+              <% end %>
+              <% unless rel.customer.bot? %>
+                <%= button_to "Remove", customer_relationship_path(rel), method: :delete, class: "text-sm text-red-500 hover:text-red-700 cursor-pointer" %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-500 text-sm">No customers yet. Fernando Flores is your default customer for practice.</p>
+    <% end %>
+  </section>
+
+  <%# People I'm a customer for (I accept their promises) %>
+  <section>
+    <h2 class="text-lg font-semibold text-gray-800 mb-3">I'm a Customer For</h2>
+    <p class="text-sm text-gray-500 mb-3">People whose promises you accept and assess.</p>
+    <% if @as_customer.any? %>
+      <div class="space-y-2">
+        <% @as_customer.each do |rel| %>
+          <div class="bg-white rounded-lg border border-gray-200 px-4 py-3 flex justify-between items-center">
+            <div>
+              <span class="font-medium text-gray-900"><%= rel.performer.display_name %></span>
+              <% if rel.status == "pending" %>
+                <span class="ml-2 text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">Pending</span>
+              <% end %>
+            </div>
+            <div class="flex items-center gap-2">
+              <% if rel.status == "pending" && rel.initiated_by == "performer" %>
+                <%= button_to "Accept", customer_relationship_path(rel), method: :patch, class: "text-sm text-green-600 hover:text-green-800 font-medium cursor-pointer" %>
+              <% end %>
+              <%= button_to "Remove", customer_relationship_path(rel), method: :delete, class: "text-sm text-red-500 hover:text-red-700 cursor-pointer" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-500 text-sm">You're not acting as a customer for anyone yet.</p>
+    <% end %>
+  </section>
+</div>

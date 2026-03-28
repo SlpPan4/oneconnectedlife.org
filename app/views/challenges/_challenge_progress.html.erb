@@ -1,0 +1,32 @@
+<% challenge = enrollment.challenge %>
+<% progress = enrollment.progress_data || {} %>
+<% day = enrollment.day_number %>
+<div class="bg-blue-50 border border-blue-200 rounded-lg p-5">
+  <div class="flex justify-between items-start mb-3">
+    <h3 class="font-semibold text-gray-900"><%= challenge.name %></h3>
+    <span class="text-xs text-blue-600">Day <%= day %> of <%= challenge.duration_days %></span>
+  </div>
+
+  <% if challenge.verification_key == "fifteen_in_seven" %>
+    <% made = progress["promises_made"] || 0 %>
+    <% kept = progress["promises_kept"] || 0 %>
+    <div class="space-y-2">
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-600">Promises made</span>
+        <span class="font-medium"><%= made %> / <%= challenge.target_count %></span>
+      </div>
+      <div class="w-full bg-blue-100 rounded-full h-2">
+        <div class="bg-blue-600 h-2 rounded-full" style="width: <%= [made.to_f / challenge.target_count * 100, 100].min %>%"></div>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-600">Promises kept</span>
+        <span class="font-medium"><%= kept %> / <%= challenge.effective_threshold %></span>
+      </div>
+      <div class="w-full bg-blue-100 rounded-full h-2">
+        <div class="bg-green-600 h-2 rounded-full" style="width: <%= [kept.to_f / challenge.effective_threshold * 100, 100].min %>%"></div>
+      </div>
+    </div>
+  <% else %>
+    <p class="text-sm text-gray-600"><%= challenge.description %></p>
+  <% end %>
+</div>

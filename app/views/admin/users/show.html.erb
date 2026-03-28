@@ -1,0 +1,35 @@
+<div class="space-y-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-900"><%= @user.display_name %></h1>
+    <%= button_to "Impersonate", impersonate_admin_user_path(@user), method: :post, class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer" %>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-5 space-y-2 text-sm">
+    <p><strong>Email:</strong> <%= @user.email_address %></p>
+    <p><strong>Joined:</strong> <%= format_date(@user.created_at) %></p>
+    <p><strong>Timezone:</strong> <%= @user.timezone %></p>
+    <p><strong>Onboarded:</strong> <%= @user.onboarding_completed? ? "Yes" : "No" %></p>
+    <p><strong>Admin:</strong> <%= @user.admin? ? "Yes" : "No" %></p>
+  </div>
+
+  <section>
+    <h2 class="text-lg font-semibold text-gray-800 mb-3">Promises (<%= @promises.count %>)</h2>
+    <% if @promises.any? %>
+      <div class="space-y-2">
+        <% @promises.each do |promise| %>
+          <div class="bg-white rounded-lg border border-gray-200 px-4 py-3 flex justify-between items-center">
+            <div>
+              <%= link_to promise.title, admin_promise_path(promise), class: "font-medium text-gray-900 hover:text-blue-600" %>
+              <span class="text-xs text-gray-500 ml-2">to <%= promise.customer.display_name %></span>
+            </div>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600"><%= promise.status %></span>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-500 text-sm">No promises yet.</p>
+    <% end %>
+  </section>
+
+  <p><%= link_to "Back to users", admin_users_path, class: "text-sm text-gray-500 hover:text-gray-700" %></p>
+</div>

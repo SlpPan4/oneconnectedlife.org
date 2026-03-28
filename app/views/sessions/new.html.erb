@@ -1,0 +1,37 @@
+<div class="mx-auto max-w-md">
+  <h1 class="text-2xl font-bold text-gray-900 mb-6">Sign in</h1>
+
+  <%= form_with url: session_url, class: "space-y-4" do |form| %>
+    <div>
+      <%= form.label :email_address, "Email", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+    </div>
+
+    <div>
+      <%= form.label :password, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <%= form.submit "Sign in", class: "bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
+      <%= link_to "Forgot password?", new_password_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+    </div>
+  <% end %>
+
+  <% if ENV["GOOGLE_CLIENT_ID"].present? %>
+    <div class="mt-6">
+      <div class="relative">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-300"></div></div>
+        <div class="relative flex justify-center text-sm"><span class="bg-gray-50 px-2 text-gray-500">Or continue with</span></div>
+      </div>
+
+      <div class="mt-4">
+        <%= button_to "Sign in with Google", "/auth/google_oauth2", method: :post, class: "w-full border border-gray-300 bg-white text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-50 cursor-pointer font-medium" %>
+      </div>
+    </div>
+  <% end %>
+
+  <p class="mt-6 text-center text-sm text-gray-600">
+    Don't have an account? <%= link_to "Sign up", new_registration_path, class: "text-blue-600 hover:text-blue-800" %>
+  </p>
+</div>

@@ -1,0 +1,138 @@
+puts "Seeding Fernando Flores (bot)..."
+User.find_or_create_by!(email_address: "fernando@promisetracker.bot") do |u|
+  u.name = "Fernando Flores"
+  u.password = SecureRandom.hex(32)
+  u.bot = true
+  u.admin = true
+  u.onboarding_completed = true
+end
+
+puts "Seeding training lessons..."
+TrainingLesson.find_or_create_by!(slug: "what-is-a-promise") do |l|
+  l.title = "What Is a Promise?"
+  l.position = 1
+  l.free = true
+  l.published = true
+  l.body = <<~HTML
+    <p>Most people think of a promise as a personal intention — something you plan to do. But a promise is actually a <strong>commitment between two people</strong>.</p>
+
+    <p>When you make a promise, you're not just setting a goal for yourself. You're creating an agreement with someone who is now counting on you. That's what makes it different from a wish, a plan, or a maybe.</p>
+
+    <h2>The Anatomy of a Promise</h2>
+
+    <p>A well-formed promise has four parts:</p>
+
+    <ul>
+      <li><strong>A performer</strong> — the person who commits to act</li>
+      <li><strong>A customer</strong> — the person who accepts and will assess the outcome</li>
+      <li><strong>Conditions of satisfaction</strong> — what "done" looks like, agreed by both sides</li>
+      <li><strong>A deadline</strong> — when it will be done by</li>
+    </ul>
+
+    <p>Without any of these, you don't have a promise — you have a vague intention.</p>
+
+    <h2>Why This Matters</h2>
+
+    <p>Tolstoy wrote: <em>"A man is like a fraction whose numerator is what he is, and whose denominator is what he thinks of himself. The larger the denominator, the smaller the fraction."</em></p>
+
+    <p>We tend to overestimate how reliable we are. The gap between how we see ourselves and how others experience us is where integrity lives — or dies. Formal promises close that gap by making commitments visible and measurable.</p>
+  HTML
+end
+
+TrainingLesson.find_or_create_by!(slug: "possibilities-vs-commitments") do |l|
+  l.title = "Possibilities vs. Commitments"
+  l.position = 2
+  l.free = true
+  l.published = true
+  l.body = <<~HTML
+    <p>Your head is full of things you'd like to do. Exercise more. Learn a language. Call your parents. These are <strong>possibilities</strong> — and there's nothing wrong with them.</p>
+
+    <p>But a possibility is not a commitment. The moment you say "I will do X for you by Friday," something changes. You've moved from the realm of private intention into a shared agreement.</p>
+
+    <h2>The Shift</h2>
+
+    <p>Possibilities float. Commitments land. The difference is:</p>
+
+    <ul>
+      <li>A possibility lives in your head. A commitment lives between two people.</li>
+      <li>A possibility can quietly fade. A commitment, if broken, has consequences someone else feels.</li>
+      <li>A possibility has no deadline. A commitment does.</li>
+    </ul>
+
+    <p>This app isn't for your maybes. It's for the things you mean.</p>
+
+    <h2>When to Commit</h2>
+
+    <p>Not everything should be a promise. Use promises for things where:</p>
+
+    <ul>
+      <li>Someone else is counting on the outcome</li>
+      <li>You want honest feedback on your follow-through</li>
+      <li>You're ready to be measured — not just motivated</li>
+    </ul>
+  HTML
+end
+
+TrainingLesson.find_or_create_by!(slug: "the-lifecycle") do |l|
+  l.title = "The Promise Lifecycle"
+  l.position = 3
+  l.free = false
+  l.published = true
+  l.body = <<~HTML
+    <p>Every promise moves through a lifecycle — from offer to resolution.</p>
+
+    <h2>The Stages</h2>
+
+    <ol>
+      <li><strong>Offer</strong> — You propose a promise with clear terms</li>
+      <li><strong>Acceptance</strong> — The customer agrees (or declines, or negotiates)</li>
+      <li><strong>Active</strong> — The clock is ticking</li>
+      <li><strong>Resolution</strong> — Fulfilled, renegotiated, or lapsed</li>
+      <li><strong>Assessment</strong> — The customer says whether they're satisfied</li>
+    </ol>
+
+    <p>Understanding this lifecycle is the foundation for managing your commitments with integrity.</p>
+  HTML
+end
+
+puts "Seeding challenges..."
+Challenge.find_or_create_by!(verification_key: "fifteen_in_seven") do |c|
+  c.name = "The 15-Day Sprint"
+  c.description = "Make 15 promises in 7 days and keep at least 13. Can you do it?"
+  c.target_count = 15
+  c.success_threshold = 13
+  c.duration_days = 7
+  c.reward_text = "You kept your word 13 times in a week. Most people never make a single formal promise. You made 15. That's not a streak — that's a practice."
+  c.available = true
+end
+
+Challenge.find_or_create_by!(verification_key: "first_customer") do |c|
+  c.name = "Find Your First Customer"
+  c.description = "Invite a friend to be your accountability partner. When they sign up and accept a promise, you both win."
+  c.target_count = 1
+  c.success_threshold = 1
+  c.duration_days = 10
+  c.reward_text = "You found someone willing to hold you accountable. That takes courage — from both of you."
+  c.available = true
+end
+
+puts "Seeding dev users..." if Rails.env.development?
+if Rails.env.development?
+  User.find_or_create_by!(email_address: "admin@promisetracker.dev") do |u|
+    u.name = "Joe Admin"
+    u.password = "password123"
+    u.admin = true
+    u.onboarding_completed = true
+    u.timezone = "Europe/Amsterdam"
+  end
+
+  User.find_or_create_by!(email_address: "mihai.banulescu@gmail.com") do |u|
+    u.name = "Mihai Banulescu"
+    u.password = "password123"
+    u.admin = true
+    u.onboarding_completed = true
+    u.timezone = "Europe/Amsterdam"
+  end
+end
+
+puts "Done!"

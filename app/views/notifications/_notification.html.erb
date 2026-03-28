@@ -1,0 +1,9 @@
+<%= button_to notification_path(notification), method: :patch, class: "w-full text-left block rounded-lg border px-4 py-3 transition #{notification.read? ? 'bg-white border-gray-200' : 'bg-blue-50 border-blue-200'}" do %>
+  <div class="flex justify-between items-start">
+    <div>
+      <p class="font-medium text-gray-900 text-sm"><%= notification.title %></p>
+      <p class="text-gray-600 text-sm mt-0.5"><%= notification.body %></p>
+    </div>
+    <span class="text-xs text-gray-400 whitespace-nowrap ml-4"><%= time_ago_in_words(notification.created_at) %> ago</span>
+  </div>
+<% end %>

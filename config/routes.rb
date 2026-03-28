@@ -1,0 +1,87 @@
+Rails.application.routes.draw do
+  # Home
+  root "home#show"
+
+  # Authentication
+  resource :session, only: %i[new create destroy]
+  resource :registration, only: %i[new create]
+  resources :passwords, param: :token
+
+  # OAuth (for later)
+  get "/auth/:provider/callback", to: "oauth_callbacks#create"
+  get "/auth/failure", to: "oauth_callbacks#failure"
+
+  # Modules
+  resources :modules, only: %i[index create]
+
+  # Notifications (shared across modules)
+  resources :notifications, only: %i[index update] do
+    collection do
+      patch :mark_all_read
+    end
+  end
+
+  # Settings
+  resource :settings, only: %i[show update]
+
+  # ── Promise Tracker ──────────────────────────────────────────────
+  get "/promises", to: "promise_dashboard#show", as: :promises_root
+
+  resources :promises, only: %i[index show new create] do
+    member do
+      patch :accept
+      patch :decline
+      patch :fulfill
+      patch :report
+      patch :confirm
+      get :renegotiate
+      patch :propose_renegotiation
+      patch :confirm_renegotiation
+      patch :withdraw_renegotiation
+      get :cancel
+      patch :propose_cancellation
+      patch :confirm_cancellation
+      patch :reject_cancellation
+      patch :revoke_satisfaction
+    end
+  end
+
+  resources :customer_relationships, only: %i[index new create update destroy]
+  resources :invitations, only: %i[new create]
+  resources :challenges, only: %i[index] do
+    post :enroll, on: :member
+  end
+
+  resource :onboarding, only: :show, controller: "onboarding" do
+    post :save_estimate, on: :member
+    post :begin_tutorial, on: :member
+    post :simulate_lapse, on: :member
+    patch :complete, on: :member
+    delete :delete_tutorial_promises, on: :member
+    post :restart, on: :member
+    post :exit_tutorial, on: :member
+  end
+
+  namespace :training do
+    resources :lessons, only: %i[index show]
+  end
+
+  # ── Action Game (skeleton) ───────────────────────────────────────
+  get "/actions", to: "action_dashboard#show", as: :actions_root
+
+  # ── Admin ────────────────────────────────────────────────────────
+  namespace :admin do
+    get "/", to: "dashboard#show", as: :root
+    resources :users, only: %i[index show] do
+      member do
+        post :impersonate
+      end
+    end
+    post :stop_impersonating, to: "users#stop_impersonating"
+    resources :promises, only: %i[index show edit update destroy]
+    resources :module_registrations, only: %i[index update]
+  end
+
+  # Health check
+  get "up" => "rails/health#show", as: :rails_health_check
+end

@@ -1,0 +1,54 @@
+<% content_for(:title) { "Module Registrations — Admin" } %>
+
+<h1 class="text-2xl font-bold text-gray-900 mb-6">Module Registrations</h1>
+
+<% if @pending.any? %>
+  <h2 class="text-lg font-semibold text-amber-700 mb-3">Pending Applications (<%= @pending.count %>)</h2>
+  <div class="bg-white rounded-lg border border-amber-200 mb-8">
+    <table class="min-w-full">
+      <thead class="bg-amber-50">
+        <tr>
+          <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">User</th>
+          <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Module</th>
+          <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Applied</th>
+          <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @pending.each do |reg| %>
+          <tr class="border-t border-gray-100">
+            <td class="px-4 py-3 text-sm"><%= reg.user.name %></td>
+            <td class="px-4 py-3 text-sm"><%= reg.definition.name %></td>
+            <td class="px-4 py-3 text-sm text-gray-500"><%= time_ago_in_words(reg.created_at) %> ago</td>
+            <td class="px-4 py-3 text-sm space-x-2">
+              <%= button_to "Approve", admin_module_registration_path(reg, status: "active"), method: :patch, class: "text-green-600 hover:text-green-800 cursor-pointer" %>
+              <%= button_to "Reject", admin_module_registration_path(reg, status: "disabled"), method: :patch, class: "text-red-600 hover:text-red-800 cursor-pointer" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<h2 class="text-lg font-semibold text-gray-800 mb-3">Active Registrations (<%= @active.count %>)</h2>
+<div class="bg-white rounded-lg border border-gray-200">
+  <table class="min-w-full">
+    <thead class="bg-gray-50">
+      <tr>
+        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">User</th>
+        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Module</th>
+        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Enabled</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @active.each do |reg| %>
+        <tr class="border-t border-gray-100">
+          <td class="px-4 py-3 text-sm"><%= reg.user.name %></td>
+          <td class="px-4 py-3 text-sm"><%= reg.definition.name %></td>
+          <td class="px-4 py-3 text-sm text-gray-500"><%= time_ago_in_words(reg.enabled_at) %> ago</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

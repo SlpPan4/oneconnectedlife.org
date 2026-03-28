@@ -1,0 +1,73 @@
+<div class="mx-auto max-w-lg">
+  <h1 class="text-2xl font-bold text-gray-900 mb-6">New Promise</h1>
+
+  <%= form_with model: @promise, url: promises_path, class: "space-y-5" do |f| %>
+    <% if @promise.errors.any? %>
+      <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+        <ul class="list-disc list-inside text-sm">
+          <% @promise.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div data-controller="promise-type">
+      <%= f.label :promise_type, "Who is this for?", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <div class="flex gap-2 mb-3">
+        <label class="flex-1 cursor-pointer">
+          <%= f.radio_button :promise_type, "other", class: "peer hidden", data: { action: "change->promise-type#update", promise_type_target: "radio" } %>
+          <span class="block text-center text-sm py-2 px-4 rounded-lg border border-gray-300 peer-checked:border-blue-500 peer-checked:bg-blue-50 peer-checked:text-blue-700 hover:bg-gray-50 transition">Someone else</span>
+        </label>
+        <label class="flex-1 cursor-pointer">
+          <%= f.radio_button :promise_type, "self", checked: true, class: "peer hidden", data: { action: "change->promise-type#update", promise_type_target: "radio" } %>
+          <span class="block text-center text-sm py-2 px-4 rounded-lg border border-gray-300 peer-checked:border-blue-500 peer-checked:bg-blue-50 peer-checked:text-blue-700 hover:bg-gray-50 transition">Myself</span>
+        </label>
+      </div>
+
+      <div id="field-customer">
+        <%= f.label :customer_id, "Accountability partner", class: "block text-sm font-medium text-gray-700 mb-1", data: { promise_type_target: "customerLabel" } %>
+        <%= f.select :customer_id,
+              @customers.map { |c| [c.bot? ? "#{c.display_name} (Practice)" : c.display_name, c.id] },
+              { prompt: "Select..." },
+              class: "w-full rounded-lg border-amber-400 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+      </div>
+    </div>
+
+    <div id="field-title">
+      <%= f.label :title, "Promise", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :title, class: "w-full rounded-lg border-amber-400 shadow-sm focus:border-blue-500 focus:ring-blue-500 placeholder-gray-300", required: true, autofocus: true, placeholder: "Example: Go to the gym once in the next 48 hours" %>
+    </div>
+
+    <div id="field-conditions">
+      <%= f.label :conditions_of_satisfaction, "Conditions of satisfaction", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_area :conditions_of_satisfaction, rows: 2, class: "w-full rounded-lg border-amber-400 shadow-sm focus:border-blue-500 focus:ring-blue-500 placeholder-gray-300", required: true, placeholder: "Example: Did a 30-minute circuit and some foot balancing" %>
+    </div>
+
+    <div id="field-so-that">
+      <%= f.label :so_that, "So that...", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_area :so_that, rows: 1, class: "w-full rounded-lg border-amber-400 shadow-sm focus:border-blue-500 focus:ring-blue-500 placeholder-gray-300", required: true, placeholder: "Example: I build a consistent exercise habit" %>
+    </div>
+
+    <div data-controller="deadline-picker" data-deadline-picker-eod-hour-value="<%= Current.user.end_of_day_hour %>">
+      <%= f.label :deadline, "Due by", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <div class="flex flex-wrap gap-2 mb-2">
+        <button type="button" data-action="click->deadline-picker#setTime" data-deadline-picker-hour-param="<%= Current.user.end_of_day_hour %>" class="text-xs border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Tonight</button>
+        <button type="button" data-action="click->deadline-picker#setDeadline" data-deadline-picker-hours-param="24" class="text-xs border border-blue-300 bg-blue-50 text-blue-700 rounded-lg px-3 py-1.5 hover:bg-blue-100 cursor-pointer">Tomorrow</button>
+        <button type="button" data-action="click->deadline-picker#setDeadline" data-deadline-picker-hours-param="48" class="text-xs border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-50 cursor-pointer">2 days</button>
+        <button type="button" data-action="click->deadline-picker#setDeadline" data-deadline-picker-hours-param="72" class="text-xs border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-50 cursor-pointer">3 days</button>
+        <button type="button" data-action="click->deadline-picker#setDeadline" data-deadline-picker-hours-param="168" class="text-xs border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-50 cursor-pointer">End of the week</button>
+        <button type="button" data-action="click->deadline-picker#setNextDay" data-deadline-picker-day-param="1" class="text-xs border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-50 cursor-pointer">Next Monday</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <%= f.datetime_local_field :deadline, class: "flex-1 rounded-lg border-amber-400 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true, "data-deadline-picker-target": "input" %>
+        <span class="text-xs text-gray-400 shrink-0"><%= Time.zone.name %></span>
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <%= f.submit "Make this promise", class: "bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
+      <%= link_to "Cancel", promises_path, class: "py-2 px-4 text-gray-500 hover:text-gray-700" %>
+    </div>
+  <% end %>
+</div>

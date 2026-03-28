@@ -1,0 +1,67 @@
+<div class="mx-auto max-w-md">
+  <h1 class="text-2xl font-bold text-gray-900 mb-6">Sign up</h1>
+
+  <% if @invitation %>
+    <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+      <p class="text-sm text-green-800"><strong><%= @invitation.inviter.name %></strong> invited you to be their accountability partner. Sign up to get connected.</p>
+    </div>
+  <% end %>
+
+  <%= form_with model: @user, url: registration_path, class: "space-y-4" do |f| %>
+    <% if @invitation %>
+      <input type="hidden" name="invitation_token" value="<%= @invitation.token %>">
+    <% end %>
+    <% if @user.errors.any? %>
+      <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+        <ul class="list-disc list-inside text-sm">
+          <% @user.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div>
+      <%= f.label :name, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :name, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true, autofocus: true %>
+    </div>
+
+    <div>
+      <%= f.label :email_address, "Email", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.email_field :email_address, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true, autocomplete: "email" %>
+    </div>
+
+    <div>
+      <%= f.label :password, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.password_field :password, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true, minlength: 8, autocomplete: "new-password" %>
+    </div>
+
+    <div>
+      <%= f.label :password_confirmation, "Confirm password", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.password_field :password_confirmation, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true, autocomplete: "new-password" %>
+    </div>
+
+    <div data-controller="timezone">
+      <%= f.hidden_field :timezone, value: "UTC", "data-timezone-target": "input" %>
+    </div>
+
+    <%= f.submit "Create account", class: "w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
+  <% end %>
+
+  <% if ENV["GOOGLE_CLIENT_ID"].present? %>
+    <div class="mt-6">
+      <div class="relative">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-300"></div></div>
+        <div class="relative flex justify-center text-sm"><span class="bg-gray-50 px-2 text-gray-500">Or continue with</span></div>
+      </div>
+
+      <div class="mt-4">
+        <%= button_to "Sign in with Google", "/auth/google_oauth2", method: :post, class: "w-full border border-gray-300 bg-white text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-50 cursor-pointer font-medium" %>
+      </div>
+    </div>
+  <% end %>
+
+  <p class="mt-6 text-center text-sm text-gray-600">
+    Already have an account? <%= link_to "Sign in", new_session_path, class: "text-blue-600 hover:text-blue-800" %>
+  </p>
+</div>

@@ -1,0 +1,35 @@
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold text-gray-900">Users</h1>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 border-b border-gray-200">
+        <tr>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">Name</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">Email</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">Joined</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">Promises</th>
+          <th class="text-right px-4 py-3 font-medium text-gray-600">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3">
+              <%= link_to user.display_name, admin_user_path(user), class: "font-medium text-gray-900 hover:text-blue-600" %>
+              <% if user.admin? %>
+                <span class="ml-1 text-xs bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full">Admin</span>
+              <% end %>
+            </td>
+            <td class="px-4 py-3 text-gray-600"><%= user.email_address %></td>
+            <td class="px-4 py-3 text-gray-500"><%= format_date(user.created_at) %></td>
+            <td class="px-4 py-3 text-gray-600"><%= user.promises_as_performer.count %></td>
+            <td class="px-4 py-3 text-right">
+              <%= button_to "Impersonate", impersonate_admin_user_path(user), method: :post, class: "text-xs text-blue-600 hover:text-blue-800 cursor-pointer" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

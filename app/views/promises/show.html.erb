@@ -1,0 +1,255 @@
+<%= turbo_stream_from "promise_#{@promise.id}" %>
+<div id="promise-content" class="mx-auto max-w-2xl space-y-6">
+  <nav class="text-sm text-gray-500">
+    <%= link_to "Dashboard", root_path, class: "hover:text-gray-700" %> <span class="mx-1">/</span>
+    <%= link_to "Promises", promises_path, class: "hover:text-gray-700" %> <span class="mx-1">/</span>
+    <span class="text-gray-900"><%= truncate(@promise.title, length: 40) %></span>
+  </nav>
+
+  <%# Header %>
+  <div class="flex justify-between items-start">
+    <div>
+      <div class="flex items-center gap-2 mb-2">
+        <span id="promise-status"><%= status_badge(@promise) %></span>
+        <span class="text-sm text-gray-500">v<%= @promise.version_number %></span>
+        <% remaining = time_remaining_text(@promise) %>
+        <% if remaining %>
+          <span class="text-sm text-gray-500"><%= remaining %></span>
+        <% end %>
+      </div>
+      <h1 class="text-xl font-bold text-gray-900"><%= @promise.title %></h1>
+      <p class="text-gray-600 italic mt-1">So that <%= @promise.so_that %></p>
+    </div>
+  </div>
+
+  <%# Conditions of satisfaction %>
+  <div class="bg-white rounded-lg border border-gray-200 p-5">
+    <h2 class="text-sm font-semibold text-gray-800 mb-2">Conditions of Satisfaction</h2>
+    <p class="text-gray-700 whitespace-pre-wrap"><%= @promise.conditions_of_satisfaction %></p>
+  </div>
+
+  <%# Proposed changes diff (visible during renegotiation) %>
+  <% if @promise.status == "renegotiating" %>
+    <% proposed = @promise.versions.where(action: "renegotiated").order(:created_at).last %>
+    <% if proposed %>
+      <div class="bg-purple-50 border border-purple-200 rounded-lg p-5 text-sm space-y-3">
+        <p class="text-xs font-medium text-purple-500">Proposed changes</p>
+        <% if proposed.title != @promise.title %>
+          <div>
+            <p class="text-xs text-gray-400">Title</p>
+            <p class="text-gray-400 line-through"><%= @promise.title %></p>
+            <p class="text-purple-800 font-medium"><%= proposed.title %></p>
+          </div>
+        <% end %>
+        <% if proposed.conditions_of_satisfaction != @promise.conditions_of_satisfaction %>
+          <div>
+            <p class="text-xs text-gray-400">Conditions of satisfaction</p>
+            <p class="text-gray-400 line-through"><%= @promise.conditions_of_satisfaction %></p>
+            <p class="text-purple-800 font-medium"><%= proposed.conditions_of_satisfaction %></p>
+          </div>
+        <% end %>
+        <% if proposed.deadline != @promise.deadline %>
+          <div>
+            <p class="text-xs text-gray-400">Due date</p>
+            <p class="text-gray-400 line-through"><%= format_datetime(@promise.deadline) %></p>
+            <p class="text-purple-800 font-medium"><%= format_datetime(proposed.deadline) %></p>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%# Applied changes diff (visible after renegotiation was confirmed) %>
+  <% if @promise.status == "in_progress" && @promise.versions.exists?(action: "renegotiation_confirmed") %>
+    <% before_reneg = @promise.versions.where(action: "accepted").order(:created_at).last ||
+                      @promise.versions.where(action: "renegotiation_confirmed").order(:created_at).second_to_last %>
+    <% if before_reneg %>
+      <div id="renegotiation-diff" class="bg-green-50 border border-green-200 rounded-lg p-5 text-sm space-y-3">
+        <p class="text-xs font-medium text-green-600">Changes applied after renegotiation</p>
+        <% if before_reneg.title != @promise.title %>
+          <div>
+            <p class="text-xs text-gray-400">Title</p>
+            <p class="text-gray-400 line-through"><%= before_reneg.title %></p>
+            <p class="text-green-800 font-medium"><%= @promise.title %></p>
+          </div>
+        <% end %>
+        <% if before_reneg.conditions_of_satisfaction != @promise.conditions_of_satisfaction %>
+          <div>
+            <p class="text-xs text-gray-400">Conditions of satisfaction</p>
+            <p class="text-gray-400 line-through"><%= before_reneg.conditions_of_satisfaction %></p>
+            <p class="text-green-800 font-medium"><%= @promise.conditions_of_satisfaction %></p>
+          </div>
+        <% end %>
+        <% if before_reneg.deadline != @promise.deadline %>
+          <div>
+            <p class="text-xs text-gray-400">Due date</p>
+            <p class="text-gray-400 line-through"><%= format_datetime(before_reneg.deadline) %></p>
+            <p class="text-green-800 font-medium"><%= format_datetime(@promise.deadline) %></p>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%# Details %>
+  <div class="bg-white rounded-lg border border-gray-200 p-5 space-y-3">
+    <div class="flex justify-between text-sm">
+      <div>
+        <span class="text-gray-500">Performer:</span>
+        <span class="font-medium text-gray-900"><%= @promise.performer.display_name %></span>
+      </div>
+      <div>
+        <span class="text-gray-500">Customer:</span>
+        <span class="font-medium text-gray-900"><%= @promise.customer.display_name %></span>
+        <% if @promise.customer.bot? %>
+          <span class="text-xs bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full ml-1">Bot</span>
+        <% end %>
+      </div>
+    </div>
+    <div class="text-sm">
+      <span class="text-gray-500">Deadline:</span>
+      <span class="font-medium text-gray-900"><%= format_datetime_long(@promise.deadline) %></span>
+    </div>
+    <% if @promise.fulfillment_note.present? %>
+      <div class="text-sm">
+        <span class="text-gray-500">Fulfillment note:</span>
+        <span class="text-gray-700"><%= @promise.fulfillment_note %></span>
+      </div>
+    <% end %>
+    <% if @promise.confirmation_note.present? %>
+      <div class="text-sm">
+        <span class="text-gray-500">Customer note:</span>
+        <span class="text-gray-700"><%= @promise.confirmation_note %></span>
+      </div>
+    <% end %>
+    <% if @promise.decline_note.present? %>
+      <div class="text-sm">
+        <span class="text-gray-500">Decline reason:</span>
+        <span class="text-gray-700"><%= @promise.decline_note %></span>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Actions %>
+  <% role = promise_role(@promise) %>
+  <% unless @promise.terminal? %>
+    <div class="bg-white rounded-lg border border-gray-200 p-5">
+      <h2 class="text-sm font-semibold text-gray-800 mb-3">Actions</h2>
+      <div class="space-y-3">
+
+        <%# Waiting for bot to accept %>
+        <% if @promise.status == "acceptance_pending" && @promise.customer.bot? && role == "performer" %>
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
+            <p class="font-medium">Fernando is reviewing your promise...</p>
+            <p class="text-blue-600 mt-1">This page will update automatically when he responds.</p>
+          </div>
+        <% end %>
+
+        <%# Customer actions on offered promise %>
+        <% if @promise.status == "acceptance_pending" && role == "customer" %>
+          <div class="flex gap-2">
+            <%= button_to "Accept", accept_promise_path(@promise), method: :patch, form: { class: "flex-1" }, class: "w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 cursor-pointer text-sm font-medium" %>
+            <%= button_to "Decline", decline_promise_path(@promise), method: :patch, form: { class: "flex-1" }, class: "w-full bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 cursor-pointer text-sm font-medium" %>
+          </div>
+        <% end %>
+
+        <%# Performer actions on active promise %>
+        <% if @promise.status == "in_progress" %>
+          <% if role == "performer" %>
+            <div id="report-section">
+              <details class="group">
+                <summary id="report-btn" class="cursor-pointer text-sm text-blue-600 hover:text-blue-800 font-medium list-none">Send a status update</summary>
+                <div class="mt-2">
+                  <%= form_with url: report_promise_path(@promise), method: :patch, class: "flex gap-2" do |f| %>
+                    <%= f.text_field :note, placeholder: "What's on your mind about this promise?", required: true, class: "flex-1 rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm", id: "report-note" %>
+                    <%= f.submit "Send", class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer text-sm font-medium" %>
+                  <% end %>
+                </div>
+              </details>
+            </div>
+          <% end %>
+          <div style="display: grid; grid-template-columns: repeat(<%= role == 'performer' ? 3 : 2 %>, 1fr); gap: 0.5rem;">
+            <% if role == "performer" %>
+              <%= button_to "Mark Fulfilled", fulfill_promise_path(@promise), method: :patch, id: "fulfill-btn", form: { style: "display: contents;" }, class: "bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 cursor-pointer text-sm font-medium" %>
+            <% end %>
+            <%= link_to "Request Renegotiation", renegotiate_promise_path(@promise), id: "renegotiate-btn", class: "block text-center bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 text-sm font-medium" %>
+            <%= link_to "Propose Cancellation", cancel_promise_path(@promise), class: "block text-center bg-amber-700 text-white px-4 py-2 rounded-lg hover:bg-amber-800 text-sm font-medium" %>
+          </div>
+        <% end %>
+
+        <%# Customer confirmation on fulfilled promise %>
+        <% if @promise.status == "fulfilled_pending" && role == "customer" %>
+          <%= button_to "Satisfied", confirm_promise_path(@promise, satisfied: "true"), method: :patch, class: "bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 cursor-pointer text-sm font-medium" %>
+          <%= button_to "Not Satisfied", confirm_promise_path(@promise, satisfied: "false"), method: :patch, class: "bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 cursor-pointer text-sm font-medium" %>
+        <% end %>
+
+        <%# Proposer can edit or withdraw renegotiation %>
+        <% if @promise.status == "renegotiating" && @promise.renegotiation_proposed_by == Current.user.id %>
+          <% if @promise.customer.bot? %>
+            <div class="col-span-3 bg-purple-50 border border-purple-200 rounded-lg p-4 text-sm text-purple-800">
+              <p class="font-medium">Fernando is reviewing your renegotiation...</p>
+              <p class="text-purple-600 mt-1">This page will update automatically when he responds.</p>
+            </div>
+          <% else %>
+            <div class="col-span-3 bg-purple-50 border border-purple-200 rounded-lg p-3 text-sm text-purple-800">
+              Renegotiation pending customer approval.
+            </div>
+          <% end %>
+          <div class="flex gap-2">
+            <%= link_to "Edit Renegotiation", renegotiate_promise_path(@promise), class: "flex-1 block text-center bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 text-sm font-medium" %>
+            <%= button_to "Withdraw", withdraw_renegotiation_promise_path(@promise), method: :patch, form: { class: "flex-1" }, class: "w-full border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 cursor-pointer text-sm font-medium" %>
+          </div>
+        <% end %>
+
+        <%# Confirm/reject renegotiation (other party) %>
+        <% if @promise.status == "renegotiating" && @promise.renegotiation_proposed_by != Current.user.id %>
+          <% proposed = @promise.versions.where(action: "renegotiated").order(:created_at).last %>
+          <% if proposed %>
+            <div class="w-full bg-purple-50 border border-purple-200 rounded-lg p-3 mb-2 text-sm">
+              <p class="font-medium text-purple-800 mb-1">Proposed new terms:</p>
+              <p><strong>Conditions:</strong> <%= proposed.conditions_of_satisfaction %></p>
+              <p><strong>So that:</strong> <%= proposed.so_that %></p>
+              <p><strong>Deadline:</strong> <%= format_datetime_long(proposed.deadline) %></p>
+            </div>
+          <% end %>
+          <%= button_to "Accept New Terms", confirm_renegotiation_promise_path(@promise), method: :patch, class: "bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 cursor-pointer text-sm font-medium" %>
+        <% end %>
+
+        <%# Confirm/reject cancellation (other party) %>
+        <% if @promise.status == "cancel_proposed" && @promise.cancel_proposed_by != Current.user.id %>
+          <%= button_to "Confirm Cancellation", confirm_cancellation_promise_path(@promise), method: :patch, class: "bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 cursor-pointer text-sm font-medium" %>
+          <%= button_to "Reject Cancellation", reject_cancellation_promise_path(@promise), method: :patch, class: "border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 cursor-pointer text-sm font-medium" %>
+        <% end %>
+
+      </div>
+
+    </div>
+  <% end %>
+
+  <%# Revoke satisfaction (bot promises only) %>
+  <% if @promise.status == "satisfied" && @promise.customer.bot? && promise_role(@promise) == "performer" %>
+    <div class="text-center">
+      <%= button_to "I didn't actually do this", revoke_satisfaction_promise_path(@promise), method: :patch, class: "text-xs text-gray-400 hover:text-red-500 cursor-pointer", data: { turbo_confirm: "This will move the promise back to active. Are you sure?" } %>
+    </div>
+  <% end %>
+
+  <%# Version History %>
+  <div class="bg-white rounded-lg border border-gray-200 p-5">
+    <h2 class="text-sm font-semibold text-gray-800 mb-3">History</h2>
+    <div class="space-y-3">
+      <% @versions.each do |v| %>
+        <div class="flex gap-3 text-sm">
+          <div class="text-gray-400 text-xs whitespace-nowrap pt-0.5"><%= format_time_short(v.created_at) %></div>
+          <div>
+            <span class="font-medium text-gray-900"><%= v.actor.display_name %></span>
+            <span class="text-gray-600"><%= v.action.humanize.downcase %></span>
+            <% if v.note.present? %>
+              <span class="text-gray-500">- "<%= v.note %>"</span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+</div>

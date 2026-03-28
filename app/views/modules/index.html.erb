@@ -1,0 +1,35 @@
+<% content_for(:title) { "Modules — One Connected Life" } %>
+
+<div class="max-w-4xl mx-auto">
+  <h1 class="text-3xl font-bold text-gray-900 mb-2">Modules</h1>
+  <p class="text-gray-600 mb-8">Connection, Productivity and so much more.</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <% @public_modules.each do |mod| %>
+      <div class="bg-white rounded-lg border border-gray-200 p-6 flex flex-col justify-between">
+        <div>
+          <h2 class="text-xl font-semibold text-gray-900 mb-2"><%= mod.name %></h2>
+          <p class="text-gray-600 text-sm mb-4"><%= mod.description %></p>
+        </div>
+
+        <div class="mt-auto">
+          <% if @enabled_keys.include?(mod.key) %>
+            <%= link_to "Open", mod.path, class: "inline-block text-sm bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700" %>
+          <% elsif mod.joinable? %>
+            <% if authenticated? %>
+              <%= button_to "Join", modules_path(module_key: mod.key), method: :post, class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer" %>
+            <% else %>
+              <%= link_to "Sign up to join", new_registration_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
+            <% end %>
+          <% elsif mod.requires_application? %>
+            <% if authenticated? %>
+              <%= button_to "Apply", modules_path(module_key: mod.key), method: :post, class: "text-sm bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 cursor-pointer" %>
+            <% else %>
+              <%= link_to "Sign up to apply", new_registration_path, class: "text-sm text-amber-600 hover:text-amber-800" %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

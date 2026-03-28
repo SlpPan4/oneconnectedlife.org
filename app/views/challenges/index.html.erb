@@ -1,0 +1,62 @@
+<div class="mx-auto max-w-2xl space-y-8">
+  <h1 class="text-2xl font-bold text-gray-900">Challenges</h1>
+
+  <%# Active enrollments %>
+  <% if @active_enrollments.any? %>
+    <section>
+      <h2 class="text-lg font-semibold text-gray-800 mb-3">In Progress</h2>
+      <div class="space-y-3">
+        <% @active_enrollments.each do |enrollment| %>
+          <%= render "challenge_progress", enrollment: enrollment %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <%# Available challenges %>
+  <section>
+    <h2 class="text-lg font-semibold text-gray-800 mb-3">Available</h2>
+    <div class="space-y-3">
+      <% @available_challenges.each do |challenge| %>
+        <% active = @active_enrollments.any? { |e| e.challenge_id == challenge.id } %>
+        <div class="bg-white rounded-lg border border-gray-200 p-5">
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="font-semibold text-gray-900"><%= challenge.name %></h3>
+              <p class="text-sm text-gray-600 mt-1"><%= challenge.description %></p>
+              <p class="text-xs text-gray-400 mt-2"><%= challenge.duration_days %> days</p>
+            </div>
+            <% if active %>
+              <span class="text-xs bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full">In progress</span>
+            <% else %>
+              <%= button_to "Accept", enroll_challenge_path(challenge), method: :post, class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer font-medium shrink-0" %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <%# Past enrollments %>
+  <% past = @enrollments.where.not(status: "active") %>
+  <% if past.any? %>
+    <section>
+      <h2 class="text-lg font-semibold text-gray-800 mb-3">Past</h2>
+      <div class="space-y-2">
+        <% past.each do |enrollment| %>
+          <div class="bg-white rounded-lg border border-gray-200 p-4 flex justify-between items-center">
+            <div>
+              <span class="font-medium text-gray-900"><%= enrollment.challenge.name %></span>
+              <span class="text-xs text-gray-400 ml-2"><%= enrollment.accepted_at.to_date %> – <%= enrollment.ends_at.to_date %></span>
+            </div>
+            <% if enrollment.status == "completed" %>
+              <span class="text-xs bg-green-100 text-green-700 px-2.5 py-1 rounded-full">Completed</span>
+            <% else %>
+              <span class="text-xs bg-gray-100 text-gray-500 px-2.5 py-1 rounded-full">Not completed</span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

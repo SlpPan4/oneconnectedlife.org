@@ -1,0 +1,73 @@
+# == Schema Information
+#
+# Table name: users
+#
+#  id                             :integer          not null, primary key
+#  admin                          :boolean          default(FALSE), not null
+#  bot                            :boolean          default(FALSE), not null
+#  coach_approved                 :boolean          default(FALSE), not null
+#  coach_requested_at             :datetime
+#  email_address                  :string           not null
+#  end_of_day_hour                :integer          default(18), not null
+#  estimated_promise_keeping_rate :integer
+#  name                           :string           not null
+#  onboarding_completed           :boolean          default(FALSE), not null
+#  onboarding_phase               :string
+#  password_digest                :string           not null
+#  promise_definition             :text
+#  provider                       :string
+#  satisfaction_target            :integer          default(85), not null
+#  timezone                       :string           default("UTC"), not null
+#  uid                            :string
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#
+# Indexes
+#
+#  index_users_on_email_address     (email_address) UNIQUE
+#  index_users_on_provider_and_uid  (provider,uid) UNIQUE
+#
+require "rails_helper"
+
+RSpec.describe User, type: :model do
+  describe "validations" do
+    subject { build(:user) }
+
+    it { should validate_presence_of(:name) }
+    it { should validate_presence_of(:email_address) }
+    it { should validate_uniqueness_of(:email_address).case_insensitive }
+  end
+
+  describe "scopes" do
+    let!(:regular_user) { create(:user) }
+    let!(:bot) { create(:user, :bot) }
+
+    describe ".bots" do
+      it "returns bot users" do
+        expect(User.bots).to contain_exactly(bot)
+      end
+    end
+  end
+
+  describe "#assign_fernando_as_customer" do
+    it "auto-creates a relationship with Fernando for new users" do
+      bot = create(:user, :bot)
+      user = create(:user)
+      rel = user.customer_relationships_as_performer.find_by(customer: bot)
+      expect(rel).to be_present
+      expect(rel.status).to eq("active")
+    end
+
+    it "does not create a relationship for bot users" do
+      bot = create(:user, :bot)
+      expect(bot.customer_relationships_as_performer.count).to eq(0)
+    end
+  end
+
+  describe "email normalization" do
+    it "strips and downcases email" do
+      user = create(:user, email_address: " FOO@BAR.COM ")
+      expect(user.email_address).to eq("foo@bar.com")
+    end
+  end
+end

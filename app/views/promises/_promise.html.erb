@@ -1,0 +1,27 @@
+<%= link_to promise_path(promise), class: "block bg-white rounded-lg border border-gray-200 px-5 py-4 hover:border-gray-300 transition" do %>
+  <div class="flex justify-between items-start mb-2">
+    <div class="flex items-center gap-2">
+      <%= status_badge(promise) %>
+      <% remaining = time_remaining_text(promise) %>
+      <% if remaining %>
+        <span class="text-xs text-gray-500"><%= remaining %></span>
+      <% end %>
+    </div>
+    <span class="text-xs text-gray-400">v<%= promise.version_number %></span>
+  </div>
+
+  <p class="text-gray-900 font-medium mb-1"><%= promise.title %></p>
+  <p class="text-sm text-gray-600 italic mb-2">So that <%= promise.so_that %></p>
+
+
+  <div class="flex justify-between text-xs text-gray-500">
+    <span>
+      <% if promise.performer_id == Current.user.id %>
+        To: <%= promise.customer.display_name %>
+      <% else %>
+        From: <%= promise.performer.display_name %>
+      <% end %>
+    </span>
+    <span>Due: <%= format_datetime(promise.deadline) %></span>
+  </div>
+<% end %>

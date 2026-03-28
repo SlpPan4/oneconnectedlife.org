@@ -1,0 +1,35 @@
+<div class="max-w-3xl mx-auto space-y-8">
+  <div>
+    <%= link_to "Back to lessons", training_lessons_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
+    <h1 class="text-3xl font-bold text-gray-900 mt-2"><%= @lesson.title %></h1>
+  </div>
+
+  <% if @lesson.video_url.present? %>
+    <div class="aspect-video bg-black rounded-lg overflow-hidden">
+      <iframe src="<%= @lesson.video_url %>" class="w-full h-full" frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+    </div>
+  <% end %>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-8 prose prose-gray max-w-none">
+    <%== @lesson.body %>
+  </div>
+
+  <div class="flex justify-between items-center">
+    <% prev_lesson = TrainingLesson.published.ordered.where("position < ?", @lesson.position).last %>
+    <% next_lesson = TrainingLesson.published.ordered.where("position > ?", @lesson.position).first %>
+
+    <% if prev_lesson && !prev_lesson.locked_for?(Current.user) %>
+      <%= link_to "Previous: #{prev_lesson.title}", training_lesson_path(prev_lesson), class: "text-sm text-blue-600 hover:text-blue-800" %>
+    <% else %>
+      <span></span>
+    <% end %>
+
+    <% if next_lesson && !next_lesson.locked_for?(Current.user) %>
+      <%= link_to "Next: #{next_lesson.title}", training_lesson_path(next_lesson), class: "text-sm text-blue-600 hover:text-blue-800" %>
+    <% elsif next_lesson %>
+      <span class="text-sm text-gray-400">Next lesson requires subscription</span>
+    <% end %>
+  </div>
+</div>

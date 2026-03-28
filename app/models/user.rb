@@ -1,0 +1,118 @@
+# == Schema Information
+#
+# Table name: users
+#
+#  id                             :integer          not null, primary key
+#  admin                          :boolean          default(FALSE), not null
+#  bot                            :boolean          default(FALSE), not null
+#  coach_approved                 :boolean          default(FALSE), not null
+#  coach_requested_at             :datetime
+#  email_address                  :string           not null
+#  end_of_day_hour                :integer          default(18), not null
+#  estimated_promise_keeping_rate :integer
+#  name                           :string           not null
+#  onboarding_completed           :boolean          default(FALSE), not null
+#  onboarding_phase               :string
+#  password_digest                :string           not null
+#  promise_definition             :text
+#  provider                       :string
+#  satisfaction_target            :integer          default(85), not null
+#  timezone                       :string           default("UTC"), not null
+#  uid                            :string
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#
+# Indexes
+#
+#  index_users_on_email_address     (email_address) UNIQUE
+#  index_users_on_provider_and_uid  (provider,uid) UNIQUE
+#
+class User < ApplicationRecord
+  has_secure_password
+
+  has_many :sessions, dependent: :destroy
+  has_many :module_registrations, dependent: :destroy
+
+  has_many :customer_relationships_as_customer, class_name: "CustomerRelationship", foreign_key: :customer_id, dependent: :destroy
+  has_many :customer_relationships_as_performer, class_name: "CustomerRelationship", foreign_key: :performer_id, dependent: :destroy
+  has_many :performers, through: :customer_relationships_as_customer, source: :performer
+  has_many :customers, through: :customer_relationships_as_performer, source: :customer
+
+  has_many :promises_as_performer, class_name: "Promise", foreign_key: :performer_id, dependent: :destroy
+  has_many :promises_as_customer, class_name: "Promise", foreign_key: :customer_id, dependent: :destroy
+  has_many :notifications, dependent: :destroy
+  has_many :invitations, foreign_key: :inviter_id, dependent: :destroy
+  has_many :challenge_enrollments, dependent: :destroy
+  has_many :challenges, through: :challenge_enrollments
+
+  normalizes :email_address, with: ->(e) { e.strip.downcase }
+  normalizes :timezone, with: ->(tz) {
+    zone = ActiveSupport::TimeZone[tz.strip]
+    zone ? tz.strip : "UTC"
+  }
+
+  after_create :assign_fernando_as_customer
+  after_create :send_welcome_email
+
+  validates :name, presence: true
+  validates :email_address, presence: true, uniqueness: true
+  validates :end_of_day_hour, inclusion: { in: 17..22 }
+  validates :satisfaction_target, inclusion: { in: 50..100 }
+
+  scope :bots, -> { where(bot: true) }
+
+  def bot?
+    bot
+  end
+
+  def admin?
+    admin
+  end
+
+  def display_name
+    name
+  end
+
+  def gravatar_url(size: 32)
+    hash = Digest::MD5.hexdigest(email_address.downcase)
+    "https://www.gravatar.com/avatar/#{hash}?s=#{size}&d=mp"
+  end
+
+  def module_enabled?(key)
+    module_registrations.active.exists?(module_key: key.to_s)
+  end
+
+  def enable_module!(key)
+    module_registrations.find_or_create_by!(module_key: key.to_s)
+  end
+
+  def enabled_modules
+    module_registrations.active.map(&:definition)
+  end
+
+  def active_customers
+    customers.merge(CustomerRelationship.active)
+  end
+
+  private
+
+  def send_welcome_email
+    return if bot?
+
+    UserMailer.welcome(self).deliver_later
+  end
+
+  def assign_fernando_as_customer
+    return if bot?
+
+    fernando = User.find_by(bot: true)
+    return unless fernando
+
+    CustomerRelationship.create!(
+      customer: fernando,
+      performer: self,
+      status: "active",
+      initiated_by: "system"
+    )
+  end
+end

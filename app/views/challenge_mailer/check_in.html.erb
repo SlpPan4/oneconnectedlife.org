@@ -1,0 +1,19 @@
+<h1>Day <%= @day %> of <%= @challenge.duration_days %></h1>
+
+<p>Hi <%= @user.name %>,</p>
+
+<% if @challenge.verification_key == "fifteen_in_seven" %>
+  <% made = @progress["promises_made"] || 0 %>
+  <% kept = @progress["promises_kept"] || 0 %>
+  <% remaining = [@challenge.effective_threshold - kept, 0].max %>
+  <p>You've made <strong><%= made %></strong> promises and kept <strong><%= kept %></strong>.</p>
+  <% if remaining > 0 %>
+    <p><%= remaining %> more to keep. <%= @day <= @challenge.duration_days / 2 ? "You're on pace." : "Pick it up — you've got this." %></p>
+  <% else %>
+    <p>You've already hit the threshold! Keep going.</p>
+  <% end %>
+<% else %>
+  <p><%= @challenge.description %></p>
+<% end %>
+
+<p><%= link_to "Go to your dashboard", root_url %></p>

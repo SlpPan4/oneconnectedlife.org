@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "One Connected Life" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="One Connected Life">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <% if authenticated? %>
+      <meta name="user-timezone" content="<%= Current.user.timezone %>">
+    <% end %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-gray-50 min-h-screen" data-controller="timezone">
+    <% if authenticated? %>
+      <%= turbo_stream_from "notifications_user_#{Current.user.id}" %>
+    <% end %>
+    <% if authenticated? && session[:admin_user_id].present? %>
+      <div class="bg-yellow-400 text-yellow-900 text-center text-sm py-2 font-medium">
+        Impersonating <%= Current.user.display_name %>
+        &mdash; <%= button_to "Stop", admin_stop_impersonating_path, method: :post, class: "underline cursor-pointer" %>
+      </div>
+    <% end %>
+    <%= render "shared/navbar" %>
+
+    <% if notice.present? || alert.present? %>
+      <%= render "shared/flash" %>
+    <% end %>
+
+    <main class="container mx-auto max-w-6xl px-4 py-8"
+          <%= onboarding_tour_attrs %>>
+      <%= yield %>
+    </main>
+  </body>
+</html>

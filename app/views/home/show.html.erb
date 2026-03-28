@@ -1,0 +1,54 @@
+<% if authenticated? %>
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Welcome back, <%= Current.user.display_name %></h1>
+    <p class="text-gray-600 mb-8">Connection, Productivity and so much more.</p>
+
+    <% if @enabled_modules.any? %>
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Your modules</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+        <% @enabled_modules.each do |mod| %>
+          <%= link_to mod.path, class: "bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
+            <h3 class="font-semibold text-gray-900"><%= mod.name %></h3>
+            <p class="text-sm text-gray-500 mt-1"><%= mod.description %></p>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <h2 class="text-lg font-semibold text-gray-800 mb-4">Explore</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <% @public_modules.reject { |m| @enabled_keys.include?(m.key) }.each do |mod| %>
+        <div class="bg-white rounded-lg border border-gray-200 p-5">
+          <h3 class="font-semibold text-gray-900"><%= mod.name %></h3>
+          <p class="text-sm text-gray-500 mt-1 mb-3"><%= mod.description %></p>
+          <% if mod.joinable? %>
+            <%= button_to "Join", modules_path(module_key: mod.key), method: :post, class: "text-sm bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 cursor-pointer" %>
+          <% elsif mod.requires_application? %>
+            <%= button_to "Apply", modules_path(module_key: mod.key), method: :post, class: "text-sm bg-amber-600 text-white px-3 py-1.5 rounded-lg hover:bg-amber-700 cursor-pointer" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% else %>
+  <div class="max-w-3xl mx-auto text-center py-16">
+    <h1 class="text-4xl font-bold text-gray-900 mb-4">One Connected Life</h1>
+    <p class="text-xl text-gray-600 mb-10">Connection, Productivity and so much more.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12 text-left">
+      <div class="bg-white rounded-lg border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-2">Connection Games</h2>
+        <p class="text-gray-600 text-sm">Structured games for authentic human connection. In-person and online. 10 years of practice.</p>
+      </div>
+      <div class="bg-white rounded-lg border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-2">ProFlow</h2>
+        <p class="text-gray-600 text-sm">Productivity coaching using Actions, Promises, and more. Work with integrity.</p>
+      </div>
+    </div>
+
+    <div class="flex justify-center gap-4">
+      <%= link_to "Sign up", new_registration_path, class: "bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 text-lg" %>
+      <%= link_to "Sign in", new_session_path, class: "text-gray-600 hover:text-gray-900 px-6 py-3 text-lg" %>
+    </div>
+  </div>
+<% end %>

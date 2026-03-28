@@ -1,0 +1,15 @@
+Your challenge ended
+
+Hi <%= @user.name %>,
+
+The <%= @challenge.name %> challenge has ended.
+
+<% if @challenge.verification_key == "fifteen_in_seven" %>
+<% made = @progress["promises_made"] || 0 %>
+<% kept = @progress["promises_kept"] || 0 %>
+You made <%= made %> promises and kept <%= kept %>. That's not nothing — every promise you kept mattered to someone.
+<% end %>
+
+Want to try again? The challenge is still available.
+
+Go to challenges: <%= challenges_url %>

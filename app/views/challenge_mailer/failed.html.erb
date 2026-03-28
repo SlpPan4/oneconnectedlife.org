@@ -1,0 +1,15 @@
+<h1>Your challenge ended</h1>
+
+<p>Hi <%= @user.name %>,</p>
+
+<p>The <strong><%= @challenge.name %></strong> challenge has ended.</p>
+
+<% if @challenge.verification_key == "fifteen_in_seven" %>
+  <% made = @progress["promises_made"] || 0 %>
+  <% kept = @progress["promises_kept"] || 0 %>
+  <p>You made <%= made %> promises and kept <%= kept %>. That's not nothing — every promise you kept mattered to someone.</p>
+<% end %>
+
+<p>Want to try again? The challenge is still available.</p>
+
+<p><%= link_to "Go to challenges", challenges_url %></p>

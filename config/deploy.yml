@@ -1,0 +1,47 @@
+# Name of your application. Used to uniquely configure containers.
+service: oneconnectedlife
+
+# Name of the container image.
+image: ghcr.io/bluemihai/oneconnectedlife
+
+# Deploy to these servers.
+servers:
+  web:
+    - 178.104.104.237
+
+proxy:
+  ssl: true
+  host: oneconnectedlife.org
+
+# Container registry.
+registry:
+  server: ghcr.io
+  username: bluemihai
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Inject ENV variables into containers (secrets come from .kamal/secrets).
+env:
+  secret:
+    - RAILS_MASTER_KEY
+  clear:
+    # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
+    SOLID_QUEUE_IN_PUMA: true
+
+# Aliases for common commands.
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
+
+# Use a persistent storage volume for sqlite database files and local Active Storage files.
+volumes:
+  - "oneconnectedlife_storage:/rails/storage"
+
+# Bridge fingerprinted assets between versions.
+asset_path: /rails/public/assets
+
+# Configure the image builder.
+builder:
+  arch: amd64
