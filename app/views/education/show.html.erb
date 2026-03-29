@@ -1,0 +1,44 @@
+<% content_for(:title, "Education — One Connected Life") %>
+
+<div class="max-w-3xl mx-auto">
+  <h1 class="text-3xl font-bold text-gray-900 mb-4">Education</h1>
+  <p class="text-lg text-gray-600 mb-8">
+    We want to open a school. Or maybe a network of schools. We don't really know the best way yet,
+    but we sense it has something to do with self-direction, nature, community, and treating children
+    as full human beings.
+  </p>
+
+  <div class="prose prose-gray max-w-none mb-12">
+    <p>
+      Most of us spent years in institutions that taught us to sit still, memorize, and comply.
+      Some of us thrived anyway. Many didn't. Almost all of us lost something along the way &mdash;
+      curiosity, confidence, the sense that learning is something we do because we're alive,
+      not because we're told to.
+    </p>
+    <p>
+      We're not claiming to have answers. We're gathering questions, and people who care about those questions.
+      What would school look like if children were respected and listened to? If adults were learners too?
+      If the whole thing happened on a farm, or in a barn, or by a river?
+    </p>
+    <p>
+      This is an invitation to think together.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
+    <%= link_to education_philosophy_path, class: "bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
+      <h3 class="font-semibold text-gray-900 mb-1">Philosophy</h3>
+      <p class="text-sm text-gray-500">What we believe about children, learning, and freedom &mdash; and what we're still figuring out.</p>
+    <% end %>
+
+    <%= link_to education_vision_path, class: "bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
+      <h3 class="font-semibold text-gray-900 mb-1">Vision</h3>
+      <p class="text-sm text-gray-500">A network of intentional learning communities, close to nature, connected to each other.</p>
+    <% end %>
+
+    <%= link_to education_inspirations_path, class: "bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
+      <h3 class="font-semibold text-gray-900 mb-1">Inspirations</h3>
+      <p class="text-sm text-gray-500">Schools, thinkers, and models that light our way.</p>
+    <% end %>
+  </div>
+</div>

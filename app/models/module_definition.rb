@@ -119,6 +119,14 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: nil,
       icon: "sun"
+    },
+    education: {
+      name: "Education",
+      description: "Reimagining school. A network of self-directed learning communities close to nature.",
+      path: "/education",
+      visibility: :public,
+      access_type: :join,
+      icon: "book"
     }
   }.freeze
 
