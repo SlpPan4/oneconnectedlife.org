@@ -1,309 +1,157 @@
 # Smoke Tests
 
-Manual test flows and their automated spec coverage. Each flow is a critical user path that should work at all times.
+This document defines the critical user paths through One Connected Life and tracks their automated test coverage. It serves three purposes:
 
-**Legend:**
-- Spec: `path/to/spec.rb` — automated coverage exists
-- TODO: no automated coverage yet
-- N/A: not practical to automate (e.g. visual/email)
+1. **Deploy confidence.** Before any production deploy, every P0 path should pass. P1 paths should pass unless there's a known, accepted reason. P2 paths are nice-to-have.
 
----
+2. **QA runbook.** A human tester (or a new team member learning the app) can walk through these paths step by step to verify the app works. Each path is written as a sequence of actions a real user would take, not as a description of internal behavior. If you're onboarding onto this project, reading through these paths is one of the best ways to understand what the app actually does and why.
 
-## Authentication
+3. **Test coverage map.** Each path links to its automated spec (if one exists). When fixing a bug with `/fix-bug`, check this file first — if the bug is on a path marked TODO, that's your chance to add the missing coverage. When you add a spec, update this file.
 
-### Sign up with email/password
-1. Visit `/registration/new`
-2. Fill in name, email, password
-3. Submit → redirected to onboarding
-- Spec: `spec/requests/registrations_spec.rb`
+OCL is a modular app. Each module (Promise Tracker, Action Game, Education, etc.) will have its own section here as it's built. The numbering is global so paths can be referenced unambiguously (e.g., "1.3 is broken" in a bug report).
 
-### Sign in with email/password
-1. Visit `/session/new`
-2. Enter credentials
-3. Submit → redirected to dashboard
-- Spec: `spec/requests/sessions_spec.rb`
+## Priority levels
 
-### Sign in with Google OAuth
-1. Click "Sign in with Google"
-2. Complete OAuth flow
-3. Redirected to dashboard (new user → onboarding)
-- TODO: no system spec for OAuth flow
+- **P0 — Must work.** If this breaks, users cannot use the app or lose data. Block deploys until fixed.
+- **P1 — Should work.** Core functionality that users rely on regularly. Fix before next deploy if possible.
+- **P2 — Nice to have.** Supporting features, admin tools, polish. Fix when convenient.
 
-### Sign out
-1. Click sign out
-2. Redirected to sign-in page, session destroyed
-- Spec: `spec/requests/sessions_spec.rb`
+## Spec types
+
+- **Feature spec** (`spec/features/`) — Capybara + Playwright, runs in a real browser. The default for any path on this list.
+- **Request spec** (`spec/requests/`) — Server-side only, no browser. Use only for non-key paths where a feature spec would be slow.
+- **Model/service spec** — Unit-level. Good for logic, but doesn't prove the UI works. Noted here for coverage tracking but doesn't count as "smoke test covered."
+- **TODO** — No automated coverage yet.
+- **N/A** — Not practical to automate (e.g., OAuth with real provider, visual inspection).
 
 ---
 
-## Onboarding Tutorial
+## P0 — Must Work
 
-### Complete full tutorial flow
-1. New user sees onboarding page
-2. "Let's begin" → creates first promise (gym), Fernando auto-accepts
-3. Fulfill first promise → Fernando auto-confirms → TPS report promise created
-4. Report on TPS → Fernando acknowledges
-5. Renegotiate TPS → Fernando auto-confirms renegotiation
-6. Fulfill TPS → scorecard promises created, tutorial complete
-- Spec: `spec/system/onboarding_tutorial_spec.rb`
+### 1.1 Sign up and sign in
+1. Visit `/registration/new`, fill in name, email, password, submit
+2. Account created, redirected into the app
+3. Sign out, sign back in at `/session/new`
+4. Redirected to dashboard
+- Spec: `spec/requests/sessions_spec.rb`, `spec/requests/registrations_spec.rb` (request-level only)
+- TODO: single feature spec covering signup → signout → signin
 
-### Restart tutorial
-1. Go to Settings
-2. Click "Restart tutorial"
-3. All tutorial promises deleted, onboarding phase reset
-- Spec: `spec/requests/onboarding_spec.rb`
+### 1.2 Promise flow (create → fulfill → confirm)
+1. Click "New Promise", select customer, fill in title/CoS/deadline, submit
+2. Promise created in acceptance_pending
+3. Customer accepts → in_progress
+4. Performer fulfills → fulfilled_pending
+5. Customer confirms satisfaction → satisfied
+- Spec: `spec/services/promise_service_spec.rb` (model-level only)
+- TODO: feature spec for the full flow through the UI
 
-### Delete tutorial promises and exit
-1. Click "Delete practice promises" at end of tutorial
-2. Tutorial promises removed, onboarding marked complete
-- Spec: `spec/requests/onboarding_spec.rb`
+### 1.3 Action flow (commit → focus → review → relax)
+1. Visit `/actions` during COMMIT phase
+2. Enter verb and focus, click Commit
+3. Navbar clock switches from COMMIT to FOCUS, dashboard shows active aktion
+4. At 22:30, review form appears — enter flow score, value score, notes, submit
+5. At 25:00, relax form appears — log break activities
+6. Next slot begins, cycle repeats
+- Spec: `spec/features/action_clock_spec.rb`
+
+### 1.4 Module flow (join → open → leave)
+1. Visit `/modules`, see cards with module colors and descriptions
+2. Click "Join" on a public module → module enabled, redirected to module root
+3. Return to `/modules`, card now shows "Open" button and "Leave" link
+4. Click "Leave" → module disabled, card reverts to "Join"
+- TODO: feature spec
 
 ---
 
-## Promise Lifecycle
+## P1 — Should Work
 
-### Create a promise
-1. Click "New Promise"
-2. Select customer, fill in title/CoS/so-that/deadline
-3. Submit → promise in acceptance_pending
-- Spec: `spec/requests/promises_spec.rb`
+### 2.1 Promise negotiation (decline, renegotiate, cancel)
+1a. Customer declines a promise → status becomes declined
+1b. Performer renegotiates → customer confirms → terms updated
+1c. Either party proposes cancellation → other confirms → cancelled
+- Spec: `spec/services/promise_service_spec.rb` (model-level only)
 
-### Accept a promise (as customer)
-1. Customer views promise in acceptance_pending
-2. Click Accept → status becomes in_progress
-- Spec: `spec/services/promise_service_spec.rb`
-
-### Decline a promise
-1. Customer views promise in acceptance_pending
-2. Click Decline with note → status becomes declined
-- Spec: `spec/services/promise_service_spec.rb`
-
-### Fulfill a promise
-1. Performer clicks Fulfill on an in_progress promise
-2. Status → fulfilled_pending, customer notified
-- Spec: `spec/services/promise_service_spec.rb`
-
-### Confirm satisfaction
-1. Customer views fulfilled_pending promise
-2. Click Satisfied → status becomes satisfied
-- Spec: `spec/services/promise_service_spec.rb`
-
-### Confirm not satisfied
-1. Customer views fulfilled_pending promise
-2. Click Not Satisfied → status reverts to in_progress
-- Spec: `spec/services/promise_service_spec.rb`
-
-### Renegotiate a promise
-1. Performer clicks Renegotiate on in_progress promise
-2. Fill in new terms, submit
-3. Customer confirms → terms updated, version_number incremented
-- Spec: `spec/services/promise_service_spec.rb`
-
-### Cancel a promise
-1. Either party proposes cancellation
-2. Other party confirms → status becomes cancelled
-- Spec: `spec/services/promise_service_spec.rb`
-
-### Promise lapses automatically
-1. Promise deadline passes with status in_progress or fulfilled_pending
+### 2.2 Promise lapses automatically
+1. Promise deadline passes while in_progress or fulfilled_pending
 2. PromiseLapseCheckJob runs → status becomes lapsed
 - Spec: `spec/jobs/promise_lapse_check_job_spec.rb`
 
-### Report status update
-1. Performer sends a status report on in_progress promise
-2. Fernando auto-acknowledges (if bot customer)
-- Spec: `spec/services/fernando_auto_responder_spec.rb`
-
----
-
-## Fernando Auto-Responder
-
-### Auto-accepts promises
+### 2.3 Fernando auto-responds
 1. Create promise with Fernando as customer
-2. FernandoAutoRespondJob fires → promise accepted
+2. Fernando auto-accepts, auto-confirms fulfillment, auto-confirms renegotiation/cancellation
 - Spec: `spec/services/fernando_auto_responder_spec.rb`
 
-### Auto-confirms fulfillment
-1. Fulfill a promise to Fernando
-2. Auto-confirmed as satisfied
-- Spec: `spec/services/fernando_auto_responder_spec.rb`
+### 2.4 Stop an action
+1. During FOCUS phase, click "Stop Action"
+2. Aktion marked as stopped, flash message shown
+- Spec: `spec/requests/aktions_spec.rb`
 
-### Auto-confirms renegotiation
-1. Propose renegotiation on a Fernando promise
-2. Auto-confirmed, terms applied
-- Spec: `spec/services/fernando_auto_responder_spec.rb`
+### 2.5 Audio controls work across navigation
+1. Enable sound on any page (click speaker icon)
+2. Unmuted icon appears with phase-matching color
+3. Change tick frequency via dropdown
+4. Navigate to another page via Turbo
+5. Audio still playing, settings preserved
+- Spec: `spec/features/action_audio_settings_spec.rb`
 
-### Auto-confirms cancellation
-1. Propose cancellation on a Fernando promise
-2. Auto-confirmed
-- Spec: `spec/services/fernando_auto_responder_spec.rb`
-
----
-
-## Dashboard
-
-### Performer dashboard shows metrics
-1. Sign in, view dashboard
-2. See active promises, satisfaction rate, renegotiation rate
-- Spec: `spec/requests/dashboard_spec.rb`
-
-### Practice vs. real mode toggle
-1. Dashboard defaults to practice (if no real promises) or real
-2. Toggle switches between Fernando-only and real-customer views
-- Spec: `spec/requests/dashboard_spec.rb`
-
-### Customer view (clients list)
-1. Approved coach sees client summaries
-2. Each client shows satisfaction rate, recovery rate, active count
-- TODO: no dedicated spec for customer view rendering
-
----
-
-## Notifications
-
-### In-app notifications created
-1. Various promise actions trigger notifications
+### 2.6 Notifications appear
+1. Promise action triggers notification
 2. Bell icon shows unread count
 3. Notifications page lists all, mark as read
 - Spec: `spec/services/notification_service_spec.rb`, `spec/requests/notifications_spec.rb`
 
-### Deadline reminder
-1. Promise deadline approaching
-2. DeadlineReminderJob fires → notification created
-- Spec: `spec/jobs/deadline_reminder_job_spec.rb`
-
-### Confirmation overdue
-1. Fulfilled promise, customer hasn't confirmed
-2. ConfirmationOverdueCheckJob fires → reminder notification
-- Spec: `spec/jobs/confirmation_overdue_check_job_spec.rb`
-
----
-
-## Customer Relationships
-
-### Add a customer
+### 2.7 Add a customer relationship
 1. Go to Customer Relationships
 2. Select from available customers, create relationship
 - Spec: `spec/requests/customer_relationships_spec.rb`
 
-### Customer accountability (probation/suspension)
-1. Customer misses 2 confirmations → probation
-2. 3rd miss within 30 days → suspended
-- Spec: `spec/services/customer_accountability_service_spec.rb`
-
 ---
 
-## Admin
+## P2 — Nice to Have
 
-### Admin dashboard
-1. Admin visits /admin
-2. Sees user count, promise counts, status breakdowns
-- Spec: `spec/requests/admin/dashboard_spec.rb`
+### 3.1 Sign in with Google OAuth
+1. Click "Sign in with Google"
+2. Complete OAuth flow
+3. Redirected to app
+- N/A: requires real OAuth provider in test
 
-### Admin manages users
-1. Admin visits /admin/users
-2. Can view users, impersonate
-- Spec: `spec/requests/admin/users_spec.rb`
+### 3.2 Promise Tracker onboarding tutorial
+1. New user with Promise Tracker enabled sees onboarding
+2. Guided flow: create promise → fulfill → renegotiate → complete
+3. Tutorial promises cleaned up at end
+- Spec: `spec/system/onboarding_tutorial_spec.rb` (currently failing)
 
-### Admin manages promises
-1. Admin visits /admin/promises
-2. Can view, edit, delete promises
-- Spec: `spec/requests/admin/promises_spec.rb` (TODO: add destroy spec)
+### 3.3 Dashboard metrics
+1. Sign in, view dashboard
+2. See active promises, satisfaction rate
+- Spec: `spec/requests/dashboard_spec.rb`
 
-### Admin deletes a promise
-1. Admin views promise, clicks Delete
-2. Confirmation dialog, promise destroyed
-- TODO: add to `spec/requests/admin/promises_spec.rb`
+### 3.4 Action Game settings
+1. Visit `/actions/settings` (or click gear icon)
+2. Change commit length, volumes, allow late commit
+3. Save → settings persisted
+- Spec: `spec/requests/aktions_spec.rb` (partial)
 
----
+### 3.5 Admin dashboard and management
+1. Admin visits `/admin` — sees user count, promise counts
+2. Can view users, impersonate, manage promises, view modules
+- Spec: `spec/requests/admin/dashboard_spec.rb`, `spec/requests/admin/users_spec.rb`
 
-## Settings
-
-### Update name
-1. Go to Settings, change name, save
-2. Name updated
-- TODO: no dedicated spec
-
-### End of day hour
-1. Go to Settings, change end-of-day hour
-2. Deadline picker shortcuts use new hour
-- TODO: no spec for this setting
-
-### Satisfaction target
-1. Go to Settings, set target percentage
-2. Dashboard shows streak-to-target
-- TODO: not yet implemented
-
----
-
-## Challenges (not yet implemented)
-
-### Accept a challenge
-1. Complete tutorial → see challenge offer
-2. Click Accept → ChallengeEnrollment created, daily emails begin
-- TODO
-
-### Challenge progress tracking
-1. While challenge active, make promises
-2. Dashboard widget shows progress (Day N of M, X/Y promises)
-- TODO
-
-### Challenge completion
-1. Meet success_threshold before ends_at
-2. Enrollment → completed, reward revealed, email sent
-- TODO
-
-### Challenge failure
-1. ends_at passes without meeting threshold
-2. Enrollment → failed, encouragement email sent
+### 3.6 Update user settings
+1. Go to Settings, change name/timezone/end-of-day
+2. Save → settings persisted
 - TODO
 
 ---
 
-## Customer Invitations (not yet implemented)
+## Not Yet Implemented
 
-### Invite a friend
-1. Go to Customer Relationships, click "Invite a friend"
-2. Enter name and email, submit
-3. Invitation email sent with sign-up link
-- TODO
+These paths are planned but the features don't exist yet. Listed here so they're ready to be promoted when built.
 
-### Friend accepts invitation
-1. Friend clicks link, signs up
-2. Bidirectional CustomerRelationships created
-3. Inviter's "first_customer" challenge verified
-- TODO
-
----
-
-## Revoke Satisfaction (not yet implemented)
-
-### Revoke on bot promise
-1. View a satisfied promise where customer is Fernando
-2. Click "I didn't actually do this"
-3. Promise reverts to in_progress
-- TODO
-
-### Cannot revoke on human-customer promise
-1. View a satisfied promise with a human customer
-2. No revoke link visible
-- TODO
-
----
-
-## Mailers (not yet implemented)
-
-### Welcome email
-1. New user signs up
-2. Welcome email sent
-- TODO
-
-### Challenge check-in email
-1. User has active challenge, 24+ hours since accepted
-2. Daily email with progress summary
-- TODO
-
-### Invitation email
-1. User invites a friend
-2. Friend receives invitation email
-- TODO
+- Challenges (accept, track progress, complete/fail)
+- Customer invitations (invite friend, friend accepts)
+- Revoke satisfaction on bot promises
+- Payment / unlock modules
+- Mailers (welcome, challenge check-in, invitation)
+- Education module paths
+- Connection Games module paths

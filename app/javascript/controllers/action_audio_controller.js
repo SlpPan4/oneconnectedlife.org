@@ -14,7 +14,7 @@ export default class extends Controller {
     started: { type: Boolean, default: false }
   }
 
-  static targets = ["startButton", "mutedIcon", "unmutedIcon", "frequencySelect"]
+  static targets = ["startButton", "mutedIcon", "unmutedIcon"]
 
   connect() {
     // Restore audio state that survives Turbo navigation (data-turbo-permanent
@@ -62,7 +62,6 @@ export default class extends Controller {
     this.startedValue = true
     if (this.hasMutedIconTarget) this.mutedIconTarget.classList.add("hidden")
     if (this.hasUnmutedIconTarget) this.unmutedIconTarget.classList.remove("hidden")
-    if (this.hasFrequencySelectTarget) this.frequencySelectTarget.classList.remove("hidden")
   }
 
   updatePhaseColor(phase) {
@@ -77,11 +76,6 @@ export default class extends Controller {
     // Remove all phase colors
     Object.values(colors).forEach(c => this.unmutedIconTarget.classList.remove(c))
     if (colors[phase]) this.unmutedIconTarget.classList.add(colors[phase])
-  }
-
-  changeFrequency(event) {
-    this.tickingFrequencyValue = parseInt(event.target.value) || 0
-    this._saveProfileSetting("ticking_frequency", this.tickingFrequencyValue)
   }
 
   updateVolume(event) {
@@ -104,17 +98,6 @@ export default class extends Controller {
     fetch(form.action, {
       method: "PATCH",
       body: formData,
-      headers: { "X-CSRF-Token": token, "Accept": "text/vnd.turbo-stream.html" }
-    })
-  }
-
-  _saveProfileSetting(field, value) {
-    const token = document.querySelector('meta[name="csrf-token"]')?.content
-    const body = new FormData()
-    body.append(`action_game_profile[${field}]`, value)
-    fetch("/actions/settings", {
-      method: "PATCH",
-      body: body,
       headers: { "X-CSRF-Token": token, "Accept": "text/vnd.turbo-stream.html" }
     })
   }
