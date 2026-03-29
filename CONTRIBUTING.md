@@ -2,23 +2,60 @@
 
 See [CLAUDE.md](CLAUDE.md) for stack, commands, architecture, and conventions.
 
-## Dev process
+## Issue tracking
 
-### Bug fixes — TDD (red → green)
+All work is tracked as GitHub Issues. Every commit references an issue number.
+
+### Labels
+
+| Label | Prefix | When |
+|-------|--------|------|
+| `bug` | `[fix]` | Something was broken, now it works |
+| `feature` | `[feat]` | New behavior users can see |
+| `chore` | `[chore]` | Tech debt, refactoring, tooling, tests |
+| `docs` | `[docs]` | Documentation only |
+
+Create the issue before (or while) doing the work. Close it when the commit lands.
+
+## Commits
+
+Commit frequently — after each meaningful change, not at the end of a session. Each commit should be a coherent unit that could be reverted independently.
+
+### Format
+
+```
+[type] #N Short description of why
+
+Optional longer explanation.
+
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
+```
+
+Examples:
+```
+[fix] #9 Navbar clock syncs COMMIT→FOCUS after creating aktion
+[feat] #12 Leave a module + colored module cards
+[chore] #14 Dev process: CONTRIBUTING.md, rubocop-rspec, spec linting
+```
+
+The `#N` auto-links to the GitHub issue. The prefix tells you the type at a glance in `git log`.
+
+## Bug fixes — TDD (red → green)
 
 Use `/fix-bug <description>` or follow these steps manually:
 
-1. **Understand the bug.** Read the code, identify the root cause.
-2. **Find or write the failing spec.** Check if an existing spec should have caught this. Add to it rather than creating a new file. Choose the right level:
+1. **Understand the bug.** Read the code, identify the root cause. If ambiguous, confirm understanding before proceeding.
+2. **Find or write the failing spec.** Check if an existing spec should have caught this — add to it rather than creating a new file. Choose the right level:
    - **Model spec** — pure logic bugs (validations, state transitions, calculations)
    - **Feature spec** — the default for anything on a key path (see [SMOKE_TESTS.md](SMOKE_TESTS.md)). Browser behavior, JS, Turbo, Stimulus, multi-step UI.
    - **Request spec** — only for non-key-path issues where a feature spec would be too slow.
-3. **Run the spec — expect RED.** If it passes, the spec doesn't test the bug.
+3. **Run the spec — expect RED.** If it passes, the spec doesn't test the bug. Do not proceed until you see it fail for the right reason.
 4. **Fix the code.** Minimum change needed.
 5. **Run the spec — expect GREEN.**
 6. **Run the broader suite.** `bundle exec rspec spec/requests/ spec/features/`
+7. **Commit and close the issue.**
 
-### Feature specs
+## Feature specs
 
 Feature specs are the primary way we verify behavior. They run in a real browser (Playwright).
 
@@ -27,24 +64,26 @@ Feature specs are the primary way we verify behavior. They run in a real browser
 - **Name files for the feature area**, not the bug (`action_clock_spec.rb`, not `fix_phase_sync_spec.rb`).
 - **Check [SMOKE_TESTS.md](SMOKE_TESTS.md)** — if you're adding coverage for a path marked TODO, update the smoke test entry.
 
-### Smoke tests
+## Smoke tests
 
 [SMOKE_TESTS.md](SMOKE_TESTS.md) defines the critical user paths and tracks their spec coverage. It serves as:
 - A deploy checklist (all P0 paths must pass)
-- A QA runbook for human testers
+- A QA runbook for human testers and new developers
 - A test coverage map
 
-### Commits
+## Linting
 
-Commit when the work is done, not in the middle. Write a short message focused on the "why."
+```
+bundle exec rubocop             # full lint
+bundle exec rubocop spec/       # spec-only lint
+bundle exec rubocop --autocorrect  # fix auto-correctable offenses
+```
 
-### Deploys
+We use `rubocop-rails-omakase` + `rubocop-rspec` with relaxed settings for feature specs (long examples and multiple expectations are fine for multi-step flows).
+
+## Deploys
 
 ```
 bin/rails tailwindcss:build   # rebuild CSS if Tailwind classes changed
 rake deploy                    # Kamal deploy to production
 ```
-
-### Chores and tech debt
-
-Tracked as GitHub Issues with the `chore` label.
