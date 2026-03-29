@@ -126,12 +126,28 @@ if Rails.env.development?
     u.timezone = "Europe/Amsterdam"
   end
 
-  User.find_or_create_by!(email_address: "mihai.banulescu@gmail.com") do |u|
+  mihai = User.find_or_create_by!(email_address: "mihai.banulescu@gmail.com") do |u|
     u.name = "Mihai Banulescu"
     u.password = "password123"
     u.admin = true
     u.onboarding_completed = true
     u.timezone = "Europe/Amsterdam"
+  end
+
+  # Enable all available modules for Mihai
+  ModuleDefinition.keys.each do |key|
+    next unless ModuleDefinition.find(key).available?
+    mihai.module_registrations.find_or_create_by!(module_key: key.to_s) do |r|
+      r.status = "active"
+      r.enabled_at = Time.current
+    end
+  end
+
+  User.find_or_create_by!(email_address: "bluestango@gmail.com") do |u|
+    u.name = "Example User"
+    u.password = "password123"
+    u.onboarding_completed = true
+    u.timezone = "America/Los_Angeles"
   end
 end
 
