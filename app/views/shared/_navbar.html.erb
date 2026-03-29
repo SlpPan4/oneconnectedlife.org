@@ -57,20 +57,6 @@
                   </svg>
                 </span>
               </button>
-              <%# Inline tick frequency selector (visible after sound enabled) %>
-              <select data-action-audio-target="frequencySelect"
-                      data-action="change->action-audio#changeFrequency"
-                      class="hidden text-xs border border-gray-300 rounded px-1 py-0.5 bg-white"
-                      title="Tick frequency"
-                      aria-label="Tick frequency">
-                <option value="0" <%= "selected" if profile.ticking_frequency == 0 %>>Off</option>
-                <option value="1" <%= "selected" if profile.ticking_frequency == 1 %>>1s</option>
-                <option value="2" <%= "selected" if profile.ticking_frequency == 2 %>>2s</option>
-                <option value="5" <%= "selected" if profile.ticking_frequency == 5 %>>5s</option>
-                <option value="10" <%= "selected" if profile.ticking_frequency == 10 %>>10s</option>
-                <option value="15" <%= "selected" if profile.ticking_frequency == 15 %>>15s</option>
-                <option value="30" <%= "selected" if profile.ticking_frequency == 30 %>>30s</option>
-              </select>
               <%# Settings gear %>
               <%= link_to action_game_profile_path, class: "text-gray-400 hover:text-gray-600", title: "Action Game Settings" do %>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">

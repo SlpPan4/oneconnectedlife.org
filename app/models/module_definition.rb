@@ -6,7 +6,8 @@ class ModuleDefinition
       path: "/promises",
       visibility: :public,
       access_type: :join,
-      icon: "clipboard-check"
+      icon: "clipboard-check",
+      color: "blue-500"
     },
     action_game: {
       name: "The Action Game",
@@ -14,7 +15,8 @@ class ModuleDefinition
       path: "/actions",
       visibility: :public,
       access_type: :join,
-      icon: "play-circle"
+      icon: "play-circle",
+      color: "green-500"
     },
     connection_games: {
       name: "Connection Games",
@@ -22,7 +24,8 @@ class ModuleDefinition
       path: "/games",
       visibility: :public,
       access_type: :join,
-      icon: "users"
+      icon: "users",
+      color: "orange-500"
     },
     friends_on_call: {
       name: "Friends On Call",
@@ -30,7 +33,8 @@ class ModuleDefinition
       path: "/friends",
       visibility: :public,
       access_type: :join,
-      icon: "phone"
+      icon: "phone",
+      color: "pink-500"
     },
     missing_manual: {
       name: "Missing Manual",
@@ -38,7 +42,8 @@ class ModuleDefinition
       path: "/manual",
       visibility: :public,
       access_type: :join,
-      icon: "book-open"
+      icon: "book-open",
+      color: "amber-500"
     },
     authentic_dating_club: {
       name: "Authentic Dating Club",
@@ -46,7 +51,8 @@ class ModuleDefinition
       path: "/dating",
       visibility: :public,
       access_type: :apply,
-      icon: "heart"
+      icon: "heart",
+      color: "rose-500"
     },
     ocl_coaching: {
       name: "One Connected Life Coaching",
@@ -54,7 +60,8 @@ class ModuleDefinition
       path: "/coaching",
       visibility: :public,
       access_type: :apply,
-      icon: "compass"
+      icon: "compass",
+      color: "teal-500"
     },
     authentic_poetry: {
       name: "Authentic Poetry",
@@ -62,7 +69,8 @@ class ModuleDefinition
       path: "/poetry",
       visibility: :public,
       access_type: :apply,
-      icon: "feather"
+      icon: "feather",
+      color: "violet-500"
     },
     proflow: {
       name: "ProFlow",
@@ -70,7 +78,8 @@ class ModuleDefinition
       path: "/proflow",
       visibility: :hidden,
       access_type: :accept,
-      icon: "zap"
+      icon: "zap",
+      color: "lime-500"
     },
     authentic_embrace: {
       name: "Authentic Embrace",
@@ -78,7 +87,8 @@ class ModuleDefinition
       path: "/embrace",
       visibility: :hidden,
       access_type: :accept,
-      icon: "music"
+      icon: "music",
+      color: "fuchsia-500"
     },
     programmer_happiness: {
       name: "Programmer Happiness Project",
@@ -86,7 +96,8 @@ class ModuleDefinition
       path: "/programmer-happiness",
       visibility: :hidden,
       access_type: :accept,
-      icon: "code"
+      icon: "code",
+      color: "cyan-500"
     },
     cobalt: {
       name: "CoBALT",
@@ -94,7 +105,8 @@ class ModuleDefinition
       path: "/cobalt",
       visibility: :hidden,
       access_type: :accept,
-      icon: "award"
+      icon: "award",
+      color: "indigo-500"
     },
     subtle_energy: {
       name: "Subtle Energy",
@@ -102,7 +114,8 @@ class ModuleDefinition
       path: "/subtle-energy",
       visibility: :hidden,
       access_type: :accept,
-      icon: "wind"
+      icon: "wind",
+      color: "emerald-500"
     },
     grey_list: {
       name: "The Grey List",
@@ -110,7 +123,8 @@ class ModuleDefinition
       path: "/grey-list",
       visibility: :hidden,
       access_type: :accept,
-      icon: "shield"
+      icon: "shield",
+      color: "slate-500"
     },
     before_you_leave: {
       name: "Before You Leave",
@@ -118,7 +132,8 @@ class ModuleDefinition
       path: "/before-you-leave",
       visibility: :hidden,
       access_type: nil,
-      icon: "sun"
+      icon: "sun",
+      color: "yellow-500"
     },
     education: {
       name: "Education",
@@ -126,7 +141,8 @@ class ModuleDefinition
       path: "/education",
       visibility: :public,
       access_type: :join,
-      icon: "book"
+      icon: "book",
+      color: "purple-600"
     },
     integral: {
       name: "Integral Development",
@@ -134,7 +150,8 @@ class ModuleDefinition
       path: "/integral",
       visibility: :hidden,
       access_type: :accept,
-      icon: "layers"
+      icon: "layers",
+      color: "sky-500"
     },
     anam_cara: {
       name: "Anam Cara",
@@ -142,11 +159,12 @@ class ModuleDefinition
       path: "/anam-cara",
       visibility: :hidden,
       access_type: :accept,
-      icon: "flame"
+      icon: "flame",
+      color: "red-500"
     }
   }.freeze
 
-  attr_reader :key, :name, :description, :path, :visibility, :access_type, :icon
+  attr_reader :key, :name, :description, :path, :visibility, :access_type, :icon, :color
 
   def initialize(key)
     attrs = DEFINITIONS.fetch(key)
@@ -157,6 +175,7 @@ class ModuleDefinition
     @visibility = attrs[:visibility]
     @access_type = attrs[:access_type]
     @icon = attrs[:icon]
+    @color = attrs[:color]
   end
 
   def public?
@@ -200,6 +219,10 @@ class ModuleDefinition
       key = key.to_sym
       raise ArgumentError, "Unknown module: #{key}" unless DEFINITIONS.key?(key)
       new(key)
+    end
+
+    def for_path(request_path)
+      all.find { |m| request_path.start_with?(m.path) }
     end
 
     def keys

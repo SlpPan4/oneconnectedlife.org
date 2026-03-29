@@ -12,7 +12,11 @@ Rails.application.routes.draw do
   get "/auth/failure", to: "oauth_callbacks#failure"
 
   # Modules
-  resources :modules, only: %i[index create]
+  resources :modules, only: %i[index create] do
+    collection do
+      delete :leave, action: :destroy
+    end
+  end
 
   # Notifications (shared across modules)
   resources :notifications, only: %i[index update] do
@@ -87,6 +91,11 @@ Rails.application.routes.draw do
     end
   end
   resource :action_game_profile, only: %i[show update], path: "actions/settings"
+  resources :action_imports, only: %i[new create], path: "actions/import" do
+    collection do
+      post :preview
+    end
+  end
 
   # ── Admin ────────────────────────────────────────────────────────
   namespace :admin do
@@ -98,6 +107,7 @@ Rails.application.routes.draw do
     end
     post :stop_impersonating, to: "users#stop_impersonating"
     resources :promises, only: %i[index show edit update destroy]
+    resources :modules, only: %i[index]
     resources :module_registrations, only: %i[index update]
     resources :videos, only: %i[index show edit update destroy]
     resources :participants
