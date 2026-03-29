@@ -15,7 +15,7 @@
           <p class="text-sm text-gray-500"><%= @current_aktion.verb.display_name %></p>
         <% end %>
         <% next_slot = @current_timeslot + 30.minutes %>
-        <%= button_to "Let go", stop_aktion_path(@current_aktion), method: :patch,
+        <%= button_to "Stop Action", stop_aktion_path(@current_aktion), method: :patch,
               title: "When an interruption or distraction gets to you \u2014 acknowledge it, take a longer break, and try again at #{next_slot.in_time_zone(Current.user.timezone).strftime('%H:%M')}.",
               class: "bg-gray-400 text-white px-4 py-1.5 rounded-lg hover:bg-gray-500 cursor-pointer text-sm" %>
       </div>
@@ -118,8 +118,9 @@
     <% end %>
   <% end %>
 
-  <div class="text-right">
-    <%= link_to "Action Game Settings", action_game_profile_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
+  <div class="flex justify-between">
+    <%= link_to "Import Day", new_action_import_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
+    <%= link_to "Settings", action_game_profile_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
   </div>
 
   <%# ── Recent Actions ── %>
@@ -138,7 +139,7 @@
                 <span class="text-xs text-gray-400 ml-1">(<%= aktion.verb.display_name %>)</span>
               <% end %>
               <% unless aktion.completed %>
-                <span class="text-xs text-gray-400 ml-1">(let go)</span>
+                <span class="text-xs text-gray-400 ml-1">(stopped)</span>
               <% end %>
             </div>
             <span class="text-gray-400 text-xs"><%= aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%b %d %H:%M") %></span>

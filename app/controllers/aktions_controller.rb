@@ -29,7 +29,7 @@ class AktionsController < ApplicationController
   def stop
     @aktion = Current.user.aktions.find(params[:id])
     @aktion.update!(completed: false)
-    redirect_to actions_root_path, notice: "You let go. Take a break, and try again next round."
+    redirect_to actions_root_path, notice: "Action stopped. Take a break, and try again next round."
   end
 
   private

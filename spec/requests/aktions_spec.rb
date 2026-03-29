@@ -68,7 +68,7 @@ RSpec.describe "Aktions", type: :request do
       expect(aktion.reload.completed).to be false
       expect(response).to redirect_to(actions_root_path)
       follow_redirect!
-      expect(response.body).to include("let go")
+      expect(response.body).to include("Action stopped")
     end
   end
 
