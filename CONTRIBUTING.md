@@ -71,6 +71,10 @@ Feature specs are the primary way we verify behavior. They run in a real browser
 - A QA runbook for human testers and new developers
 - A test coverage map
 
+## After every change — run the suite
+
+Always run `bundle exec rspec` after making code changes, before reporting the work as done. Don't wait to be asked. If a spec fails, determine whether it's a regression from your change or pre-existing before moving on.
+
 ## Linting
 
 ```

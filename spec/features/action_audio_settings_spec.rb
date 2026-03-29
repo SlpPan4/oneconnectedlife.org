@@ -9,7 +9,7 @@ RSpec.describe "Action audio settings from navbar", type: :feature do
     expect(page).to have_css("nav") # wait for post-login page to load
   end
 
-  it "enables sound and changes tick frequency from any page" do
+  it "enables sound from navbar" do
     visit modules_path
     expect(page).to have_text("Modules")
 
@@ -17,7 +17,6 @@ RSpec.describe "Action audio settings from navbar", type: :feature do
     within("#navbar-clock") do
       expect(page).to have_css("[data-action-audio-target='mutedIcon']", visible: true)
       expect(page).to have_css("[data-action-audio-target='unmutedIcon']", visible: false)
-      expect(page).to have_css("[data-action-audio-target='frequencySelect']", visible: false)
 
       # Click the speaker to enable sound
       find("button", match: :first).click
@@ -26,16 +25,9 @@ RSpec.describe "Action audio settings from navbar", type: :feature do
       expect(page).to have_css("[data-action-audio-target='mutedIcon']", visible: false)
       expect(page).to have_css("[data-action-audio-target='unmutedIcon']", visible: true)
 
-      # Frequency selector appears
-      expect(page).to have_css("[data-action-audio-target='frequencySelect']", visible: true)
-
-      # Change tick frequency to 5s
-      find("[data-action-audio-target='frequencySelect']").select "5s"
+      # Frequency selector is not in navbar (only in settings)
+      expect(page).not_to have_css("[data-action-audio-target='frequencySelect']")
     end
-
-    # Verify it saved to the DB (async fetch, give it a moment)
-    sleep 0.5
-    expect(user.action_game_profile!.reload.ticking_frequency).to eq(5)
   end
 
   it "audio state survives Turbo navigation to action page" do
