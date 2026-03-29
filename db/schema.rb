@@ -10,7 +10,33 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_28_120857) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_29_095428) do
+  create_table "action_game_profiles", force: :cascade do |t|
+    t.integer "bell_volume", default: 70, null: false
+    t.integer "commit_length", default: 3, null: false
+    t.datetime "created_at", null: false
+    t.integer "tick_volume", default: 20, null: false
+    t.integer "ticking_frequency", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.integer "warning_volume", default: 70, null: false
+    t.index ["user_id"], name: "index_action_game_profiles_on_user_id", unique: true
+  end
+
+  create_table "aktions", force: :cascade do |t|
+    t.json "break_activities"
+    t.boolean "choice_confirmed", default: false, null: false
+    t.boolean "completed", default: false, null: false
+    t.datetime "created_at", null: false
+    t.string "focus"
+    t.text "review_notes"
+    t.datetime "timeslot", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id", "timeslot"], name: "index_aktions_on_user_id_and_timeslot", unique: true
+    t.index ["user_id"], name: "index_aktions_on_user_id"
+  end
+
   create_table "challenge_enrollments", force: :cascade do |t|
     t.datetime "accepted_at", null: false
     t.integer "challenge_id", null: false
@@ -183,6 +209,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_28_120857) do
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
 
+  add_foreign_key "action_game_profiles", "users"
+  add_foreign_key "aktions", "users"
   add_foreign_key "challenge_enrollments", "challenges"
   add_foreign_key "challenge_enrollments", "users"
   add_foreign_key "customer_relationships", "users", column: "customer_id"

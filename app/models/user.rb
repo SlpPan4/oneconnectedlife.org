@@ -32,6 +32,8 @@ class User < ApplicationRecord
 
   has_many :sessions, dependent: :destroy
   has_many :module_registrations, dependent: :destroy
+  has_many :aktions, dependent: :destroy
+  has_one :action_game_profile, dependent: :destroy
 
   has_many :customer_relationships_as_customer, class_name: "CustomerRelationship", foreign_key: :customer_id, dependent: :destroy
   has_many :customer_relationships_as_performer, class_name: "CustomerRelationship", foreign_key: :performer_id, dependent: :destroy
@@ -84,6 +86,10 @@ class User < ApplicationRecord
 
   def enable_module!(key)
     module_registrations.find_or_create_by!(module_key: key.to_s)
+  end
+
+  def action_game_profile!
+    action_game_profile || create_action_game_profile!
   end
 
   def enabled_modules

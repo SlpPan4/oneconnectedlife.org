@@ -66,8 +66,14 @@ Rails.application.routes.draw do
     resources :lessons, only: %i[index show]
   end
 
-  # ── Action Game (skeleton) ───────────────────────────────────────
+  # ── Action Game ───────────────────────────────────────────────────
   get "/actions", to: "action_dashboard#show", as: :actions_root
+  resources :aktions, only: %i[create update] do
+    member do
+      patch :stop
+    end
+  end
+  resource :action_game_profile, only: :update
 
   # ── Admin ────────────────────────────────────────────────────────
   namespace :admin do

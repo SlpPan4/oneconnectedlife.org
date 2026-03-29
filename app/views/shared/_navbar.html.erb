@@ -14,6 +14,16 @@
       <% if authenticated? %>
         <%# Desktop nav %>
         <div class="hidden md:flex items-center gap-4">
+          <% if Current.user.module_enabled?(:action_game) %>
+            <%= link_to actions_root_path,
+                  class: "px-2 py-1 rounded text-xs font-bold uppercase transition-colors",
+                  data: { controller: "action-clock",
+                          action_clock_commit_length_value: Current.user.action_game_profile&.commit_length || 3,
+                          action_clock_has_aktion_value: Aktion.for_current_slot(Current.user).present? } do %>
+              <span data-action-clock-target="phase"></span>
+              <span data-action-clock-target="time" class="font-mono"></span>
+            <% end %>
+          <% end %>
           <% unread_count = Current.user.notifications.unread.count %>
           <%= link_to notifications_path, class: "relative text-gray-600 hover:text-gray-900" do %>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
