@@ -40,9 +40,9 @@ require "rails_helper"
 
 RSpec.describe Promise, type: :model do
   describe "validations" do
-    it { should validate_presence_of(:conditions_of_satisfaction) }
-    it { should validate_presence_of(:so_that) }
-    it { should validate_presence_of(:deadline) }
+    it { is_expected.to validate_presence_of(:conditions_of_satisfaction) }
+    it { is_expected.to validate_presence_of(:so_that) }
+    it { is_expected.to validate_presence_of(:deadline) }
 
     it "requires deadline to be in the future on create" do
       promise = build(:promise, deadline: 1.hour.ago)

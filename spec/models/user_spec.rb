@@ -33,9 +33,9 @@ RSpec.describe User, type: :model do
   describe "validations" do
     subject { build(:user) }
 
-    it { should validate_presence_of(:name) }
-    it { should validate_presence_of(:email_address) }
-    it { should validate_uniqueness_of(:email_address).case_insensitive }
+    it { is_expected.to validate_presence_of(:name) }
+    it { is_expected.to validate_presence_of(:email_address) }
+    it { is_expected.to validate_uniqueness_of(:email_address).case_insensitive }
   end
 
   describe "scopes" do

@@ -6,7 +6,7 @@ RSpec.describe InvitationMailer, type: :mailer do
     let(:mail) { InvitationMailer.invite(invitation) }
 
     it "sends to the invitee's email" do
-      expect(mail.to).to eq([invitation.email])
+      expect(mail.to).to eq([ invitation.email ])
     end
 
     it "includes the inviter's name in the subject" do

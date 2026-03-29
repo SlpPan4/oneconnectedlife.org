@@ -28,9 +28,9 @@ require "rails_helper"
 
 RSpec.describe Notification, type: :model do
   describe "validations" do
-    it { should validate_presence_of(:notification_type) }
-    it { should validate_presence_of(:title) }
-    it { should validate_presence_of(:body) }
+    it { is_expected.to validate_presence_of(:notification_type) }
+    it { is_expected.to validate_presence_of(:title) }
+    it { is_expected.to validate_presence_of(:body) }
   end
 
   describe "scopes" do

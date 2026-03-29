@@ -16,7 +16,7 @@ RSpec.describe ChallengeMailer, type: :mailer do
     let(:mail) { ChallengeMailer.check_in(enrollment) }
 
     it "sends to the user" do
-      expect(mail.to).to eq([user.email_address])
+      expect(mail.to).to eq([ user.email_address ])
     end
 
     it "includes day number in subject" do

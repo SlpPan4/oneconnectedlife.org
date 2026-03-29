@@ -41,7 +41,7 @@ FactoryBot.define do
     end
 
     trait :with_bot_customer do
-      association :customer, factory: [:user, :bot]
+      association :customer, factory: [ :user, :bot ]
     end
   end
 end

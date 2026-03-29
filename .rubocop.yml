@@ -1,6 +1,34 @@
 # Omakase Ruby styling for Rails
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
+require:
+  - rubocop-rspec
+
+# RSpec cops — tuned for feature specs that walk through multi-step flows
+RSpec/ExampleLength:
+  Max: 30
+  Exclude:
+    - "spec/features/**/*"
+    - "spec/system/**/*"
+
+RSpec/MultipleExpectations:
+  Max: 10
+  Exclude:
+    - "spec/features/**/*"
+    - "spec/system/**/*"
+
+RSpec/DescribedClass:
+  Enabled: false
+
+RSpec/LetSetup:
+  Enabled: false
+
+RSpec/ExpectInHook:
+  Enabled: false
+
+RSpec/ContextWording:
+  Enabled: false
+
 # Overwrite or add rules to create your own house style
 #
 # # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`

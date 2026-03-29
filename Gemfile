@@ -24,6 +24,9 @@ gem "bcrypt", "~> 3.1.7"
 gem "omniauth-google-oauth2"
 gem "omniauth-rails_csrf_protection"
 
+# Google Calendar API (for action import)
+gem "google-apis-calendar_v3"
+
 # Tailwind CSS (standalone binary, no Node required)
 # In development group because the binary hangs under QEMU amd64 emulation on ARM Macs.
 # CSS is pre-built locally and committed to app/assets/builds/tailwind.css.
@@ -79,3 +82,5 @@ group :development do
   # Annotate models with schema info [https://github.com/drwl/annotaterb]
   gem "annotaterb"
 end
+
+gem "rubocop-rspec", "~> 3.9", groups: [:development, :test]

@@ -1,6 +1,5 @@
 # Preview all emails at http://localhost:3000/rails/mailers/challenge_mailer
 class ChallengeMailerPreview < ActionMailer::Preview
-
   # Preview this email at http://localhost:3000/rails/mailers/challenge_mailer/check_in
   def check_in
     ChallengeMailer.check_in
@@ -15,5 +14,4 @@ class ChallengeMailerPreview < ActionMailer::Preview
   def failed
     ChallengeMailer.failed
   end
-
 end
