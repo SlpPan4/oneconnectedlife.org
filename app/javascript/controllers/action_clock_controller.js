@@ -14,6 +14,9 @@ export default class extends Controller {
   ]
 
   connect() {
+    // Sync hasAktion to the navbar clock (which has data-turbo-permanent and
+    // keeps stale values across Turbo navigations)
+    this._syncNavbarClock()
     this.tick()
     this.timer = setInterval(() => this.tick(), 1000)
   }
@@ -141,6 +144,15 @@ export default class extends Controller {
       } else {
         this.relaxFormTarget.classList.add("hidden")
       }
+    }
+  }
+
+  _syncNavbarClock() {
+    const navbar = document.getElementById("navbar-clock")
+    if (!navbar || navbar === this.element) return
+    const navCtrl = window.Stimulus?.getControllerForElementAndIdentifier(navbar, "action-clock")
+    if (navCtrl) {
+      navCtrl.hasAktionValue = this.hasAktionValue
     }
   }
 
