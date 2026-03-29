@@ -14,11 +14,19 @@ export default class extends Controller {
     started: { type: Boolean, default: false }
   }
 
-  static targets = ["startButton", "settingsDropdown"]
+  static targets = ["startButton", "mutedIcon", "unmutedIcon", "frequencySelect"]
 
   connect() {
-    this.audioContext = null
-    this.buffers = {}
+    // Restore audio state that survives Turbo navigation (data-turbo-permanent
+    // preserves the DOM element, but Stimulus reconnects the controller losing JS state)
+    if (this.element._audioContext) {
+      this.audioContext = this.element._audioContext
+      this.buffers = this.element._audioBuffers || {}
+      this.startedValue = true
+    } else {
+      this.audioContext = null
+      this.buffers = {}
+    }
   }
 
   async start() {
@@ -47,13 +55,33 @@ export default class extends Controller {
       }
     }
 
+    // Persist on the DOM element so state survives Stimulus reconnect
+    this.element._audioContext = this.audioContext
+    this.element._audioBuffers = this.buffers
+
     this.startedValue = true
-    if (this.hasStartButtonTarget) {
-      this.startButtonTarget.hidden = true
+    if (this.hasMutedIconTarget) this.mutedIconTarget.classList.add("hidden")
+    if (this.hasUnmutedIconTarget) this.unmutedIconTarget.classList.remove("hidden")
+    if (this.hasFrequencySelectTarget) this.frequencySelectTarget.classList.remove("hidden")
+  }
+
+  updatePhaseColor(phase) {
+    if (!this.hasUnmutedIconTarget) return
+    const colors = {
+      commit: "text-red-600",
+      focus: "text-green-600",
+      review: "text-yellow-500",
+      relax: "text-blue-600",
+      toolate: "text-gray-800"
     }
-    if (this.hasSettingsDropdownTarget) {
-      this.settingsDropdownTarget.classList.remove("hidden")
-    }
+    // Remove all phase colors
+    Object.values(colors).forEach(c => this.unmutedIconTarget.classList.remove(c))
+    if (colors[phase]) this.unmutedIconTarget.classList.add(colors[phase])
+  }
+
+  changeFrequency(event) {
+    this.tickingFrequencyValue = parseInt(event.target.value) || 0
+    this._saveProfileSetting("ticking_frequency", this.tickingFrequencyValue)
   }
 
   updateVolume(event) {
@@ -80,10 +108,21 @@ export default class extends Controller {
     })
   }
 
-  handleTick(event) {
-    if (!this.startedValue) return
+  _saveProfileSetting(field, value) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content
+    const body = new FormData()
+    body.append(`action_game_profile[${field}]`, value)
+    fetch("/actions/settings", {
+      method: "PATCH",
+      body: body,
+      headers: { "X-CSRF-Token": token, "Accept": "text/vnd.turbo-stream.html" }
+    })
+  }
 
+  handleTick(event) {
     const { elapsed, phase } = event.detail
+    this.updatePhaseColor(phase)
+    if (!this.startedValue) return
     const freq = this.tickingFrequencyValue
 
     // Phase boundary sounds (using integer seconds to avoid floating point issues)
