@@ -66,6 +66,12 @@ Rails.application.routes.draw do
     resources :lessons, only: %i[index show]
   end
 
+  # ── Education ────────────────────────────────────────────────────
+  get "/education", to: "education#show", as: :education_root
+  get "/education/philosophy", to: "education#philosophy"
+  get "/education/vision", to: "education#vision"
+  get "/education/inspirations", to: "education#inspirations"
+
   # ── Action Game ───────────────────────────────────────────────────
   get "/actions", to: "action_dashboard#show", as: :actions_root
   resources :aktions, only: %i[create update] do
