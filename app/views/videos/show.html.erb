@@ -1,0 +1,46 @@
+<% content_for(:title, "#{@video.title} — One Connected Life") %>
+
+<div class="max-w-4xl mx-auto">
+  <p class="text-sm text-gray-500 mb-6"><%= link_to "Videos", videos_path, class: "hover:text-gray-700" %> &rarr; <%= @video.title.truncate(40) %></p>
+
+  <div class="aspect-video mb-6">
+    <iframe src="<%= @video.youtube_embed_url %>" class="w-full h-full rounded-lg"
+      frameborder="0" allowfullscreen
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+    </iframe>
+  </div>
+
+  <h1 class="text-2xl font-bold text-gray-900 mb-2"><%= @video.title %></h1>
+  <p class="text-sm text-gray-500 mb-4"><%= (@video.recorded_on || @video.published_at&.to_date)&.strftime("%B %-d, %Y") %></p>
+
+  <% if @video.participants.any? %>
+    <div class="flex flex-wrap gap-2 mb-4">
+      <% @video.video_participants.includes(:participant).each do |vp| %>
+        <%= link_to videos_path(participant_id: vp.participant_id),
+          class: "text-xs px-2.5 py-1 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50" do %>
+          <%= vp.participant.name %>
+          <% if vp.role.present? %>
+            <span class="text-gray-400">(<%= vp.role %>)</span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @video.module_keys.any? %>
+    <div class="flex flex-wrap gap-2 mb-6">
+      <% @video.module_keys.each do |key| %>
+        <%= link_to videos_path(module_key: key),
+          class: "text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100" do %>
+          <%= key.to_s.humanize %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @video.description.present? %>
+    <div class="prose prose-gray prose-sm max-w-none mt-6">
+      <%= simple_format(@video.description) %>
+    </div>
+  <% end %>
+</div>

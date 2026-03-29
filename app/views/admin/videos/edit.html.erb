@@ -1,0 +1,63 @@
+<% content_for(:title, "Edit Video — Admin — One Connected Life") %>
+
+<div class="mx-auto max-w-lg">
+  <h1 class="text-2xl font-bold text-gray-900 mb-6">Edit Video</h1>
+
+  <%= form_with model: @video, url: admin_video_path(@video), method: :patch, class: "space-y-5" do |f| %>
+    <% if @video.errors.any? %>
+      <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+        <ul class="list-disc list-inside text-sm">
+          <% @video.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div>
+      <%= f.label :title, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :title, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+    </div>
+
+    <div>
+      <%= f.label :recorded_on, "Recorded on", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.date_field :recorded_on, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+    </div>
+
+    <div>
+      <%= f.label :description, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_area :description, rows: 6, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+    </div>
+
+    <fieldset>
+      <legend class="block text-sm font-medium text-gray-700 mb-2">Modules</legend>
+      <%= hidden_field_tag "video[module_keys][]", "" %>
+      <div class="grid grid-cols-2 gap-2">
+        <% ModuleDefinition.keys.each do |key| %>
+          <label class="flex items-center gap-2 text-sm text-gray-700">
+            <%= check_box_tag "video[module_keys][]", key, @video.module_keys.include?(key.to_s), id: "module_key_#{key}" %>
+            <%= key.to_s.humanize %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="block text-sm font-medium text-gray-700 mb-2">Participants</legend>
+      <%= hidden_field_tag "video[participant_ids][]", "" %>
+      <div class="grid grid-cols-2 gap-2">
+        <% Participant.ordered.each do |p| %>
+          <label class="flex items-center gap-2 text-sm text-gray-700">
+            <%= check_box_tag "video[participant_ids][]", p.id, @video.participant_ids.include?(p.id), id: "participant_#{p.id}" %>
+            <%= p.name %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="flex gap-3">
+      <%= f.submit "Save", class: "bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
+      <%= link_to "Cancel", admin_video_path(@video), class: "py-2 px-4 text-gray-500 hover:text-gray-700" %>
+    </div>
+  <% end %>
+</div>

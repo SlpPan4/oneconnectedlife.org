@@ -1,0 +1,32 @@
+<% content_for(:title, "Videos — Education — One Connected Life") %>
+
+<div class="max-w-5xl mx-auto">
+  <p class="text-sm text-gray-500 mb-6"><%= link_to "Education", education_root_path, class: "hover:text-gray-700" %> &rarr; Videos</p>
+
+  <h1 class="text-3xl font-bold text-gray-900 mb-6">Education Videos</h1>
+
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <%= form_with url: education_videos_path, method: :get, class: "flex-1 min-w-[200px]" do |f| %>
+      <%= f.search_field :q, value: params[:q], placeholder: "Search videos...", class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+    <% end %>
+
+    <div class="flex gap-2 text-sm">
+      <%= link_to "Date", education_videos_path(sort: "date", q: params[:q]),
+        class: "px-3 py-1.5 rounded-lg #{@sort == 'date' ? 'bg-blue-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'}" %>
+      <%= link_to "Title", education_videos_path(sort: "title", q: params[:q]),
+        class: "px-3 py-1.5 rounded-lg #{@sort == 'title' ? 'bg-blue-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'}" %>
+    </div>
+  </div>
+
+  <p class="text-sm text-gray-500 mb-6"><%= @videos.size %> <%= "video".pluralize(@videos.size) %></p>
+
+  <% if @videos.any? %>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% @videos.each do |video| %>
+        <%= render "videos/video_card", video: video %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-gray-500 text-sm">No videos found.</p>
+  <% end %>
+</div>

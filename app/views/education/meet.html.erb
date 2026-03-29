@@ -1,0 +1,111 @@
+<% content_for(:title, "MEET-Up Calls — Education — One Connected Life") %>
+
+<div class="max-w-3xl mx-auto">
+  <p class="text-sm text-gray-500 mb-6"><%= link_to "Education", education_root_path, class: "hover:text-gray-700" %> &rarr; MEET-Up Calls</p>
+
+  <h1 class="text-3xl font-bold text-gray-900 mb-2">MEET-Up Calls</h1>
+  <p class="text-lg text-gray-600 mb-10">
+    Meditation, Education, Ecology for Transformation
+  </p>
+
+  <div class="prose prose-gray max-w-none mb-12">
+    <p>
+      Weekly Monday Zoom calls, 12&ndash;1:30pm Eastern. Each call begins with 15 minutes of
+      meditation, followed by introductions, breakout conversations, and whole-group reflections.
+      A space for people who care about reimagining education to think together, slowly.
+    </p>
+  </div>
+
+  <section class="mb-12">
+    <h2 class="text-xl font-semibold text-gray-900 mb-6">Episode Archive</h2>
+    <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
+      <% [
+        ["E001", "Spirituality and Education"],
+        ["E002", "Societal Impact — People and Systems — Change from Within?"],
+        ["E003", "Traditional, Modern and Postmodern Value Systems in Education", "with Rob MacLeod"],
+        ["E004", "Education and Racism, Stories from Indian Residential Schools", "with Randy Kritkausky"],
+        ["E005", "Our Education Stories"],
+        ["E006", "Challenges Faced by Alternative Schools", "with Karema Akilah"],
+        ["E007", "Should Any Education Be Compulsory?"],
+        ["E008", "Spirituality and Education"],
+        ["E009", "Stories of Profound Learning at Gatherings"],
+        ["E010", "Increasing Awareness"],
+        ["E011", "Networks and Collaboration"],
+        ["E012", "Rites of Passage as Education"],
+        ["E013", "Education and Healing"],
+        ["E014", "Dialogic Dialogue Practice"],
+        ["E015", "Teacherly Authority"],
+        ["E016", "Manish/Trickster Review"],
+        ["E017", "Education in Meditation"],
+        ["E018", "Connecting Questions and Future of Monday Calls"],
+        ["E019", "Collaborating, Organizing and Future of MEET"],
+        ["E020", "Visioning for MEET"],
+        ["E021", "More Visioning for MEET"],
+        ["E022", "Education and Systems Thinking", "with Felicia Chavez"],
+        ["E023", "Education for Ecology"],
+        ["E024", "Access and Privilege"],
+        ["E025", "The Pedagogy of the Monastery"],
+        ["E026", "Next Steps Towards Learning Dialogic Dialogue"],
+      ].each do |episode| %>
+        <div class="px-4 py-3 flex gap-3 text-sm">
+          <span class="text-gray-400 font-mono text-xs pt-0.5 whitespace-nowrap"><%= episode[0] %></span>
+          <div>
+            <span class="text-gray-900"><%= episode[1] %></span>
+            <% if episode[2] %>
+              <span class="text-gray-500">(<%= episode[2] %>)</span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="text-xl font-semibold text-gray-900 mb-6">Voices from MEET</h2>
+    <div class="space-y-6">
+      <blockquote class="border-l-2 border-blue-300 pl-4">
+        <p class="text-gray-700 italic">"All youth work is self work. We are getting in the way because we're broken, so we end up breaking our kids."</p>
+        <p class="text-sm text-gray-500 mt-1">&mdash; Matt Barnes, E013</p>
+      </blockquote>
+
+      <blockquote class="border-l-2 border-blue-300 pl-4">
+        <p class="text-gray-700 italic">"Authentic Relating is the solution, and everything else we do is a stopgap built by adults still dealing with their trauma &mdash; our one shared experience of trauma in school."</p>
+        <p class="text-sm text-gray-500 mt-1">&mdash; Ameet, E013</p>
+      </blockquote>
+
+      <blockquote class="border-l-2 border-blue-300 pl-4">
+        <p class="text-gray-700 italic">"A rite of passage can't be the means to an end &mdash; it has to be an end in itself. It can't involve any kind of coercion or violence. There has to be consent, a sense of self, community. Rides to passage."</p>
+        <p class="text-sm text-gray-500 mt-1">&mdash; Sayantan, E012</p>
+      </blockquote>
+
+      <blockquote class="border-l-2 border-blue-300 pl-4">
+        <p class="text-gray-700 italic">"There are two groups of children. Children who have never been in school, who could just go. Then children and adults who have been in school &mdash; there needs to be a process of healing to be able to access something beautiful and new."</p>
+        <p class="text-sm text-gray-500 mt-1">&mdash; Selby, E013</p>
+      </blockquote>
+
+      <blockquote class="border-l-2 border-blue-300 pl-4">
+        <p class="text-gray-700 italic">"Maybe all this authentic relating I've been doing for 11 years is not just a side path from my purpose, but the core."</p>
+        <p class="text-sm text-gray-500 mt-1">&mdash; Mihai, E013</p>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4">Regular Participants</h2>
+    <p class="text-sm text-gray-700 mb-2">
+      Mihai Banulescu, Selby Beebe-Lawson, Matt Barnes, Matt Marsan, Moona, Ameet,
+      Karema Akilah, Dan Rudolph, Andreea, Sayantan Chowdhury, Megan Mastro,
+      Delaney Bucker, Ellen Whiteside, Mukul S, Lily Root, Steve.
+    </p>
+    <p class="text-sm text-gray-700">
+      <strong>Guest speakers:</strong> Manish Jain, Zak Stein, Felicia Chavez, Rob MacLeod, Randy Kritkausky.
+    </p>
+  </section>
+
+  <div class="mt-12 pt-8 border-t border-gray-200">
+    <div class="flex justify-between">
+      <%= link_to "&larr; Poetry".html_safe, education_poetry_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+      <%= link_to "Resources &rarr;".html_safe, education_resources_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+    </div>
+  </div>
+</div>

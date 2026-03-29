@@ -1,0 +1,46 @@
+<% content_for(:title, "#{@participant.name} — Admin — One Connected Life") %>
+
+<div class="mx-auto max-w-2xl space-y-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-xl font-bold text-gray-900"><%= @participant.name %></h1>
+    <div class="flex gap-2">
+      <%= link_to "Edit", edit_admin_participant_path(@participant), class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700" %>
+      <%= button_to "Delete", admin_participant_path(@participant), method: :delete, class: "text-sm bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 cursor-pointer", data: { turbo_confirm: "Permanently delete this participant?" } %>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-5 space-y-3 text-sm">
+    <p><strong>Videos:</strong> <%= @participant.videos.size %></p>
+    <% if @participant.user %>
+      <p><strong>Linked user:</strong> <%= link_to @participant.user.name, admin_user_path(@participant.user), class: "text-blue-600 hover:text-blue-800" %></p>
+    <% end %>
+  </div>
+
+  <% if @participant.videos.any? %>
+    <section>
+      <h2 class="text-sm font-semibold text-gray-800 mb-3">Videos</h2>
+      <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th class="text-left px-4 py-3 font-medium text-gray-600">Title</th>
+              <th class="text-left px-4 py-3 font-medium text-gray-600">Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @participant.videos.ordered.each do |video| %>
+              <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="px-4 py-3">
+                  <%= link_to video.title, admin_video_path(video), class: "font-medium text-gray-900 hover:text-blue-600" %>
+                </td>
+                <td class="px-4 py-3 text-gray-600"><%= (video.recorded_on || video.published_at&.to_date) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+
+  <p><%= link_to "Back to participants", admin_participants_path, class: "text-sm text-gray-500 hover:text-gray-700" %></p>
+</div>

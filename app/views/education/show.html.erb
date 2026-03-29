@@ -25,7 +25,7 @@
     </p>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
     <%= link_to education_philosophy_path, class: "bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
       <h3 class="font-semibold text-gray-900 mb-1">Philosophy</h3>
       <p class="text-sm text-gray-500">What we believe about children, learning, and freedom &mdash; and what we're still figuring out.</p>
@@ -39,6 +39,26 @@
     <%= link_to education_inspirations_path, class: "bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
       <h3 class="font-semibold text-gray-900 mb-1">Inspirations</h3>
       <p class="text-sm text-gray-500">Schools, thinkers, and models that light our way.</p>
+    <% end %>
+
+    <%= link_to education_poetry_path, class: "bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
+      <h3 class="font-semibold text-gray-900 mb-1">Poetry</h3>
+      <p class="text-sm text-gray-500">Poems about education, children, and what we might build.</p>
+    <% end %>
+
+    <%= link_to education_meet_path, class: "bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
+      <h3 class="font-semibold text-gray-900 mb-1">MEET-Up Calls</h3>
+      <p class="text-sm text-gray-500">Meditation, Education, Ecology for Transformation. Weekly call archive.</p>
+    <% end %>
+
+    <%= link_to education_resources_path, class: "bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
+      <h3 class="font-semibold text-gray-900 mb-1">Resources</h3>
+      <p class="text-sm text-gray-500">Books, people, and organizations that inform our thinking.</p>
+    <% end %>
+
+    <%= link_to education_videos_path, class: "bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
+      <h3 class="font-semibold text-gray-900 mb-1">Videos</h3>
+      <p class="text-sm text-gray-500"><%= Video.for_module(:education).count %> videos on education, learning, and reimagining school.</p>
     <% end %>
   </div>
 </div>

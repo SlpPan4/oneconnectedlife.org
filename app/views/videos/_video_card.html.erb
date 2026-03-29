@@ -1,0 +1,10 @@
+<%= link_to video_path(video), class: "bg-white rounded-lg border border-gray-200 overflow-hidden hover:border-blue-300 hover:shadow-sm transition block" do %>
+  <img src="<%= video.thumbnail_url %>" alt="<%= video.title %>" class="w-full aspect-video object-cover" loading="lazy">
+  <div class="p-4">
+    <h3 class="font-semibold text-gray-900 text-sm line-clamp-2 mb-1"><%= video.title %></h3>
+    <p class="text-xs text-gray-500 mb-1"><%= (video.recorded_on || video.published_at&.to_date)&.strftime("%B %-d, %Y") %></p>
+    <% if video.participants.any? %>
+      <p class="text-xs text-gray-400 line-clamp-1"><%= video.participants.map(&:name).join(", ") %></p>
+    <% end %>
+  </div>
+<% end %>

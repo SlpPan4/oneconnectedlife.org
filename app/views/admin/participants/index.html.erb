@@ -1,0 +1,41 @@
+<% content_for(:title, "Participants — Admin — One Connected Life") %>
+
+<div class="space-y-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-900">Participants</h1>
+    <%= link_to "New Participant", new_admin_participant_path, class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700" %>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 border-b border-gray-200">
+        <tr>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">Name</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">Videos</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">Linked User</th>
+          <th class="text-right px-4 py-3 font-medium text-gray-600">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @participants.each do |participant| %>
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3">
+              <%= link_to participant.name, admin_participant_path(participant), class: "font-medium text-gray-900 hover:text-blue-600" %>
+            </td>
+            <td class="px-4 py-3 text-gray-600"><%= participant.videos.size %></td>
+            <td class="px-4 py-3 text-gray-600">
+              <% if participant.user %>
+                <%= link_to participant.user.name, admin_user_path(participant.user), class: "text-blue-600 hover:text-blue-800" %>
+              <% else %>
+                <span class="text-gray-400">&mdash;</span>
+              <% end %>
+            </td>
+            <td class="px-4 py-3 text-right">
+              <%= link_to "Edit", edit_admin_participant_path(participant), class: "text-xs text-blue-600 hover:text-blue-800" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

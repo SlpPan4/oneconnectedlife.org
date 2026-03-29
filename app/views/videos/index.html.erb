@@ -1,0 +1,31 @@
+<% content_for(:title, "Videos — One Connected Life") %>
+
+<div class="max-w-5xl mx-auto">
+  <h1 class="text-3xl font-bold text-gray-900 mb-6">Videos</h1>
+
+  <div class="flex flex-wrap items-center gap-4 mb-6">
+    <%= form_with url: videos_path, method: :get, class: "flex-1 min-w-[200px]" do |f| %>
+      <div class="flex flex-wrap gap-3">
+        <%= f.search_field :q, value: params[:q], placeholder: "Search videos...", class: "flex-1 min-w-[180px] rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+
+        <%= f.select :module_key, @module_keys.map { |k| [k.to_s.humanize, k] }, { include_blank: "All modules", selected: params[:module_key] }, class: "rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+
+        <%= f.select :participant_id, @all_participants.map { |p| [p.name, p.id] }, { include_blank: "All participants", selected: params[:participant_id] }, class: "rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+
+        <%= f.submit "Filter", class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer text-sm font-medium" %>
+      </div>
+    <% end %>
+  </div>
+
+  <p class="text-sm text-gray-500 mb-6"><%= @videos.size %> <%= "video".pluralize(@videos.size) %></p>
+
+  <% if @videos.any? %>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% @videos.each do |video| %>
+        <%= render "videos/video_card", video: video %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-gray-500 text-sm">No videos found.</p>
+  <% end %>
+</div>

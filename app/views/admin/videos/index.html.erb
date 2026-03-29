@@ -1,0 +1,50 @@
+<% content_for(:title, "Videos — Admin — One Connected Life") %>
+
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold text-gray-900">Videos</h1>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= form_with url: admin_videos_path, method: :get, class: "flex-1 min-w-[200px]" do |f| %>
+      <div class="flex gap-3">
+        <%= f.search_field :q, value: params[:q], placeholder: "Search videos...", class: "flex-1 rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+        <%= f.select :module_key, ModuleDefinition.keys.map { |k| [k.to_s.humanize, k] }, { include_blank: "All modules", selected: params[:module_key] }, class: "rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+        <%= f.submit "Filter", class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer text-sm font-medium" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 border-b border-gray-200">
+        <tr>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">Title</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">Date</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">Participants</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">Modules</th>
+          <th class="text-right px-4 py-3 font-medium text-gray-600">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @videos.each do |video| %>
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3">
+              <%= link_to video.title, admin_video_path(video), class: "font-medium text-gray-900 hover:text-blue-600" %>
+            </td>
+            <td class="px-4 py-3 text-gray-600 whitespace-nowrap"><%= (video.recorded_on || video.published_at&.to_date) %></td>
+            <td class="px-4 py-3 text-gray-600"><%= video.participants.map(&:name).join(", ").truncate(40) %></td>
+            <td class="px-4 py-3">
+              <div class="flex flex-wrap gap-1">
+                <% video.module_keys.each do |key| %>
+                  <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600"><%= key.to_s.humanize %></span>
+                <% end %>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-right">
+              <%= link_to "Edit", edit_admin_video_path(video), class: "text-xs text-blue-600 hover:text-blue-800" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

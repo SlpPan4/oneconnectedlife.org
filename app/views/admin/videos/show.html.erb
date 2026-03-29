@@ -1,0 +1,63 @@
+<% content_for(:title, "#{@video.title} — Admin — One Connected Life") %>
+
+<div class="mx-auto max-w-4xl space-y-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-xl font-bold text-gray-900"><%= @video.title %></h1>
+    <div class="flex gap-2">
+      <%= link_to "Edit", edit_admin_video_path(@video), class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700" %>
+      <%= button_to "Delete", admin_video_path(@video), method: :delete, class: "text-sm bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 cursor-pointer", data: { turbo_confirm: "Permanently delete this video?" } %>
+    </div>
+  </div>
+
+  <div class="aspect-video">
+    <iframe src="<%= @video.youtube_embed_url %>" class="w-full h-full rounded-lg"
+      frameborder="0" allowfullscreen
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+    </iframe>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-5 space-y-3 text-sm">
+    <p><strong>Date:</strong> <%= (@video.recorded_on || @video.published_at&.to_date)&.strftime("%B %-d, %Y") %></p>
+    <p><strong>YouTube ID:</strong> <%= @video.youtube_id %></p>
+
+    <div>
+      <strong>Participants:</strong>
+      <% if @video.video_participants.any? %>
+        <ul class="mt-1 list-disc list-inside text-gray-600">
+          <% @video.video_participants.includes(:participant).each do |vp| %>
+            <li>
+              <%= link_to vp.participant.name, admin_participant_path(vp.participant), class: "text-blue-600 hover:text-blue-800" %>
+              <% if vp.role.present? %>
+                <span class="text-gray-400">(<%= vp.role %>)</span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <span class="text-gray-400">None</span>
+      <% end %>
+    </div>
+
+    <div>
+      <strong>Modules:</strong>
+      <% if @video.module_keys.any? %>
+        <div class="flex flex-wrap gap-1 mt-1">
+          <% @video.module_keys.each do |key| %>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600"><%= key.to_s.humanize %></span>
+          <% end %>
+        </div>
+      <% else %>
+        <span class="text-gray-400">None</span>
+      <% end %>
+    </div>
+
+    <% if @video.description.present? %>
+      <div>
+        <strong>Description:</strong>
+        <div class="mt-1 text-gray-600"><%= simple_format(@video.description) %></div>
+      </div>
+    <% end %>
+  </div>
+
+  <p><%= link_to "Back to videos", admin_videos_path, class: "text-sm text-gray-500 hover:text-gray-700" %></p>
+</div>
