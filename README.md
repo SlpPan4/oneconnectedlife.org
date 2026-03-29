@@ -68,7 +68,12 @@ Configured in `config/recurring.yml`, running every 5 minutes:
 
 ## Deploy
 
-Production runs on Hetzner Cloud via Kamal (Docker-based deployment).
+Production and staging run on Hetzner Cloud via Kamal (Docker-based deployment).
+
+### Secrets
+
+- **Local dev:** copy `.env.example` to `.env`
+- **Staging:** add `STAGING_IP` to `.env` and `.kamal/secrets.staging`
 
 ### First-time setup
 
@@ -85,8 +90,17 @@ bin/kamal setup     # installs Docker, builds, pushes, and starts the app
 ### Subsequent deploys
 
 ```bash
-rake deploy         # builds, pushes, and deploys (reads .env automatically)
+rake deploy                  # production
+kamal deploy -d staging      # staging
 ```
+
+### Staging
+
+Staging runs on a separate server with its own SQLite databases and Docker volume (`oneconnectedlife_staging_storage`). Emails are logged instead of sent.
+
+- Domain: `staging.oneconnectedlife.org`
+- Log level: debug
+- SSL: handled by Kamal proxy
 
 ### Useful Kamal commands
 

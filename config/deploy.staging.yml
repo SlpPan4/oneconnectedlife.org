@@ -1,0 +1,19 @@
+# Staging overrides — deployed with: kamal deploy -d staging
+# Merges on top of config/deploy.yml
+
+servers:
+  web:
+    - <%= ENV["STAGING_IP"] %>
+
+proxy:
+  ssl: true
+  host: staging.oneconnectedlife.org
+
+env:
+  clear:
+    RAILS_ENV: staging
+    RAILS_LOG_LEVEL: debug
+    SOLID_QUEUE_IN_PUMA: true
+
+volumes:
+  - "oneconnectedlife_staging_storage:/rails/storage"
