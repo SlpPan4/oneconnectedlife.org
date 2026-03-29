@@ -62,47 +62,49 @@
 
   <% else %>
     <%# ── Cards view ── %>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
       <% @public_modules.each do |mod| %>
-        <% if @enabled_keys.include?(mod.key) %>
-          <%= link_to mod.path, class: "border border-green-200 bg-green-50 rounded px-3 py-2 hover:bg-green-100 transition block" do %>
-            <div class="text-sm font-medium text-gray-900"><%= mod.name %></div>
-          <% end %>
-        <% elsif mod.joinable? && authenticated? %>
-          <div class="border border-gray-200 rounded px-3 py-2 flex items-center justify-between">
-            <span class="text-sm text-gray-700"><%= mod.name %></span>
-            <%= button_to "Join", modules_path(module_key: mod.key), method: :post, class: "text-xs text-blue-600 hover:text-blue-800 cursor-pointer" %>
-          </div>
-        <% elsif mod.requires_application? && authenticated? %>
-          <div class="border border-gray-200 rounded px-3 py-2 flex items-center justify-between">
-            <span class="text-sm text-gray-700"><%= mod.name %></span>
-            <%= button_to "Apply", modules_path(module_key: mod.key), method: :post, class: "text-xs text-amber-600 hover:text-amber-800 cursor-pointer" %>
-          </div>
-        <% else %>
-          <div class="border border-gray-200 rounded px-3 py-2">
-            <div class="text-sm text-gray-700"><%= mod.name %></div>
-            <% unless authenticated? %>
-              <div class="text-xs text-gray-400"><%= mod.requires_application? ? "Apply" : "Join" %></div>
+        <div class="border border-gray-200 rounded-lg overflow-hidden">
+          <div class="h-1.5 bg-<%= mod.color %>"></div>
+          <div class="px-4 py-3 space-y-3">
+            <div class="text-sm font-semibold text-gray-900"><%= mod.name %></div>
+            <div class="text-xs text-gray-500 line-clamp-2"><%= mod.description %></div>
+            <% if @enabled_keys.include?(mod.key) %>
+              <div class="flex items-center gap-2">
+                <%= link_to "Open", mod.path, class: "text-xs font-medium px-3 py-1 rounded bg-#{mod.color} text-white hover:opacity-90" %>
+                <%= button_to "Leave", leave_modules_path(module_key: mod.key), method: :delete, class: "text-xs text-gray-400 hover:text-red-500 cursor-pointer" %>
+              </div>
+            <% elsif mod.joinable? && authenticated? %>
+              <%= button_to "Join", modules_path(module_key: mod.key), method: :post, class: "text-xs font-medium px-3 py-1 rounded bg-#{mod.color} text-white hover:opacity-90 cursor-pointer" %>
+            <% elsif mod.requires_application? && authenticated? %>
+              <%= button_to "Apply", modules_path(module_key: mod.key), method: :post, class: "text-xs font-medium px-3 py-1 rounded bg-amber-500 text-white hover:opacity-90 cursor-pointer" %>
+            <% elsif !authenticated? %>
+              <span class="text-xs text-gray-400"><%= mod.requires_application? ? "Apply" : "Join" %></span>
             <% end %>
           </div>
-        <% end %>
+        </div>
       <% end %>
     </div>
 
     <% if @hidden_modules.any? %>
-      <h2 class="text-sm font-semibold text-gray-500 mt-6 mb-2">More</h2>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+      <h2 class="text-sm font-semibold text-gray-500 mt-8 mb-3">More</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         <% @hidden_modules.each do |mod| %>
-          <% if @enabled_keys.include?(mod.key) %>
-            <%= link_to mod.path, class: "border border-green-200 bg-green-50 rounded px-3 py-2 hover:bg-green-100 transition block" do %>
-              <div class="text-sm font-medium text-gray-900"><%= mod.name %></div>
-            <% end %>
-          <% else %>
-            <div class="border border-gray-100 rounded px-3 py-2">
-              <div class="text-sm text-gray-400"><%= mod.name %></div>
-              <div class="text-xs text-gray-300"><%= mod.available? ? "Invite only" : "Coming soon" %></div>
+          <div class="border border-gray-100 rounded-lg overflow-hidden">
+            <div class="h-1.5 bg-gray-200"></div>
+            <div class="px-4 py-3 space-y-3">
+              <div class="text-sm font-medium text-gray-400"><%= mod.name %></div>
+              <div class="text-xs text-gray-300 line-clamp-2"><%= mod.description %></div>
+              <% if @enabled_keys.include?(mod.key) %>
+                <div class="flex items-center gap-2">
+                  <%= link_to "Open", mod.path, class: "text-xs font-medium px-3 py-1 rounded bg-#{mod.color} text-white hover:opacity-90" %>
+                  <%= button_to "Leave", leave_modules_path(module_key: mod.key), method: :delete, class: "text-xs text-gray-400 hover:text-red-500 cursor-pointer" %>
+                </div>
+              <% else %>
+                <span class="text-xs text-gray-300"><%= mod.available? ? "Invite only" : "Coming soon" %></span>
+              <% end %>
             </div>
-          <% end %>
+          </div>
         <% end %>
       </div>
     <% end %>

@@ -23,4 +23,10 @@ class ModulesController < ApplicationController
       redirect_to modules_path, alert: "This module is not available for self-enrollment."
     end
   end
+
+  def destroy
+    definition = ModuleDefinition.find(params[:module_key])
+    Current.user.disable_module!(definition.key)
+    redirect_to modules_path, notice: "You left #{definition.name}."
+  end
 end

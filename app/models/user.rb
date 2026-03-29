@@ -88,6 +88,10 @@ class User < ApplicationRecord
     module_registrations.find_or_create_by!(module_key: key.to_s)
   end
 
+  def disable_module!(key)
+    module_registrations.where(module_key: key.to_s).update_all(status: "disabled")
+  end
+
   def action_game_profile!
     action_game_profile || create_action_game_profile!
   end
