@@ -10,11 +10,11 @@ export default class extends Controller {
     bellVolume: { type: Number, default: 70 },
     tickVolume: { type: Number, default: 20 },
     warningVolume: { type: Number, default: 70 },
-    tickingFrequency: { type: Number, default: 0 },
+    tickingFrequency: { type: Number, default: 1 },
     started: { type: Boolean, default: false }
   }
 
-  static targets = ["startButton"]
+  static targets = ["startButton", "settingsDropdown"]
 
   connect() {
     this.audioContext = null
@@ -49,8 +49,35 @@ export default class extends Controller {
 
     this.startedValue = true
     if (this.hasStartButtonTarget) {
-      this.startButtonTarget.classList.add("hidden")
+      this.startButtonTarget.hidden = true
     }
+    if (this.hasSettingsDropdownTarget) {
+      this.settingsDropdownTarget.classList.remove("hidden")
+    }
+  }
+
+  updateVolume(event) {
+    const field = event.target
+    const name = field.name.match(/\[(\w+)\]/)?.[1]
+    if (name === "bell_volume") this.bellVolumeValue = parseInt(field.value)
+    else if (name === "tick_volume") this.tickVolumeValue = parseInt(field.value)
+    else if (name === "warning_volume") this.warningVolumeValue = parseInt(field.value)
+    this._saveSettings(field.closest("form"))
+  }
+
+  updateFrequency(event) {
+    this.tickingFrequencyValue = parseInt(event.target.value) || 0
+    this._saveSettings(event.target.closest("form"))
+  }
+
+  _saveSettings(form) {
+    const formData = new FormData(form)
+    const token = document.querySelector('meta[name="csrf-token"]')?.content
+    fetch(form.action, {
+      method: "PATCH",
+      body: formData,
+      headers: { "X-CSRF-Token": token, "Accept": "text/vnd.turbo-stream.html" }
+    })
   }
 
   handleTick(event) {
@@ -59,17 +86,16 @@ export default class extends Controller {
     const { elapsed, phase } = event.detail
     const freq = this.tickingFrequencyValue
 
-    // Phase boundary sounds
-    const minute = elapsed / 60
+    // Phase boundary sounds (using integer seconds to avoid floating point issues)
     if (elapsed === 0) this.play("bell", this.bellVolumeValue)
-    else if (minute === 22.5) this.play("warning", this.warningVolumeValue)
+    else if (elapsed === 22 * 60 + 30) this.play("warning", this.warningVolumeValue)
     else if (elapsed === 23 * 60) this.play("bell", this.bellVolumeValue)
-    else if (minute === 29.5) this.play("whistle", this.warningVolumeValue)
-    // Ticking sounds (only if frequency > 0)
+    else if (elapsed === 29 * 60 + 30) this.play("whistle", this.warningVolumeValue)
+    // Ticking sounds during commit, focus, and review (until saved)
     else if (freq > 0 && elapsed % freq === 0) {
       if (phase === "commit" || phase === "toolate") {
         this.play("commit", this.tickVolumeValue)
-      } else if (phase === "focus") {
+      } else if (phase === "focus" || phase === "review") {
         this.play("tick", this.tickVolumeValue)
       }
     }

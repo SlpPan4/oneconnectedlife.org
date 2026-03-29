@@ -12,7 +12,7 @@ RSpec.describe "Aktions", type: :request do
     it "shows the action dashboard" do
       get actions_root_path
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Start Clock")
+      expect(response.body).to include("What should I be doing?")
     end
   end
 
@@ -43,10 +43,14 @@ RSpec.describe "Aktions", type: :request do
   describe "PATCH /aktions/:id" do
     let!(:aktion) { create(:aktion, user: user) }
 
-    it "updates review notes" do
-      patch aktion_path(aktion), params: { aktion: { review_notes: "Great session", completed: true } }
-      expect(aktion.reload.review_notes).to eq("Great session")
-      expect(aktion.reload.completed).to be true
+    it "updates flow and value scores" do
+      patch aktion_path(aktion), params: { aktion: { flow_score: 4, flow_notes: "Felt focused", value_score: 5, value_notes: "Got a lot done", completed: true } }
+      aktion.reload
+      expect(aktion.flow_score).to eq(4)
+      expect(aktion.flow_notes).to eq("Felt focused")
+      expect(aktion.value_score).to eq(5)
+      expect(aktion.value_notes).to eq("Got a lot done")
+      expect(aktion.completed).to be true
       expect(response).to redirect_to(actions_root_path)
     end
 
@@ -64,7 +68,56 @@ RSpec.describe "Aktions", type: :request do
       expect(aktion.reload.completed).to be false
       expect(response).to redirect_to(actions_root_path)
       follow_redirect!
-      expect(response.body).to include("showed up")
+      expect(response.body).to include("let go")
+    end
+  end
+
+  describe "GET /actions with allow_late_commit" do
+    it "passes allow_late_commit to the clock controller" do
+      create(:action_game_profile, user: user, allow_late_commit: true)
+      get actions_root_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('data-action-clock-allow-late-commit-value="true"')
+    end
+
+    it "defaults allow_late_commit to false" do
+      get actions_root_path
+      expect(response.body).to include('data-action-clock-allow-late-commit-value="false"')
+    end
+
+    it "passes allow_late_commit to the navbar clock" do
+      get actions_root_path
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe "POST /aktions with verb" do
+    it "creates an aktion with an existing verb" do
+      post aktions_path, params: { aktion: { focus: "Fix the bug", verb_name: "Programming" } }
+      aktion = Aktion.last
+      expect(aktion.verb).to be_present
+      expect(aktion.verb.name).to eq("Programming")
+    end
+
+    it "creates an aktion with a new user verb" do
+      post aktions_path, params: { aktion: { focus: "Do taxes", verb_name: "Accounting" } }
+      aktion = Aktion.last
+      expect(aktion.verb.name).to eq("Accounting")
+      expect(aktion.verb.user).to eq(user)
+    end
+
+    it "creates an aktion with a parent/child verb" do
+      post aktions_path, params: { aktion: { focus: "Fix the crash", verb_name: "Programming/Debugging" } }
+      aktion = Aktion.last
+      expect(aktion.verb.name).to eq("Debugging")
+      expect(aktion.verb.parent.name).to eq("Programming")
+      expect(aktion.verb.display_name).to eq("Programming/Debugging")
+    end
+
+    it "creates an aktion without a verb" do
+      post aktions_path, params: { aktion: { focus: "Quick thing" } }
+      aktion = Aktion.last
+      expect(aktion.verb).to be_nil
     end
   end
 

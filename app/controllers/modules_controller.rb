@@ -3,6 +3,7 @@ class ModulesController < ApplicationController
 
   def index
     @public_modules = ModuleDefinition.public_modules
+    @hidden_modules = authenticated? ? ModuleDefinition.all.select(&:hidden?) : []
     @enabled_keys = Current.user&.module_registrations&.active&.pluck(:module_key)&.map(&:to_sym) || []
   end
 

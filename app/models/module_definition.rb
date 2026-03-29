@@ -127,6 +127,22 @@ class ModuleDefinition
       visibility: :public,
       access_type: :join,
       icon: "book"
+    },
+    integral: {
+      name: "Integral Development",
+      description: "Adult development, integral theory, ensoulment, and the developmental backbone of OCL.",
+      path: "/integral",
+      visibility: :hidden,
+      access_type: :accept,
+      icon: "layers"
+    },
+    anam_cara: {
+      name: "Anam Cara",
+      description: "Soul friend check-ins. Connect to source. Spiritual direction and contemplative practice.",
+      path: "/anam-cara",
+      visibility: :hidden,
+      access_type: :accept,
+      icon: "flame"
     }
   }.freeze
 

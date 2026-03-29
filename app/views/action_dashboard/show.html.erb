@@ -1,169 +1,128 @@
 <% content_for(:title) { "The Action Game — One Connected Life" } %>
 
 <div class="max-w-2xl mx-auto space-y-6"
-     data-controller="action-clock action-audio"
+     data-controller="action-clock"
      data-action-clock-commit-length-value="<%= @profile.commit_length %>"
      data-action-clock-has-aktion-value="<%= @current_aktion.present? %>"
-     data-action-clock-aktion-id-value="<%= @current_aktion&.id %>"
-     data-action-audio-bell-url-value="<%= asset_path('bell.wav') %>"
-     data-action-audio-tick-url-value="<%= asset_path('tick.wav') %>"
-     data-action-audio-commit-url-value="<%= asset_path('commit.wav') %>"
-     data-action-audio-warning-url-value="<%= asset_path('warning.wav') %>"
-     data-action-audio-whistle-url-value="<%= asset_path('whistle.wav') %>"
-     data-action-audio-bell-volume-value="<%= @profile.bell_volume %>"
-     data-action-audio-tick-volume-value="<%= @profile.tick_volume %>"
-     data-action-audio-warning-volume-value="<%= @profile.warning_volume %>"
-     data-action-audio-ticking-frequency-value="<%= @profile.ticking_frequency %>"
-     data-action="action-clock:tick->action-audio#handleTick">
+     data-action-clock-allow-late-commit-value="<%= @profile.allow_late_commit %>">
 
-  <%# Start Clock button (unlocks audio) %>
-  <button data-action="click->action-audio#start"
-          data-action-audio-target="startButton"
-          class="w-full py-3 bg-gray-900 text-white rounded-lg text-center font-medium hover:bg-gray-700 cursor-pointer">
-    Start Clock (enable sounds)
-  </button>
-
-  <%# Progress Bar %>
-  <div class="relative">
-    <div class="flex rounded-lg overflow-hidden h-8 text-xs font-medium" id="progress-bar">
-      <div class="bg-red-200 text-red-800 flex items-center justify-center" style="width: 10%">COMMIT</div>
-      <div class="bg-green-200 text-green-800 flex items-center justify-center" style="width: 67%">FOCUS</div>
-      <div class="bg-yellow-200 text-yellow-800 flex items-center justify-center" style="width: 6%">REV</div>
-      <div class="bg-blue-200 text-blue-800 flex items-center justify-center" style="width: 17%">RELAX</div>
-    </div>
-    <div class="flex items-start" id="arrow-container">
-      <div data-action-clock-target="spacer" style="width: 0"></div>
-      <div class="text-lg -mt-1">&#x2B06;&#xFE0E;</div>
-    </div>
-  </div>
-
-  <%# Clock Display %>
-  <div class="rounded-lg p-6 text-center transition-colors duration-300">
-    <span data-action-clock-target="phase" class="text-2xl font-bold tracking-wide"></span>
-    <span data-action-clock-target="time" class="text-4xl font-mono font-bold ml-3"></span>
-  </div>
-
-  <%# Phase Forms %>
-
-  <%# Commit Form %>
-  <div data-action-clock-target="commitForm" class="hidden">
+  <%# ── Action Area (Turbo Frame — form submissions stay here) ── %>
+  <%= turbo_frame_tag "action_area" do %>
     <% if @current_aktion %>
-      <div class="bg-white rounded-lg border border-gray-200 p-6 text-center">
-        <p class="text-gray-500">You committed late. That's okay — focus on: <strong><%= @current_aktion.focus %></strong></p>
+      <div class="bg-white rounded-lg border border-gray-200 p-6 text-center space-y-3">
+        <p class="text-xl font-semibold text-gray-900"><%= @current_aktion.focus %></p>
+        <% if @current_aktion.verb %>
+          <p class="text-sm text-gray-500"><%= @current_aktion.verb.display_name %></p>
+        <% end %>
+        <% next_slot = @current_timeslot + 30.minutes %>
+        <%= button_to "Let go", stop_aktion_path(@current_aktion), method: :patch,
+              title: "When an interruption or distraction gets to you \u2014 acknowledge it, take a longer break, and try again at #{next_slot.in_time_zone(Current.user.timezone).strftime('%H:%M')}.",
+              class: "bg-gray-400 text-white px-4 py-1.5 rounded-lg hover:bg-gray-500 cursor-pointer text-sm" %>
       </div>
     <% else %>
+      <%# Commit form %>
       <div class="bg-white rounded-lg border border-gray-200 p-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">What will you focus on?</h2>
-        <%= form_with url: aktions_path, method: :post, class: "flex gap-3" do |f| %>
-          <%= f.text_field :focus, name: "aktion[focus]", placeholder: "e.g., Write the API endpoint", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500", autofocus: true, required: true %>
-          <%= f.submit "Commit", class: "bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 cursor-pointer font-medium" %>
+        <%= form_with url: aktions_path, method: :post, class: "space-y-3" do |f| %>
+          <div>
+            <%= f.text_field :verb_name, name: "aktion[verb_name]", placeholder: "What should I be doing? (e.g., Programming, Writing...)", class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500", autofocus: true, list: "verb-list" %>
+            <datalist id="verb-list">
+              <% Verb.for_user(Current.user).order(:name).each do |verb| %>
+                <option value="<%= verb.display_name %>">
+              <% end %>
+            </datalist>
+          </div>
+          <div class="flex gap-3">
+            <%= f.text_field :focus, name: "aktion[focus]", placeholder: "Specific focus (e.g., Fix the auth crash)", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300", required: true %>
+            <%= f.submit "Commit", class: "bg-red-600 text-white px-8 py-2 rounded-lg hover:bg-red-700 cursor-pointer font-bold text-lg" %>
+          </div>
         <% end %>
       </div>
     <% end %>
-  </div>
 
-  <%# Focus Form %>
-  <div data-action-clock-target="focusForm" class="hidden">
+    <%# Review Form — appears at 22:30 with warning sound %>
     <% if @current_aktion %>
-      <div class="bg-white rounded-lg border border-gray-200 p-6 text-center space-y-4">
-        <p class="text-lg"><strong><%= @current_aktion.focus %></strong></p>
-        <p class="text-gray-500">Stay focused. You've got this.</p>
-        <%= button_to "STOP", stop_aktion_path(@current_aktion), method: :patch, class: "bg-gray-800 text-white px-6 py-2 rounded-lg hover:bg-gray-700 cursor-pointer text-sm" %>
-      </div>
-    <% else %>
-      <div class="bg-white rounded-lg border border-gray-200 p-6 text-center">
-        <p class="text-gray-500">No action committed for this slot.</p>
-      </div>
-    <% end %>
-  </div>
-
-  <%# Review Form %>
-  <div data-action-clock-target="reviewForm" class="hidden">
-    <div class="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 class="text-lg font-semibold text-gray-900 mb-4">Review</h2>
-      <% if @current_aktion %>
-        <p class="text-gray-600 mb-4">You focused on: <strong><%= @current_aktion.focus %></strong></p>
+      <div data-action-clock-target="reviewForm" class="hidden bg-white rounded-lg border border-gray-200 p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Review</h2>
         <%= form_with model: @current_aktion, url: aktion_path(@current_aktion), method: :patch do |f| %>
+          <% max = @profile.max_score %>
           <div class="mb-4">
-            <%= f.label :review_notes, "How did it go?", class: "block text-sm font-medium text-gray-700 mb-1" %>
-            <%= f.text_area :review_notes, rows: 3, placeholder: "What happened? What did you learn?", class: "w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" %>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Flow (1-<%= max %>)</label>
+            <div class="flex gap-2 mb-2">
+              <% (1..max).each do |n| %>
+                <label class="cursor-pointer">
+                  <%= f.radio_button :flow_score, n, class: "peer hidden" %>
+                  <span class="peer-checked:bg-yellow-500 peer-checked:text-black bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-200"><%= n %></span>
+                </label>
+              <% end %>
+            </div>
+            <%= f.text_area :flow_notes, rows: 2, placeholder: "How did it feel?", class: "w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-500" %>
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Value (1-<%= max %>)</label>
+            <div class="flex gap-2 mb-2">
+              <% (1..max).each do |n| %>
+                <label class="cursor-pointer">
+                  <%= f.radio_button :value_score, n, class: "peer hidden" %>
+                  <span class="peer-checked:bg-yellow-500 peer-checked:text-black bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-200"><%= n %></span>
+                </label>
+              <% end %>
+            </div>
+            <%= f.text_area :value_notes, rows: 2, placeholder: "What did you accomplish?", class: "w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-500" %>
           </div>
           <%= f.hidden_field :completed, value: true %>
           <%= f.submit "Save Review", class: "bg-yellow-500 text-black px-6 py-2 rounded-lg hover:bg-yellow-600 cursor-pointer font-medium" %>
         <% end %>
-      <% else %>
-        <p class="text-gray-500">No action to review.</p>
-      <% end %>
-    </div>
-  </div>
+      </div>
 
-  <%# Relax Form %>
-  <div data-action-clock-target="relaxForm" class="hidden">
-    <div class="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 class="text-lg font-semibold text-gray-900 mb-4">Break time</h2>
-      <% if @current_aktion %>
+      <%# Relax Form — shown during break phase %>
+      <div data-action-clock-target="relaxForm" class="hidden bg-white rounded-lg border border-gray-200 p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Break time</h2>
+        <%
+          break_groups = {
+            "Body" => %w[stretch walk water snack],
+            "Mind" => %w[meditate read],
+            "Space" => %w[open_window tidy touch_plant],
+            "Social" => %w[friends dancing music],
+            "Basic" => %w[restroom]
+          }
+        %>
         <%= form_with model: @current_aktion, url: aktion_path(@current_aktion), method: :patch do |f| %>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
-            <% %w[water stretch walk restroom music meditate].each do |activity| %>
-              <label class="flex items-center gap-2 text-sm">
-                <%= check_box_tag "aktion[break_activities][#{activity}]", "true", @current_aktion.break_activities&.dig(activity) == "true", class: "rounded" %>
-                <%= activity.capitalize %>
-              </label>
-            <% end %>
-            <% %w[snack tidy dancing friends touch_plant read].each do |activity| %>
-              <label class="flex items-center gap-2 text-sm text-gray-500">
-                <%= check_box_tag "aktion[break_activities][#{activity}]", "true", @current_aktion.break_activities&.dig(activity) == "true", class: "rounded" %>
-                <%= activity.tr("_", " ").capitalize %>
-              </label>
+          <div class="space-y-3 mb-4">
+            <% break_groups.each do |group, activities| %>
+              <div>
+                <span class="text-xs font-medium text-gray-400 uppercase tracking-wide"><%= group %></span>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1">
+                  <% activities.each do |activity| %>
+                    <label class="flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer">
+                      <%= check_box_tag "aktion[break_activities][#{activity}]", "true", @current_aktion.break_activities&.dig(activity) == "true", class: "rounded" %>
+                      <%= activity.tr("_", " ").capitalize %>
+                    </label>
+                  <% end %>
+                </div>
+              </div>
             <% end %>
           </div>
           <div class="flex gap-4 mb-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Breaths</label>
-              <%= number_field_tag "aktion[break_activities][breaths]", @current_aktion.break_activities&.dig("breaths"), min: 0, class: "w-20 rounded-lg border border-gray-300 px-3 py-1 text-center" %>
+              <label class="block text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">Breaths</label>
+              <%= number_field_tag "aktion[break_activities][breaths]", @current_aktion.break_activities&.dig("breaths"), min: 0, class: "w-20 rounded-lg border border-gray-300 px-3 py-1 text-center text-gray-900" %>
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Exercise</label>
-              <%= number_field_tag "aktion[break_activities][exercise]", @current_aktion.break_activities&.dig("exercise"), min: 0, class: "w-20 rounded-lg border border-gray-300 px-3 py-1 text-center" %>
+              <label class="block text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">Exercise</label>
+              <%= number_field_tag "aktion[break_activities][exercise]", @current_aktion.break_activities&.dig("exercise"), min: 0, class: "w-20 rounded-lg border border-gray-300 px-3 py-1 text-center text-gray-900" %>
             </div>
           </div>
           <%= f.submit "Save Break", class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
         <% end %>
-      <% else %>
-        <p class="text-gray-500">Take a break. Next cycle starts soon.</p>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
+  <% end %>
+
+  <div class="text-right">
+    <%= link_to "Action Game Settings", action_game_profile_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
   </div>
 
-  <%# Settings %>
-  <details class="bg-white rounded-lg border border-gray-200">
-    <summary class="p-4 cursor-pointer text-sm font-medium text-gray-600">Settings</summary>
-    <div class="p-4 pt-0 border-t border-gray-100">
-      <%= form_with model: @profile, url: action_game_profile_path, method: :patch, class: "space-y-4" do |f| %>
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <%= f.label :commit_length, "Commit length (min)", class: "block text-sm text-gray-700 mb-1" %>
-            <%= f.select :commit_length, (1..5).to_a, {}, class: "w-full rounded-lg border border-gray-300 px-3 py-1.5" %>
-          </div>
-          <div>
-            <%= f.label :ticking_frequency, "Tick frequency", class: "block text-sm text-gray-700 mb-1" %>
-            <%= f.select :ticking_frequency, [["Off", 0], ["Every second", 1], ["Every 2s", 2], ["Every 5s", 5], ["Every 10s", 10], ["Every 15s", 15], ["Every 30s", 30]], {}, class: "w-full rounded-lg border border-gray-300 px-3 py-1.5" %>
-          </div>
-          <div>
-            <%= f.label :bell_volume, "Bell volume", class: "block text-sm text-gray-700 mb-1" %>
-            <%= f.range_field :bell_volume, min: 0, max: 100, class: "w-full" %>
-          </div>
-          <div>
-            <%= f.label :tick_volume, "Tick volume", class: "block text-sm text-gray-700 mb-1" %>
-            <%= f.range_field :tick_volume, min: 0, max: 100, class: "w-full" %>
-          </div>
-        </div>
-        <%= f.submit "Save Settings", class: "bg-gray-200 text-gray-800 px-4 py-1.5 rounded-lg hover:bg-gray-300 cursor-pointer text-sm" %>
-      <% end %>
-    </div>
-  </details>
-
-  <%# Recent Actions %>
+  <%# ── Recent Actions ── %>
   <% if @recent_aktions.any? %>
     <div class="bg-white rounded-lg border border-gray-200 p-4">
       <h2 class="text-sm font-semibold text-gray-600 mb-3">Recent Actions</h2>
@@ -171,9 +130,15 @@
         <% @recent_aktions.each do |aktion| %>
           <div class="flex justify-between items-center text-sm border-b border-gray-50 pb-2">
             <div>
+              <% if aktion.flow_score && aktion.value_score %>
+                <span class="text-xs font-mono text-gray-500 mr-1"><%= aktion.flow_score %>/<%= aktion.value_score %></span>
+              <% end %>
               <span class="text-gray-900"><%= aktion.focus || "—" %></span>
+              <% if aktion.verb %>
+                <span class="text-xs text-gray-400 ml-1">(<%= aktion.verb.display_name %>)</span>
+              <% end %>
               <% unless aktion.completed %>
-                <span class="text-xs text-gray-400 ml-1">(stopped early)</span>
+                <span class="text-xs text-gray-400 ml-1">(let go)</span>
               <% end %>
             </div>
             <span class="text-gray-400 text-xs"><%= aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%b %d %H:%M") %></span>

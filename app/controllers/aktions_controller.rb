@@ -6,6 +6,7 @@ class AktionsController < ApplicationController
     @aktion = Current.user.aktions.build(
       timeslot: Aktion.current_timeslot,
       focus: params[:aktion][:focus],
+      verb: find_or_create_verb,
       choice_confirmed: true
     )
 
@@ -28,12 +29,31 @@ class AktionsController < ApplicationController
   def stop
     @aktion = Current.user.aktions.find(params[:id])
     @aktion.update!(completed: false)
-    redirect_to actions_root_path, notice: "Stopped early. That's okay — you showed up."
+    redirect_to actions_root_path, notice: "You let go. Take a break, and try again next round."
   end
 
   private
 
   def aktion_params
-    params.require(:aktion).permit(:review_notes, :completed, break_activities: {})
+    params.require(:aktion).permit(:flow_score, :flow_notes, :value_score, :value_notes, :completed, break_activities: {})
+  end
+
+  def find_or_create_verb
+    verb_name = params.dig(:aktion, :verb_name)&.strip
+    return nil if verb_name.blank?
+
+    # Handle "Parent/Child" format
+    parts = verb_name.split("/", 2).map(&:strip)
+    if parts.length == 2
+      parent = Verb.find_or_create_by!(name: parts[0], parent: nil) do |v|
+        v.user = Current.user unless Verb.system_verbs.exists?(name: parts[0], parent: nil)
+      end
+      Verb.find_or_create_by!(name: parts[1], parent: parent) do |v|
+        v.user = Current.user unless Verb.system_verbs.exists?(name: parts[1], parent: parent)
+      end
+    else
+      Verb.for_user(Current.user).find_by(name: parts[0]) ||
+        Verb.create!(name: parts[0], user: Current.user)
+    end
   end
 end

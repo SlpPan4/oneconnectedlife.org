@@ -42,6 +42,15 @@
 - The `tailwindcss-rails` gem is development-only
 - After changing Tailwind classes, rebuild before deploying: `bin/rails tailwindcss:build`
 
+## Rails 8 First
+- Always use Hotwire (Turbo Drive, Turbo Frames, Turbo Streams) for SPA-like behavior — no full page reloads
+- Use Turbo Frames to scope form submissions so surrounding UI (clocks, navbars) persists
+- Use `data-turbo-permanent` with stable IDs for elements that must survive page navigation (e.g., navbar clock)
+- Use Stimulus for all JS behavior — no inline scripts, no jQuery
+- Use Solid Queue for background jobs, Solid Cable for Action Cable — no Redis
+- Use importmap — no Node.js, no bundlers
+- Use Propshaft — no Sprockets
+
 ## Conventions
 - Flat models, flat controllers — no Ruby namespacing
 - Service objects for cross-model business logic, keep controllers thin

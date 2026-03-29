@@ -2,7 +2,10 @@
   <div class="container mx-auto max-w-6xl px-4">
     <div class="flex justify-between items-center h-16">
       <div class="flex items-center gap-6">
-        <%= link_to "One Connected Life", root_path, class: "text-xl font-bold text-gray-900" %>
+        <%= link_to root_path, class: "flex items-center gap-2" do %>
+          <%= image_tag "ocl-logo.jpg", class: "h-8 w-8 rounded-full", alt: "One Connected Life" %>
+          <span class="text-xl font-bold text-gray-900 hidden sm:inline">OCL</span>
+        <% end %>
         <% if authenticated? %>
           <div class="hidden md:flex items-center gap-4">
             <%= link_to "Promises", promises_root_path, class: "text-sm text-gray-600 hover:text-gray-900" %>
@@ -13,49 +16,97 @@
 
       <% if authenticated? %>
         <%# Desktop nav %>
-        <div class="hidden md:flex items-center gap-4">
+        <div class="hidden md:flex items-center gap-3">
+          <%# Action Clock widget %>
           <% if Current.user.module_enabled?(:action_game) %>
-            <%= link_to actions_root_path,
-                  class: "px-2 py-1 rounded text-xs font-bold uppercase transition-colors",
-                  data: { controller: "action-clock",
-                          action_clock_commit_length_value: Current.user.action_game_profile&.commit_length || 3,
-                          action_clock_has_aktion_value: Aktion.for_current_slot(Current.user).present? } do %>
-              <span data-action-clock-target="phase"></span>
-              <span data-action-clock-target="time" class="font-mono"></span>
-            <% end %>
+            <% profile = Current.user.action_game_profile! %>
+            <div id="navbar-clock" data-turbo-permanent
+                 data-controller="action-clock action-audio"
+                 data-action-clock-commit-length-value="<%= profile.commit_length %>"
+                 data-action-clock-has-aktion-value="<%= Aktion.for_current_slot(Current.user).present? %>"
+                 data-action-clock-allow-late-commit-value="<%= profile.allow_late_commit %>"
+                 data-action-audio-bell-url-value="<%= asset_path('bell.wav') %>"
+                 data-action-audio-tick-url-value="<%= asset_path('tick.wav') %>"
+                 data-action-audio-commit-url-value="<%= asset_path('commit.wav') %>"
+                 data-action-audio-warning-url-value="<%= asset_path('warning.wav') %>"
+                 data-action-audio-whistle-url-value="<%= asset_path('whistle.wav') %>"
+                 data-action-audio-bell-volume-value="<%= profile.bell_volume %>"
+                 data-action-audio-tick-volume-value="<%= profile.tick_volume %>"
+                 data-action-audio-warning-volume-value="<%= profile.warning_volume %>"
+                 data-action-audio-ticking-frequency-value="<%= profile.ticking_frequency %>"
+                 data-action="action-clock:tick->action-audio#handleTick"
+                 class="flex items-center gap-2">
+              <%= link_to actions_root_path,
+                    class: "px-2 py-1 rounded text-xs font-bold uppercase transition-colors",
+                    data: { action_clock_target: "clockDisplay" } do %>
+                <span data-action-clock-target="phase"></span>
+                <span data-action-clock-target="time" class="font-mono"></span>
+              <% end %>
+              <%# Muted speaker → green speaker on click %>
+              <button data-action="click->action-audio#start" data-action-audio-target="startButton"
+                      class="text-gray-400 hover:text-gray-600 cursor-pointer" title="Click to enable sounds">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM12.293 7.293a1 1 0 011.414 0L15 8.586l1.293-1.293a1 1 0 111.414 1.414L16.414 10l1.293 1.293a1 1 0 01-1.414 1.414L15 11.414l-1.293 1.293a1 1 0 01-1.414-1.414L13.586 10l-1.293-1.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                </svg>
+              </button>
+            </div>
           <% end %>
-          <% unread_count = Current.user.notifications.unread.count %>
-          <%= link_to notifications_path, class: "relative text-gray-600 hover:text-gray-900" do %>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-              <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
-            </svg>
-            <% if unread_count > 0 %>
-              <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center"><%= unread_count > 9 ? "9+" : unread_count %></span>
-            <% end %>
-          <% end %>
-          <%= link_to settings_path, class: "flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900" do %>
-            <%= image_tag Current.user.gravatar_url(size: 64), class: "w-8 h-8 rounded-full", alt: Current.user.display_name %>
-            <%= Current.user.display_name %>
-          <% end %>
-          <% if Current.user.onboarding_phase.present? %>
-            <%= button_to "Exit tutorial", exit_tutorial_onboarding_path, method: :post, class: "text-sm text-amber-600 hover:text-amber-800 cursor-pointer" %>
-          <% end %>
-          <% if Current.user.admin? %>
-            <%= link_to "Admin", admin_root_path, class: "text-xs bg-purple-600 text-white px-3 py-1 rounded-lg hover:bg-purple-700 font-medium" %>
-          <% end %>
-          <%= button_to "Sign out", session_path, method: :delete, class: "text-sm text-gray-500 hover:text-gray-700" %>
+
+          <%# User menu dropdown %>
+          <details class="relative" data-controller="toggle" data-action="click@window->toggle#closeIfOutside">
+            <summary class="flex items-center gap-1 cursor-pointer text-sm text-gray-600 hover:text-gray-900 list-none">
+              <% unread_count = Current.user.notifications.unread.count %>
+              <div class="relative">
+                <%= image_tag Current.user.gravatar_url(size: 64), class: "w-8 h-8 rounded-full", alt: Current.user.display_name %>
+                <% if unread_count > 0 %>
+                  <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center"><%= unread_count > 9 ? "9+" : unread_count %></span>
+                <% end %>
+              </div>
+            </summary>
+            <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg border border-gray-200 shadow-lg py-2 z-50">
+              <div class="px-4 py-2 border-b border-gray-100">
+                <p class="text-sm font-medium text-gray-900"><%= Current.user.display_name %></p>
+                <p class="text-xs text-gray-500 truncate"><%= Current.user.email_address %></p>
+              </div>
+              <%= link_to notifications_path, class: "flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" do %>
+                Notifications
+                <% if unread_count > 0 %>
+                  <span class="bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5"><%= unread_count %></span>
+                <% end %>
+              <% end %>
+              <%= link_to "Settings", settings_path, class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" %>
+              <% if Current.user.module_enabled?(:action_game) %>
+                <%= link_to "Action Game Settings", action_game_profile_path, class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" %>
+              <% end %>
+              <% if Current.user.onboarding_phase.present? %>
+                <%= button_to "Exit tutorial", exit_tutorial_onboarding_path, method: :post, class: "block w-full text-left px-4 py-2 text-sm text-amber-600 hover:bg-gray-50 cursor-pointer" %>
+              <% end %>
+              <% if Current.user.admin? %>
+                <%= link_to "Admin", admin_root_path, class: "block px-4 py-2 text-sm text-purple-600 hover:bg-gray-50" %>
+              <% end %>
+              <div class="border-t border-gray-100 mt-1 pt-1">
+                <%= button_to "Sign out", session_path, method: :delete, class: "block w-full text-left px-4 py-2 text-sm text-gray-500 hover:bg-gray-50 cursor-pointer" %>
+              </div>
+            </div>
+          </details>
         </div>
 
-        <%# Mobile hamburger %>
+        <%# Mobile %>
         <div class="md:hidden flex items-center gap-3">
-          <% unread_count = Current.user.notifications.unread.count %>
-          <%= link_to notifications_path, class: "relative text-gray-600" do %>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-              <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
-            </svg>
-            <% if unread_count > 0 %>
-              <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center"><%= unread_count > 9 ? "9+" : unread_count %></span>
-            <% end %>
+          <% if Current.user.module_enabled?(:action_game) %>
+            <% profile ||= Current.user.action_game_profile! %>
+            <div id="navbar-clock-mobile" data-turbo-permanent
+                 data-controller="action-clock"
+                 data-action-clock-commit-length-value="<%= profile.commit_length %>"
+                 data-action-clock-has-aktion-value="<%= Aktion.for_current_slot(Current.user).present? %>"
+                 data-action-clock-allow-late-commit-value="<%= profile.allow_late_commit %>">
+              <%= link_to actions_root_path,
+                    class: "px-2 py-1 rounded text-xs font-bold uppercase transition-colors",
+                    data: { action_clock_target: "clockDisplay" } do %>
+                <span data-action-clock-target="phase"></span>
+                <span data-action-clock-target="time" class="font-mono"></span>
+              <% end %>
+            </div>
           <% end %>
           <button type="button" data-action="click->toggle#toggle" class="text-gray-600 hover:text-gray-900">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -71,11 +122,12 @@
       <% end %>
     </div>
 
-    <%# Mobile menu (hidden by default) %>
+    <%# Mobile menu %>
     <% if authenticated? %>
       <div class="hidden md:hidden border-t border-gray-200 py-3 space-y-2" data-toggle-target="content">
         <%= link_to "Promises", promises_root_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
         <%= link_to "Modules", modules_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
+        <%= link_to "Notifications", notifications_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
         <%= link_to "Settings", settings_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
         <% if Current.user.onboarding_phase.present? %>
           <%= button_to "Exit tutorial", exit_tutorial_onboarding_path, method: :post, class: "block text-sm text-amber-600 hover:text-amber-800 py-1 cursor-pointer" %>
@@ -88,3 +140,17 @@
     <% end %>
   </div>
 </nav>
+<% if authenticated? && Current.user.module_enabled?(:action_game) %>
+  <div id="navbar-progress-bar" data-turbo-permanent class="relative w-full h-2">
+    <div class="flex h-full">
+      <div class="bg-red-300" style="width:3.33%"></div>
+      <div class="bg-green-300" style="width:73.33%"></div>
+      <div class="bg-yellow-300" style="width:6.67%"></div>
+      <div class="bg-blue-300" style="width:16.67%"></div>
+    </div>
+    <div class="absolute top-0 h-full flex" style="width:100%">
+      <div style="width:0" id="progress-spacer"></div>
+      <div class="w-0.5 h-full bg-black"></div>
+    </div>
+  </div>
+<% end %>

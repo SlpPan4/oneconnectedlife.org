@@ -10,13 +10,15 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_29_095428) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_29_115921) do
   create_table "action_game_profiles", force: :cascade do |t|
+    t.boolean "allow_late_commit", default: false, null: false
     t.integer "bell_volume", default: 70, null: false
-    t.integer "commit_length", default: 3, null: false
+    t.integer "commit_length", default: 1, null: false
     t.datetime "created_at", null: false
+    t.string "integrity_level", default: "practitioner", null: false
     t.integer "tick_volume", default: 20, null: false
-    t.integer "ticking_frequency", default: 0, null: false
+    t.integer "ticking_frequency", default: 1, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.integer "warning_volume", default: 70, null: false
@@ -28,13 +30,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_29_095428) do
     t.boolean "choice_confirmed", default: false, null: false
     t.boolean "completed", default: false, null: false
     t.datetime "created_at", null: false
+    t.text "flow_notes"
+    t.integer "flow_score"
     t.string "focus"
-    t.text "review_notes"
     t.datetime "timeslot", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.text "value_notes"
+    t.integer "value_score"
+    t.integer "verb_id"
     t.index ["user_id", "timeslot"], name: "index_aktions_on_user_id_and_timeslot", unique: true
     t.index ["user_id"], name: "index_aktions_on_user_id"
+    t.index ["verb_id"], name: "index_aktions_on_verb_id"
   end
 
   create_table "challenge_enrollments", force: :cascade do |t|
@@ -119,6 +126,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_29_095428) do
     t.index ["user_id", "created_at"], name: "index_notifications_on_user_id_and_created_at"
     t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
     t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
+  create_table "participants", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id"
+    t.index ["name"], name: "index_participants_on_name", unique: true
+    t.index ["user_id"], name: "index_participants_on_user_id"
   end
 
   create_table "promise_versions", force: :cascade do |t|
@@ -209,8 +225,53 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_29_095428) do
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
 
+  create_table "verbs", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.integer "parent_id"
+    t.datetime "updated_at", null: false
+    t.integer "user_id"
+    t.index ["name", "parent_id"], name: "index_verbs_on_name_and_parent_id", unique: true
+    t.index ["parent_id"], name: "index_verbs_on_parent_id"
+    t.index ["user_id"], name: "index_verbs_on_user_id"
+  end
+
+  create_table "video_modules", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "module_key", null: false
+    t.datetime "updated_at", null: false
+    t.integer "video_id", null: false
+    t.index ["video_id", "module_key"], name: "index_video_modules_on_video_id_and_module_key", unique: true
+    t.index ["video_id"], name: "index_video_modules_on_video_id"
+  end
+
+  create_table "video_participants", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "participant_id", null: false
+    t.string "role", default: "participant", null: false
+    t.datetime "updated_at", null: false
+    t.integer "video_id", null: false
+    t.index ["participant_id"], name: "index_video_participants_on_participant_id"
+    t.index ["video_id", "participant_id"], name: "index_video_participants_on_video_id_and_participant_id", unique: true
+    t.index ["video_id"], name: "index_video_participants_on_video_id"
+  end
+
+  create_table "videos", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.integer "duration_seconds"
+    t.datetime "published_at"
+    t.date "recorded_on"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.string "youtube_id", null: false
+    t.index ["recorded_on"], name: "index_videos_on_recorded_on"
+    t.index ["youtube_id"], name: "index_videos_on_youtube_id", unique: true
+  end
+
   add_foreign_key "action_game_profiles", "users"
   add_foreign_key "aktions", "users"
+  add_foreign_key "aktions", "verbs"
   add_foreign_key "challenge_enrollments", "challenges"
   add_foreign_key "challenge_enrollments", "users"
   add_foreign_key "customer_relationships", "users", column: "customer_id"
@@ -219,9 +280,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_29_095428) do
   add_foreign_key "module_registrations", "users"
   add_foreign_key "notifications", "promises"
   add_foreign_key "notifications", "users"
+  add_foreign_key "participants", "users"
   add_foreign_key "promise_versions", "promises"
   add_foreign_key "promise_versions", "users", column: "actor_id"
   add_foreign_key "promises", "users", column: "customer_id"
   add_foreign_key "promises", "users", column: "performer_id"
   add_foreign_key "sessions", "users"
+  add_foreign_key "verbs", "users"
+  add_foreign_key "verbs", "verbs", column: "parent_id"
+  add_foreign_key "video_modules", "videos"
+  add_foreign_key "video_participants", "participants"
+  add_foreign_key "video_participants", "videos"
 end

@@ -2,14 +2,15 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static values = {
-    commitLength: { type: Number, default: 3 },
+    commitLength: { type: Number, default: 1 },
     hasAktion: { type: Boolean, default: false },
+    allowLateCommit: { type: Boolean, default: false },
     aktionId: Number
   }
 
   static targets = [
-    "time", "phase", "spacer",
-    "commitForm", "focusForm", "reviewForm", "relaxForm"
+    "time", "phase", "spacer", "clockDisplay",
+    "commitForm", "toolateMessage", "reviewForm", "relaxForm"
   ]
 
   connect() {
@@ -26,7 +27,7 @@ export default class extends Controller {
     const phase = this.currentPhase(elapsed)
     this.updateDisplay(elapsed, phase)
     this.updateProgressBar(elapsed)
-    this.showPhaseForm(phase)
+    this.showPhaseForm(phase, elapsed)
     this.dispatch("tick", { detail: { elapsed, phase } })
   }
 
@@ -42,7 +43,8 @@ export default class extends Controller {
       return this.hasAktionValue ? "focus" : "commit"
     }
     if (elapsed < 23 * 60) {
-      return this.hasAktionValue ? "focus" : "toolate"
+      if (this.hasAktionValue) return "focus"
+      return this.allowLateCommitValue ? "commit" : "toolate"
     }
     if (elapsed < 25 * 60) return "review"
     return "relax"
@@ -70,8 +72,8 @@ export default class extends Controller {
       this.phaseTarget.textContent = phaseLabel
     }
 
-    // Update colors on the element
-    const el = this.element
+    // Update colors on the clock display element (not the whole page)
+    const el = this.hasClockDisplayTarget ? this.clockDisplayTarget : this.element
     const colors = {
       commit: "bg-red-600 text-white",
       focus: "bg-green-600 text-white",
@@ -90,32 +92,54 @@ export default class extends Controller {
   }
 
   updateProgressBar(elapsed) {
-    if (!this.hasSpacerTarget) return
-    const progressBar = this.spacerTarget.parentElement
-    if (!progressBar) return
     const fraction = elapsed / 1800
-    const width = progressBar.offsetWidth * fraction
-    this.spacerTarget.style.width = `${width}px`
-  }
 
-  showPhaseForm(phase) {
-    const forms = {
-      commit: "commitForm",
-      toolate: "commitForm",
-      focus: "focusForm",
-      review: "reviewForm",
-      relax: "relaxForm"
+    // Update in-element spacer target if present
+    if (this.hasSpacerTarget) {
+      const progressBar = this.spacerTarget.parentElement
+      if (progressBar) {
+        this.spacerTarget.style.width = `${progressBar.offsetWidth * fraction}px`
+      }
     }
 
-    for (const [formPhase, targetName] of Object.entries(forms)) {
-      const hasTarget = `has${targetName.charAt(0).toUpperCase() + targetName.slice(1)}Target`
-      if (this[hasTarget]) {
-        const target = this[`${targetName}Target`]
-        if (formPhase === phase) {
-          target.classList.remove("hidden")
-        } else {
-          target.classList.add("hidden")
-        }
+    // Update the global navbar progress bar (outside this controller's element)
+    const globalSpacer = document.getElementById("progress-spacer")
+    if (globalSpacer) {
+      const bar = globalSpacer.parentElement
+      if (bar) {
+        globalSpacer.style.width = `${bar.offsetWidth * fraction}px`
+      }
+    }
+  }
+
+  showPhaseForm(phase, elapsed) {
+    // Commit form vs toolate message
+    if (this.hasCommitFormTarget && this.hasToolateMessageTarget) {
+      if (phase === "toolate") {
+        this.commitFormTarget.classList.add("hidden")
+        this.toolateMessageTarget.classList.remove("hidden")
+      } else {
+        this.commitFormTarget.classList.remove("hidden")
+        this.toolateMessageTarget.classList.add("hidden")
+      }
+    }
+
+    // Review: show 30 seconds early (at 22:30) so it appears with the warning sound
+    const showReview = elapsed >= 22 * 60 + 30 && elapsed < 25 * 60
+    if (this.hasReviewFormTarget) {
+      if (showReview) {
+        this.reviewFormTarget.classList.remove("hidden")
+      } else {
+        this.reviewFormTarget.classList.add("hidden")
+      }
+    }
+
+    // Relax: show during relax phase
+    if (this.hasRelaxFormTarget) {
+      if (phase === "relax") {
+        this.relaxFormTarget.classList.remove("hidden")
+      } else {
+        this.relaxFormTarget.classList.add("hidden")
       }
     }
   }

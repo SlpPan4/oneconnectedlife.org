@@ -135,4 +135,32 @@ if Rails.env.development?
   end
 end
 
+puts "Seeding verbs..."
+verbs = {
+  "Programming" => %w[Debugging Refactoring Planning Testing Reviewing Deploying],
+  "Writing" => %w[Drafting Editing Research Outlining],
+  "Organizing" => ["Inboxes", "Filing", "Tidying", "Planning"],
+  "Communication" => %w[Email Calls Meetings Messaging],
+  "Learning" => %w[Reading Courses Practice Notes],
+  "Design" => %w[Wireframing Prototyping Sketching],
+  "Admin" => %w[Invoicing Scheduling Bookkeeping],
+  "Coaching" => %w[Preparing Delivering Reviewing],
+  "Creating" => %w[Recording Filming Editing Composing],
+  "Exercise" => %w[Running Yoga Weights Walking Dancing],
+  "Self-care" => %w[Meditating Journaling Resting Cooking],
+  "Building" => %w[Assembling Repairing Crafting],
+}
+
+verbs.each do |parent_name, children|
+  parent = Verb.find_or_create_by!(name: parent_name, parent: nil, user: nil)
+  children.each do |child_name|
+    Verb.find_or_create_by!(name: child_name, parent: parent, user: nil)
+  end
+end
+
+# Top-level verbs (no children)
+%w[Presenting Facilitating Networking Shopping Exploring Brainstorming Analyzing Strategizing Negotiating Volunteering].each do |name|
+  Verb.find_or_create_by!(name: name, parent: nil, user: nil)
+end
+
 puts "Done!"

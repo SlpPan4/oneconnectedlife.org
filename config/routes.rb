@@ -71,6 +71,13 @@ Rails.application.routes.draw do
   get "/education/philosophy", to: "education#philosophy"
   get "/education/vision", to: "education#vision"
   get "/education/inspirations", to: "education#inspirations"
+  get "/education/poetry", to: "education#poetry"
+  get "/education/meet", to: "education#meet"
+  get "/education/resources", to: "education#resources"
+  get "/education/videos", to: "education#videos"
+
+  # ── Videos (shared) ─────────────────────────────────────────────
+  resources :videos, only: %i[index show]
 
   # ── Action Game ───────────────────────────────────────────────────
   get "/actions", to: "action_dashboard#show", as: :actions_root
@@ -79,7 +86,7 @@ Rails.application.routes.draw do
       patch :stop
     end
   end
-  resource :action_game_profile, only: :update
+  resource :action_game_profile, only: %i[show update], path: "actions/settings"
 
   # ── Admin ────────────────────────────────────────────────────────
   namespace :admin do
@@ -92,6 +99,8 @@ Rails.application.routes.draw do
     post :stop_impersonating, to: "users#stop_impersonating"
     resources :promises, only: %i[index show edit update destroy]
     resources :module_registrations, only: %i[index update]
+    resources :videos, only: %i[index show edit update destroy]
+    resources :participants
   end
 
   # Health check

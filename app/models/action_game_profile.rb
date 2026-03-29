@@ -3,10 +3,12 @@
 # Table name: action_game_profiles
 #
 #  id                :integer          not null, primary key
+#  allow_late_commit :boolean          default(FALSE), not null
 #  bell_volume       :integer          default(70), not null
-#  commit_length     :integer          default(3), not null
+#  commit_length     :integer          default(1), not null
+#  integrity_level   :string           default("practitioner"), not null
 #  tick_volume       :integer          default(20), not null
-#  ticking_frequency :integer          default(0), not null
+#  ticking_frequency :integer          default(1), not null
 #  warning_volume    :integer          default(70), not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
@@ -23,7 +25,26 @@
 class ActionGameProfile < ApplicationRecord
   belongs_to :user
 
+  INTEGRITY_LEVELS = %w[learner practitioner expert].freeze
+
   validates :commit_length, inclusion: { in: 1..5 }
   validates :ticking_frequency, inclusion: { in: [0, 1, 2, 5, 10, 15, 30] }
   validates :bell_volume, :tick_volume, :warning_volume, inclusion: { in: 0..100 }
+  validates :integrity_level, inclusion: { in: INTEGRITY_LEVELS }
+
+  def learner?
+    integrity_level == "learner"
+  end
+
+  def practitioner?
+    integrity_level == "practitioner"
+  end
+
+  def expert?
+    integrity_level == "expert"
+  end
+
+  def max_score
+    expert? ? 6 : 5
+  end
 end
