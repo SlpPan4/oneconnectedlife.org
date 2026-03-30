@@ -4,7 +4,7 @@ See [CLAUDE.md](CLAUDE.md) for stack, commands, architecture, and conventions.
 
 ## Issue tracking
 
-All work is tracked as GitHub Issues. Every commit references an issue number.
+All work is tracked as GitHub Issues on the [OCL Development board](https://github.com/users/bluemihai/projects/1). Every commit references an issue number.
 
 ### Labels
 
@@ -15,15 +15,27 @@ All work is tracked as GitHub Issues. Every commit references an issue number.
 | `chore` | `[chore]` | Tech debt, refactoring, tooling, tests |
 | `docs` | `[docs]` | Documentation only |
 
-Create the issue before (or while) doing the work.
+Include the module name in issue titles: `[action-game] Stop ticking after review`
+
+### Kanban board
+
+| Column | When to move here |
+|--------|-------------------|
+| **Backlog** | Issue created, not started |
+| **Planned** | Scoped with `/plan`, ready to build |
+| **In Progress** | Actively being coded |
+| **Testing** | Code pushed, waiting for user acceptance |
+| **Done** | User confirmed it works, issue closed |
 
 ### Issue lifecycle
 
-1. **Open** — work not started or in progress
-2. **`testing`** — code committed and pushed, waiting for user to verify
-3. **Closed** — user confirmed it works
+1. Create the issue (moves to **Backlog**)
+2. Plan the work with `/plan` (move to **Planned**)
+3. Start coding (move to **In Progress**)
+4. Code pushed, add `testing` label (move to **Testing**)
+5. User verifies, issue closed (move to **Done**)
 
-Don't close issues when the code lands. Add the `testing` label and let the user accept it first.
+Don't close issues when the code lands. Move to Testing and let the user accept it first.
 
 ## Commits
 
