@@ -24,6 +24,9 @@
 #
 class EventSession < ApplicationRecord
   belongs_to :event
+  has_many :attendances, dependent: :destroy
+  has_many :participants, through: :attendances
+  has_many :reflections, dependent: :destroy
 
   validates :starts_at, presence: true
 

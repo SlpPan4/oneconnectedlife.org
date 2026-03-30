@@ -42,4 +42,50 @@ namespace :ticket_tailor do
 
     puts "\nDone. #{Event.count} events, #{EventSession.count} sessions total."
   end
+
+  desc "Sync attendees from Ticket Tailor orders"
+  task sync_attendees: :environment do
+    service = TicketTailorService.new
+    orders = service.list_orders
+    synced = 0
+
+    orders["data"]&.each do |order|
+      next unless order["status"] == "completed"
+
+      buyer = order["buyer_details"]
+      name = buyer["name"] || "#{buyer['first_name']} #{buyer['last_name']}".strip
+      email = buyer["email"]
+      phone = buyer["phone"]
+      next if email.blank?
+
+      participant = Participant.find_or_initialize_by(email: email)
+      if participant.new_record?
+        participant.assign_attributes(name: name, phone: phone, ticket_tailor_order_id: order["id"])
+        participant.save!
+        puts "Created participant: #{name} (#{email})"
+      else
+        participant.update(phone: phone) if phone.present? && participant.phone.blank?
+      end
+
+      # Link to event sessions via issued tickets
+      order["line_items"]&.each do |item|
+        next unless item["type"] == "ticket"
+
+        event_id = item.dig("event_id") || order["event_id"]
+        next unless event_id
+
+        session = EventSession.find_by(ticket_tailor_event_id: event_id)
+        next unless session
+
+        attendance = Attendance.find_or_initialize_by(participant: participant, event_session: session)
+        if attendance.new_record?
+          attendance.assign_attributes(source: "ticket_tailor")
+          attendance.save!
+          synced += 1
+        end
+      end
+    end
+
+    puts "\nSynced #{synced} attendances. #{Participant.count} participants total."
+  end
 end

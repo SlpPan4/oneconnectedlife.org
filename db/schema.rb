@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_30_230001) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_31_010003) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -72,6 +72,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_230001) do
     t.index ["verb_id"], name: "index_aktions_on_verb_id"
   end
 
+  create_table "attendances", force: :cascade do |t|
+    t.boolean "attended", default: false
+    t.datetime "created_at", null: false
+    t.integer "event_session_id", null: false
+    t.integer "participant_id", null: false
+    t.string "source"
+    t.datetime "updated_at", null: false
+    t.index ["event_session_id"], name: "index_attendances_on_event_session_id"
+    t.index ["participant_id", "event_session_id"], name: "index_attendances_on_participant_id_and_event_session_id", unique: true
+    t.index ["participant_id"], name: "index_attendances_on_participant_id"
+  end
+
   create_table "challenge_enrollments", force: :cascade do |t|
     t.datetime "accepted_at", null: false
     t.integer "challenge_id", null: false
@@ -99,6 +111,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_230001) do
     t.datetime "updated_at", null: false
     t.string "verification_key", null: false
     t.index ["verification_key"], name: "index_challenges_on_verification_key", unique: true
+  end
+
+  create_table "connection_games", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.text "aliases"
+    t.string "coda_row_id"
+    t.string "complexity"
+    t.string "connection_level"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "domain"
+    t.integer "group_size_max"
+    t.integer "group_size_min"
+    t.text "haiku"
+    t.string "importance"
+    t.string "intensity"
+    t.string "name", null: false
+    t.boolean "online", default: false, null: false
+    t.integer "position"
+    t.text "rules"
+    t.string "stewards"
+    t.datetime "updated_at", null: false
+    t.text "why_we_play"
+    t.boolean "wild_card", default: false, null: false
+    t.index ["name"], name: "index_connection_games_on_name", unique: true
   end
 
   create_table "customer_relationships", force: :cascade do |t|
@@ -199,9 +236,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_230001) do
 
   create_table "participants", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.string "email"
+    t.string "hipsy_order_id"
     t.string "name", null: false
+    t.string "phone"
+    t.string "status", default: "drop_in", null: false
+    t.string "ticket_tailor_order_id"
     t.datetime "updated_at", null: false
     t.integer "user_id"
+    t.text "working_on"
+    t.index ["email"], name: "index_participants_on_email"
     t.index ["name"], name: "index_participants_on_name", unique: true
     t.index ["user_id"], name: "index_participants_on_user_id"
   end
@@ -249,6 +293,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_230001) do
     t.index ["status", "deadline"], name: "index_promises_on_status_and_deadline"
   end
 
+  create_table "reflections", force: :cascade do |t|
+    t.string "author_type", default: "participant", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.integer "event_session_id"
+    t.integer "participant_id", null: false
+    t.datetime "submitted_at"
+    t.datetime "updated_at", null: false
+    t.index ["event_session_id"], name: "index_reflections_on_event_session_id"
+    t.index ["participant_id"], name: "index_reflections_on_participant_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "ip_address"
@@ -275,6 +331,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_230001) do
     t.boolean "admin", default: false, null: false
     t.boolean "bot", default: false, null: false
     t.boolean "coach_approved", default: false, null: false
+    t.integer "coach_id"
     t.datetime "coach_requested_at"
     t.datetime "created_at", null: false
     t.string "email_address", null: false
@@ -290,6 +347,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_230001) do
     t.string "timezone", default: "UTC", null: false
     t.string "uid"
     t.datetime "updated_at", null: false
+    t.index ["coach_id"], name: "index_users_on_coach_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
@@ -343,6 +401,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_230001) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "aktions", "users"
   add_foreign_key "aktions", "verbs"
+  add_foreign_key "attendances", "event_sessions"
+  add_foreign_key "attendances", "participants"
   add_foreign_key "challenge_enrollments", "challenges"
   add_foreign_key "challenge_enrollments", "users"
   add_foreign_key "customer_relationships", "users", column: "customer_id"
@@ -357,7 +417,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_230001) do
   add_foreign_key "promise_versions", "users", column: "actor_id"
   add_foreign_key "promises", "users", column: "customer_id"
   add_foreign_key "promises", "users", column: "performer_id"
+  add_foreign_key "reflections", "event_sessions"
+  add_foreign_key "reflections", "participants"
   add_foreign_key "sessions", "users"
+  add_foreign_key "users", "users", column: "coach_id"
   add_foreign_key "verbs", "users"
   add_foreign_key "verbs", "verbs", column: "parent_id"
   add_foreign_key "video_modules", "videos"

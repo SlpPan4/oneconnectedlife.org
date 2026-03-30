@@ -2,14 +2,21 @@
 #
 # Table name: participants
 #
-#  id         :integer          not null, primary key
-#  name       :string           not null
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  user_id    :integer
+#  id                     :integer          not null, primary key
+#  email                  :string
+#  name                   :string           not null
+#  phone                  :string
+#  status                 :string           default("drop_in"), not null
+#  working_on             :text
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  hipsy_order_id         :string
+#  ticket_tailor_order_id :string
+#  user_id                :integer
 #
 # Indexes
 #
+#  index_participants_on_email    (email)
 #  index_participants_on_name     (name) UNIQUE
 #  index_participants_on_user_id  (user_id)
 #
@@ -21,8 +28,21 @@ class Participant < ApplicationRecord
   belongs_to :user, optional: true
   has_many :video_participants, dependent: :destroy
   has_many :videos, through: :video_participants
+  has_many :attendances, dependent: :destroy
+  has_many :event_sessions, through: :attendances
+  has_many :reflections, dependent: :destroy
 
   validates :name, presence: true, uniqueness: true
 
   scope :ordered, -> { order(:name) }
+  scope :drop_in, -> { where(status: "drop_in") }
+  scope :committed, -> { where(status: "committed") }
+
+  def committed?
+    status == "committed"
+  end
+
+  def coach
+    user&.coach
+  end
 end

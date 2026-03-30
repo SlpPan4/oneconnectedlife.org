@@ -1,0 +1,85 @@
+<% content_for(:title, "Connection Games — My Journey") %>
+
+<div class="max-w-3xl mx-auto">
+  <h1 class="text-2xl font-bold text-gray-900 mb-2">Connection Games</h1>
+  <p class="text-gray-500 mb-8">Your journey toward one connected life.</p>
+
+  <%# Coach %>
+  <% if @coach %>
+    <div class="bg-white rounded-lg border border-gray-200 p-5 mb-6">
+      <p class="text-sm text-gray-500">Your coach</p>
+      <p class="font-semibold text-gray-900"><%= @coach.display_name %></p>
+    </div>
+  <% end %>
+
+  <%# Working On %>
+  <% if @participant %>
+    <div class="bg-white rounded-lg border border-gray-200 p-5 mb-6">
+      <div class="flex items-center justify-between mb-2">
+        <p class="text-sm font-medium text-gray-700">Working on</p>
+        <%= link_to "Edit", edit_cg_working_on_path, class: "text-sm text-blue-600 hover:text-blue-800" if false %>
+      </div>
+      <% if @participant.working_on.present? %>
+        <p class="text-gray-900 whitespace-pre-wrap"><%= @participant.working_on %></p>
+      <% else %>
+        <p class="text-gray-400 italic">No goal set yet.</p>
+      <% end %>
+    </div>
+
+    <%# Past Events %>
+    <h2 class="text-lg font-semibold text-gray-800 mb-4">Events attended</h2>
+    <% if @attendances&.any? %>
+      <div class="space-y-3 mb-8">
+        <% @attendances.each do |attendance| %>
+          <div class="bg-white rounded-lg border border-gray-200 p-4 flex items-center justify-between">
+            <div>
+              <p class="font-medium text-gray-900"><%= attendance.event_session.display_title %></p>
+              <p class="text-sm text-gray-500"><%= attendance.event_session.starts_at.strftime("%a, %b %-d, %Y") %></p>
+            </div>
+            <%= link_to "Reflect", new_reflection_path(event_session_id: attendance.event_session.id),
+                class: "text-sm text-blue-600 hover:text-blue-800" %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-400 mb-8">No events yet.</p>
+    <% end %>
+
+    <%# Reflections %>
+    <h2 class="text-lg font-semibold text-gray-800 mb-4">Your reflections</h2>
+    <% if @reflections&.any? %>
+      <div class="space-y-4 mb-8">
+        <% @reflections.each do |reflection| %>
+          <div class="bg-white rounded-lg border border-gray-200 p-5">
+            <% if reflection.event_session %>
+              <p class="text-xs text-gray-400 mb-2"><%= reflection.event_session.display_title %> — <%= reflection.submitted_at&.strftime("%b %-d, %Y") %></p>
+            <% else %>
+              <p class="text-xs text-gray-400 mb-2"><%= reflection.submitted_at&.strftime("%b %-d, %Y") %></p>
+            <% end %>
+            <p class="text-gray-700 whitespace-pre-wrap"><%= reflection.content %></p>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-400 mb-8">No reflections yet. After attending an event, come here to reflect.</p>
+    <% end %>
+
+    <%# Coach Notes %>
+    <% if @coach_notes&.any? %>
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">From your coach</h2>
+      <div class="space-y-4 mb-8">
+        <% @coach_notes.each do |note| %>
+          <div class="bg-blue-50 rounded-lg border border-blue-200 p-5">
+            <p class="text-xs text-blue-400 mb-2"><%= note.submitted_at&.strftime("%b %-d, %Y") %></p>
+            <p class="text-gray-700 whitespace-pre-wrap"><%= note.content %></p>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+  <% else %>
+    <div class="bg-gray-50 rounded-lg border border-gray-200 p-8 text-center">
+      <p class="text-gray-500">No participant profile yet. Once you attend an event, your journey begins here.</p>
+    </div>
+  <% end %>
+</div>

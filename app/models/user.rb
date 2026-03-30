@@ -21,11 +21,17 @@
 #  uid                            :string
 #  created_at                     :datetime         not null
 #  updated_at                     :datetime         not null
+#  coach_id                       :integer
 #
 # Indexes
 #
+#  index_users_on_coach_id          (coach_id)
 #  index_users_on_email_address     (email_address) UNIQUE
 #  index_users_on_provider_and_uid  (provider,uid) UNIQUE
+#
+# Foreign Keys
+#
+#  coach_id  (coach_id => users.id)
 #
 class User < ApplicationRecord
   has_secure_password
@@ -46,6 +52,9 @@ class User < ApplicationRecord
   has_many :invitations, foreign_key: :inviter_id, dependent: :destroy
   has_many :challenge_enrollments, dependent: :destroy
   has_many :challenges, through: :challenge_enrollments
+  belongs_to :coach, class_name: "User", optional: true
+  has_many :coachees, class_name: "User", foreign_key: :coach_id
+  has_one :participant, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :timezone, with: ->(tz) {
