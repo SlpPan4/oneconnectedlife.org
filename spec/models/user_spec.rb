@@ -21,11 +21,17 @@
 #  uid                            :string
 #  created_at                     :datetime         not null
 #  updated_at                     :datetime         not null
+#  coach_id                       :integer
 #
 # Indexes
 #
+#  index_users_on_coach_id          (coach_id)
 #  index_users_on_email_address     (email_address) UNIQUE
 #  index_users_on_provider_and_uid  (provider,uid) UNIQUE
+#
+# Foreign Keys
+#
+#  coach_id  (coach_id => users.id)
 #
 require "rails_helper"
 

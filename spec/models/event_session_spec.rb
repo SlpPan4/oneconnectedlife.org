@@ -1,3 +1,27 @@
+# == Schema Information
+#
+# Table name: event_sessions
+#
+#  id                     :integer          not null, primary key
+#  ends_at                :datetime
+#  location               :string
+#  starts_at              :datetime         not null
+#  status                 :string           default("scheduled")
+#  title                  :string
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  event_id               :integer          not null
+#  hipsy_event_id         :string
+#  ticket_tailor_event_id :string
+#
+# Indexes
+#
+#  index_event_sessions_on_event_id  (event_id)
+#
+# Foreign Keys
+#
+#  event_id  (event_id => events.id)
+#
 require "rails_helper"
 
 RSpec.describe EventSession, type: :model do

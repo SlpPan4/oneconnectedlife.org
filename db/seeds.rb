@@ -176,7 +176,7 @@ end
 puts "Seeding module settings..."
 ModuleDefinition.keys.each do |key|
   defaults = ModuleDefinition::DEFINITIONS[key]
-  visibility = %i[promise_tracker action_game].include?(key) ? "public" : "hidden"
+  visibility = %i[promise_tracker action_game connection_games education].include?(key) ? "public" : "hidden"
   ModuleSetting.find_or_create_by!(module_key: key.to_s) do |s|
     s.visibility = visibility
     s.access_type = defaults[:access_type]&.to_s

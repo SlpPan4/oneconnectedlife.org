@@ -1,3 +1,21 @@
+# == Schema Information
+#
+# Table name: events
+#
+#  id                      :integer          not null, primary key
+#  description             :text
+#  event_type              :string           default("standalone")
+#  hipsy_event_slug        :string
+#  image_url               :string
+#  location                :string
+#  module_key              :string           default("connection_games"), not null
+#  status                  :string           default("draft")
+#  timezone                :string
+#  title                   :string           not null
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  ticket_tailor_series_id :string
+#
 FactoryBot.define do
   factory :event do
     title { "Connection Games Night" }
