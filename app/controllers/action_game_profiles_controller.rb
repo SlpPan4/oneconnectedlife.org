@@ -11,12 +11,12 @@ class ActionGameProfilesController < ApplicationController
     if @profile.update(profile_params)
       respond_to do |format|
         format.turbo_stream { head :ok }
-        format.html { redirect_to action_game_profile_path, notice: "Settings saved." }
+        format.html { redirect_back fallback_location: actions_root_path, notice: "Settings saved." }
       end
     else
       respond_to do |format|
         format.turbo_stream { head :unprocessable_entity }
-        format.html { render :show, status: :unprocessable_entity }
+        format.html { redirect_back fallback_location: actions_root_path, alert: "Could not save settings." }
       end
     end
   end
