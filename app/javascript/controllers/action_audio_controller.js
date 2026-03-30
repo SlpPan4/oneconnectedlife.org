@@ -42,6 +42,13 @@ export default class extends Controller {
     }
   }
 
+  muteTick() {
+    if (!this.startedValue) return
+    this.tickMutedValue = true
+    this.element._tickMuted = true
+    this._updateIcons()
+  }
+
   async start() {
     if (this.startedValue) return
 

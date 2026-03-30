@@ -97,6 +97,39 @@ RSpec.describe "Action clock", type: :feature do
       expect(aktion.completed).to be true
     end
 
+    it "mutes ticking after submitting review" do
+      visit actions_root_path
+      expect(page).to have_text(aktion.focus)
+
+      # Enable sound
+      within("#navbar-clock") do
+        find("button", match: :first).click
+      end
+      sleep 1 # let audio buffers load
+
+      # Jump to review phase and submit
+      simulate_elapsed(22 * 60 + 30)
+      expect(page).to have_text("Review")
+
+      within("[data-action-clock-target='reviewForm']") do
+        all("label", text: /\A4\z/)[0].click
+        all("label", text: /\A4\z/)[1].click
+        click_button "Save Review"
+      end
+
+      sleep 1
+
+      # Ticking should be muted on the audio controller
+      tick_muted = page.evaluate_script(<<~JS)
+        (() => {
+          const el = document.getElementById('navbar-clock');
+          const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+          return ctrl ? ctrl.tickMutedValue : null;
+        })()
+      JS
+      expect(tick_muted).to be true
+    end
+
     it "shows relax form at 25:00 with break activities" do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)

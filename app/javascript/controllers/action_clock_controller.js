@@ -153,6 +153,10 @@ export default class extends Controller {
     }
   }
 
+  reviewSaved() {
+    window.dispatchEvent(new CustomEvent("review:saved"))
+  }
+
   pad(n) {
     return n < 10 ? "0" + n : "" + n
   }

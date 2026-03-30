@@ -43,7 +43,8 @@
     <% if @current_aktion %>
       <div data-action-clock-target="reviewForm" class="hidden bg-white rounded-lg border border-gray-200 p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Review</h2>
-        <%= form_with model: @current_aktion, url: aktion_path(@current_aktion), method: :patch do |f| %>
+        <%= form_with model: @current_aktion, url: aktion_path(@current_aktion), method: :patch,
+              html: { "data-action": "turbo:submit-end->action-clock#reviewSaved" } do |f| %>
           <% max = @profile.max_score %>
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-2">Flow (1-<%= max %>)</label>
