@@ -14,15 +14,16 @@ export default class extends Controller {
 
   update(event) {
     const tz = event.currentTarget.dataset.timezone
+    this.#dismissBanner()
     fetch("/settings", {
       method: "PATCH",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content
       },
+      redirect: "manual",
       body: `user[timezone]=${encodeURIComponent(tz)}`
     }).then(() => {
-      this.#dismissBanner()
       window.location.reload()
     })
   }

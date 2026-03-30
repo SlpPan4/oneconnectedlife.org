@@ -143,12 +143,6 @@ if Rails.env.development?
     end
   end
 
-  User.find_or_create_by!(email_address: "bluestango@gmail.com") do |u|
-    u.name = "Example User"
-    u.password = "password123"
-    u.onboarding_completed = true
-    u.timezone = "America/Los_Angeles"
-  end
 end
 
 puts "Seeding verbs..."
