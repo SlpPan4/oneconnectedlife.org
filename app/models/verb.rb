@@ -1,3 +1,25 @@
+# == Schema Information
+#
+# Table name: verbs
+#
+#  id         :integer          not null, primary key
+#  name       :string           not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  parent_id  :integer
+#  user_id    :integer
+#
+# Indexes
+#
+#  index_verbs_on_name_and_parent_id  (name,parent_id) UNIQUE
+#  index_verbs_on_parent_id           (parent_id)
+#  index_verbs_on_user_id             (user_id)
+#
+# Foreign Keys
+#
+#  parent_id  (parent_id => verbs.id)
+#  user_id    (user_id => users.id)
+#
 class Verb < ApplicationRecord
   belongs_to :parent, class_name: "Verb", optional: true
   belongs_to :user, optional: true
