@@ -179,4 +179,14 @@ end
   Verb.find_or_create_by!(name: name, parent: nil, user: nil)
 end
 
+puts "Seeding module settings..."
+ModuleDefinition.keys.each do |key|
+  defaults = ModuleDefinition::DEFINITIONS[key]
+  visibility = %i[promise_tracker action_game].include?(key) ? "public" : "hidden"
+  ModuleSetting.find_or_create_by!(module_key: key.to_s) do |s|
+    s.visibility = visibility
+    s.access_type = defaults[:access_type]&.to_s
+  end
+end
+
 puts "Done!"

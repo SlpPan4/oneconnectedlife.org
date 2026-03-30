@@ -164,18 +164,36 @@ class ModuleDefinition
     }
   }.freeze
 
-  attr_reader :key, :name, :description, :path, :visibility, :access_type, :icon, :color
+  attr_reader :key, :path, :icon
 
   def initialize(key)
     attrs = DEFINITIONS.fetch(key)
     @key = key
-    @name = attrs[:name]
-    @description = attrs[:description]
     @path = attrs[:path]
-    @visibility = attrs[:visibility]
-    @access_type = attrs[:access_type]
     @icon = attrs[:icon]
-    @color = attrs[:color]
+    @defaults = attrs
+    @override = ModuleSetting.find_by(module_key: key)
+  end
+
+  def name
+    @override&.name.presence || @defaults[:name]
+  end
+
+  def description
+    @override&.description.presence || @defaults[:description]
+  end
+
+  def visibility
+    (@override&.visibility.presence || @defaults[:visibility]).to_sym
+  end
+
+  def access_type
+    val = @override&.access_type.presence || @defaults[:access_type]
+    val&.to_sym
+  end
+
+  def color
+    @override&.color.presence || @defaults[:color]
   end
 
   def public?

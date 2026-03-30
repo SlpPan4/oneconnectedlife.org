@@ -2,6 +2,7 @@
 
 <div class="space-y-6">
   <h1 class="text-2xl font-bold text-gray-900">Modules</h1>
+  <p class="text-sm text-gray-500">Click any cell to edit. Changes save automatically.</p>
 
   <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
     <table class="w-full text-sm">
@@ -18,34 +19,65 @@
       </thead>
       <tbody>
         <% @modules.each do |mod| %>
+          <% url = update_setting_admin_module_path(mod.key) %>
           <tr class="border-b border-gray-100 hover:bg-gray-50">
-            <td class="px-4 py-3">
-              <div class="w-6 h-6 rounded bg-<%= mod.color %>"></div>
+            <%# Color — select from palette %>
+            <td data-controller="inline-edit"
+                data-inline-edit-url-value="<%= url %>"
+                data-inline-edit-field-value="color"
+                data-inline-edit-type-value="select"
+                data-inline-edit-options-value="<%= ModuleSetting::COLORS.to_json %>"
+                data-action="click->inline-edit#edit"
+                class="px-4 py-3">
+              <span data-inline-edit-target="display">
+                <div class="w-6 h-6 rounded bg-<%= mod.color %>"></div>
+              </span>
             </td>
-            <td class="px-4 py-3 font-medium text-gray-900"><%= mod.name %></td>
-            <td class="px-4 py-3 text-gray-600 max-w-md truncate"><%= mod.description %></td>
+
+            <%# Name — text input %>
+            <td data-controller="inline-edit"
+                data-inline-edit-url-value="<%= url %>"
+                data-inline-edit-field-value="name"
+                data-action="click->inline-edit#edit"
+                class="px-4 py-3 font-medium text-gray-900">
+              <span data-inline-edit-target="display"><%= mod.name %></span>
+            </td>
+
+            <%# Description — text input %>
+            <td data-controller="inline-edit"
+                data-inline-edit-url-value="<%= url %>"
+                data-inline-edit-field-value="description"
+                data-action="click->inline-edit#edit"
+                class="px-4 py-3 text-gray-600 max-w-md">
+              <span data-inline-edit-target="display"><%= mod.description %></span>
+            </td>
+
+            <%# Path — read-only %>
             <td class="px-4 py-3 text-gray-500 font-mono text-xs"><%= mod.path %></td>
-            <td class="px-4 py-3">
-              <% if mod.public? %>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">public</span>
-              <% else %>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">hidden</span>
-              <% end %>
+
+            <%# Visibility — select %>
+            <td data-controller="inline-edit"
+                data-inline-edit-url-value="<%= url %>"
+                data-inline-edit-field-value="visibility"
+                data-inline-edit-type-value="select"
+                data-inline-edit-options-value='["public","hidden"]'
+                data-action="click->inline-edit#edit"
+                class="px-4 py-3">
+              <span data-inline-edit-target="display"><%= mod.visibility %></span>
             </td>
-            <td class="px-4 py-3">
-              <% case mod.access_type %>
-              <% when :join %>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">join</span>
-              <% when :apply %>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">apply</span>
-              <% when :accept %>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">invite only</span>
-              <% when :unlock %>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">paid</span>
-              <% else %>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">unavailable</span>
-              <% end %>
+
+            <%# Access type — select %>
+            <td data-controller="inline-edit"
+                data-inline-edit-url-value="<%= url %>"
+                data-inline-edit-field-value="access_type"
+                data-inline-edit-type-value="select"
+                data-inline-edit-options-value='["join","apply","accept","unlock"]'
+                data-action="click->inline-edit#edit"
+                class="px-4 py-3">
+              <span data-inline-edit-target="display"><%= mod.access_type || "unavailable" %></span>
             </td>
+
+            <%# Members — read-only %>
             <td class="px-4 py-3 text-right text-gray-600">
               <%= ModuleRegistration.where(module_key: mod.key).count %>
             </td>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_29_115921) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_30_081843) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.boolean "allow_late_commit", default: false, null: false
     t.integer "bell_volume", default: 70, null: false
@@ -111,6 +111,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_29_115921) do
     t.integer "user_id", null: false
     t.index ["user_id", "module_key"], name: "index_module_registrations_on_user_id_and_module_key", unique: true
     t.index ["user_id"], name: "index_module_registrations_on_user_id"
+  end
+
+  create_table "module_settings", force: :cascade do |t|
+    t.string "access_type"
+    t.string "color"
+    t.datetime "created_at", null: false
+    t.string "description"
+    t.string "module_key"
+    t.string "name"
+    t.datetime "updated_at", null: false
+    t.string "visibility"
+    t.index ["module_key"], name: "index_module_settings_on_module_key", unique: true
   end
 
   create_table "notifications", force: :cascade do |t|

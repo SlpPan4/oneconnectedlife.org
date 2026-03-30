@@ -107,7 +107,9 @@ Rails.application.routes.draw do
     end
     post :stop_impersonating, to: "users#stop_impersonating"
     resources :promises, only: %i[index show edit update destroy]
-    resources :modules, only: %i[index]
+    resources :modules, only: %i[index] do
+      patch :update_setting, on: :member
+    end
     resources :module_registrations, only: %i[index update]
     resources :videos, only: %i[index show edit update destroy]
     resources :participants
