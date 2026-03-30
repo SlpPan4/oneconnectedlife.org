@@ -14,6 +14,12 @@
     <%= link_to "Edit", edit_event_path(@event), class: "text-sm text-blue-600 hover:text-blue-800" %>
   </div>
 
+  <% if @event.image.attached? %>
+    <div class="mb-6">
+      <%= image_tag @event.image, class: "w-full max-h-64 object-cover rounded-lg" %>
+    </div>
+  <% end %>
+
   <% if @event.description.present? %>
     <div class="bg-white rounded-lg border border-gray-200 p-5 mb-6">
       <p class="text-gray-700 whitespace-pre-wrap"><%= @event.description %></p>

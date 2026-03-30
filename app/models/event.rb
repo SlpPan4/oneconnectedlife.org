@@ -17,6 +17,7 @@
 #  ticket_tailor_series_id :string
 #
 class Event < ApplicationRecord
+  has_one_attached :image
   has_many :event_sessions, dependent: :destroy
 
   validates :title, presence: true
