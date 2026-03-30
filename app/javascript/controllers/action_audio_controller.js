@@ -54,6 +54,21 @@ export default class extends Controller {
     this.onBreakValue = true
   }
 
+  // Called when the settings form saves — reads values from the form and
+  // updates the live controller values (bypasses stale data-turbo-permanent)
+  syncSettings(event) {
+    const form = event.detail?.form || event.target.closest("form") || event.target
+    const get = (name) => form.querySelector(`[name="action_game_profile[${name}]"]`)?.value
+    const freq = get("ticking_frequency")
+    const bell = get("bell_volume")
+    const tick = get("tick_volume")
+    const warning = get("warning_volume")
+    if (freq != null) this.tickingFrequencyValue = parseInt(freq)
+    if (bell != null) this.bellVolumeValue = parseInt(bell)
+    if (tick != null) this.tickVolumeValue = parseInt(tick)
+    if (warning != null) this.warningVolumeValue = parseInt(warning)
+  }
+
   async start() {
     if (this.startedValue) return
 

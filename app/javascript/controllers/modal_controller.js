@@ -18,8 +18,13 @@ export default class extends Controller {
     }
   }
 
-  // Close on Escape is built into <dialog>, but we also handle it for
-  // Turbo Stream responses that want to close the modal after save
+  // Dispatch settings:saved on window so the audio controller can sync
+  syncAudioSettings(event) {
+    window.dispatchEvent(new CustomEvent("settings:saved", {
+      detail: { form: event.target }
+    }))
+  }
+
   dismiss() {
     this.close()
   }

@@ -93,6 +93,41 @@ RSpec.describe "Action audio settings from navbar", type: :feature do
     expect(mode).to eq("all")
   end
 
+  it "gear icon opens settings modal and saving updates tick frequency" do
+    # Set initial frequency to 1s
+    user.action_game_profile!.update!(ticking_frequency: 1)
+    visit modules_path
+
+    # Click the gear icon — modal should open
+    within("#navbar-clock") do
+      find("button[title='Action Game Settings']").click
+    end
+
+    # Modal should be visible with the settings form
+    expect(page).to have_text("Action Game Settings")
+    expect(page).to have_text("Tick frequency")
+
+    # Change tick frequency to 5s and save
+    select "Every 5s", from: "action_game_profile[ticking_frequency]"
+    click_button "Save"
+
+    # Wait for save
+    sleep 0.5
+
+    # Verify DB updated
+    expect(user.action_game_profile!.reload.ticking_frequency).to eq(5)
+
+    # Verify the live audio controller picked up the new value
+    freq = page.evaluate_script(<<~JS)
+      (() => {
+        const el = document.getElementById('navbar-clock');
+        const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+        return ctrl ? ctrl.tickingFrequencyValue : null;
+      })()
+    JS
+    expect(freq).to eq(5)
+  end
+
   it "all-sounds icon color matches the current phase" do
     visit modules_path
 
