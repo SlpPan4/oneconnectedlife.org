@@ -85,10 +85,25 @@
 
   <fieldset class="border border-gray-200 rounded-lg p-4">
     <legend class="text-sm font-medium text-gray-700 px-2">Ticketing</legend>
+
+    <% unless event.on_ticket_tailor? %>
+      <div class="mb-4">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <%= check_box_tag :publish_to_ticket_tailor, "1", false, class: "rounded border-gray-300 text-blue-600 focus:ring-blue-500" %>
+          <span class="text-sm font-medium text-gray-700">Publish to Ticket Tailor</span>
+        </label>
+        <p class="text-xs text-gray-400 ml-6">Creates a draft event series on Ticket Tailor</p>
+      </div>
+    <% end %>
+
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
-        <%= f.label :ticket_tailor_series_id, "Ticket Tailor Series ID", class: "block text-sm font-medium text-gray-500 mb-1" %>
-        <%= f.text_field :ticket_tailor_series_id, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", placeholder: "evt_..." %>
+        <% if event.on_ticket_tailor? %>
+          <p class="text-sm text-blue-600">Ticket Tailor: <%= event.ticket_tailor_series_id %></p>
+        <% else %>
+          <%= f.label :ticket_tailor_series_id, "Ticket Tailor Series ID", class: "block text-sm font-medium text-gray-500 mb-1" %>
+          <%= f.text_field :ticket_tailor_series_id, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", placeholder: "Or paste ID manually" %>
+        <% end %>
       </div>
       <div>
         <%= f.label :hipsy_event_slug, "Hipsy Event Slug", class: "block text-sm font-medium text-gray-500 mb-1" %>
