@@ -132,7 +132,7 @@
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Break time</h2>
         <%
           break_groups = {
-            "Body" => %w[stretch walk water snack],
+            "Body" => %w[stretch walk water snack breaths exercise],
             "Mind" => %w[meditate read],
             "Space" => %w[open_window tidy touch_plant],
             "Social" => %w[friends dancing music],
@@ -155,16 +155,7 @@
               </div>
             <% end %>
           </div>
-          <div class="flex gap-4 mb-4">
-            <div>
-              <label class="block text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">Breaths</label>
-              <%= number_field_tag "aktion[break_activities][breaths]", @current_aktion.break_activities&.dig("breaths"), min: 0, class: "w-20 rounded-lg border border-gray-300 px-3 py-1 text-center text-gray-900" %>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">Exercise</label>
-              <%= number_field_tag "aktion[break_activities][exercise]", @current_aktion.break_activities&.dig("exercise"), min: 0, class: "w-20 rounded-lg border border-gray-300 px-3 py-1 text-center text-gray-900" %>
-            </div>
-          </div>
+          <div class="mb-4"></div>
           <%= f.submit "Save Break", class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
         <% end %>
       </div>

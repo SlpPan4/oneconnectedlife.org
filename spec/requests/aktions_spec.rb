@@ -55,8 +55,8 @@ RSpec.describe "Aktions", type: :request do
     end
 
     it "updates break activities" do
-      patch aktion_path(aktion), params: { aktion: { break_activities: { water: "true", breaths: "10" } } }
-      expect(aktion.reload.break_activities).to include("water" => "true", "breaths" => "10")
+      patch aktion_path(aktion), params: { aktion: { break_activities: { water: "true", breaths: "true" } } }
+      expect(aktion.reload.break_activities).to include("water" => "true", "breaths" => "true")
     end
   end
 

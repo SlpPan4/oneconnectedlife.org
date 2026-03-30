@@ -142,13 +142,13 @@ RSpec.describe "Action clock", type: :feature do
       within("[data-action-clock-target='relaxForm']") do
         check "aktion[break_activities][water]"
         check "aktion[break_activities][stretch]"
-        fill_in "aktion[break_activities][breaths]", with: "10"
+        check "aktion[break_activities][breaths]"
         click_button "Save Break"
       end
 
       sleep 1
       aktion.reload
-      expect(aktion.break_activities).to include("water" => "true", "stretch" => "true", "breaths" => "10")
+      expect(aktion.break_activities).to include("water" => "true", "stretch" => "true", "breaths" => "true")
     end
   end
 end
