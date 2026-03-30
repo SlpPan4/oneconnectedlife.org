@@ -45,6 +45,6 @@ class Event < ApplicationRecord
   end
 
   def branded_title
-    "#{title} by #{module_name}"
+    "#{title} by One Connected Life"
   end
 end
