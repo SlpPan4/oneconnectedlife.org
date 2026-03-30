@@ -21,7 +21,7 @@ class ModuleDefinition
     connection_games: {
       name: "Connection Games",
       description: "Structured games for authentic human connection. In-person and online.",
-      path: "/cgames",
+      path: "/cgames/dashboard",
       visibility: :public,
       access_type: :join,
       icon: "users",
