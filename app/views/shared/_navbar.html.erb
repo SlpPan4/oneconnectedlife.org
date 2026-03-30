@@ -90,7 +90,7 @@
                   </button>
                 </div>
                 <%= form_with model: profile, url: action_game_profile_path, method: :patch,
-                      data: { action: "submit->modal#syncAudioSettings turbo:submit-end->modal#close" },
+                      data: { action: "input->modal#syncAudioSettings change->modal#syncAudioSettings submit->modal#syncAudioSettings turbo:submit-end->modal#close" },
                       class: "space-y-4" do |f| %>
                   <div>
                     <%= f.label :commit_length, "Action length", class: "block text-sm font-medium text-gray-700 mb-1" %>

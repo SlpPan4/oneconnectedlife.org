@@ -5,12 +5,14 @@ export default class extends Controller {
     commitLength: { type: Number, default: 1 },
     hasAktion: { type: Boolean, default: false },
     allowLateCommit: { type: Boolean, default: false },
-    aktionId: Number
+    aktionId: Number,
+    selectedTab: { type: String, default: "" }  // empty = auto (clock-driven)
   }
 
   static targets = [
     "time", "phase", "spacer", "clockDisplay",
-    "commitForm", "toolateMessage", "reviewForm", "relaxForm"
+    "commitForm", "toolateMessage", "reviewForm", "relaxForm",
+    "commitPanel", "focusPanel", "tab", "tabBar"
   ]
 
   connect() {
@@ -122,6 +124,16 @@ export default class extends Controller {
   }
 
   showPhaseForm(phase, elapsed) {
+    // If a tab is selected, show that panel instead of clock-driven logic
+    const activeTab = this.selectedTabValue || null
+
+    if (activeTab && this.hasAktionValue) {
+      this._showPanel(activeTab, elapsed)
+      this._updateTabs(activeTab, phase)
+      return
+    }
+
+    // Default clock-driven behavior
     // Commit form vs toolate message
     if (this.hasCommitFormTarget && this.hasToolateMessageTarget) {
       if (phase === "toolate") {
@@ -133,24 +145,69 @@ export default class extends Controller {
       }
     }
 
-    // Review: show 30 seconds early (at 22:30) so it appears with the warning sound
-    const showReview = elapsed >= 22 * 60 + 30 && elapsed < 25 * 60
-    if (this.hasReviewFormTarget) {
-      if (showReview) {
-        this.reviewFormTarget.classList.remove("hidden")
-      } else {
-        this.reviewFormTarget.classList.add("hidden")
-      }
-    }
+    // When aktion exists, show the right panel for the current phase
+    if (this.hasAktionValue) {
+      const showCommit = phase === "commit"
+      const showFocus = phase === "focus" || phase === "toolate"
+      const showReview = elapsed >= 22 * 60 + 30 && elapsed < 25 * 60
+      const showRelax = phase === "relax"
 
-    // Relax: show during relax phase
-    if (this.hasRelaxFormTarget) {
-      if (phase === "relax") {
-        this.relaxFormTarget.classList.remove("hidden")
-      } else {
-        this.relaxFormTarget.classList.add("hidden")
-      }
+      if (this.hasCommitPanelTarget) this.commitPanelTarget.classList.toggle("hidden", !showCommit)
+      if (this.hasFocusPanelTarget) this.focusPanelTarget.classList.toggle("hidden", !showFocus)
+      if (this.hasReviewFormTarget) this.reviewFormTarget.classList.toggle("hidden", !showReview)
+      if (this.hasRelaxFormTarget) this.relaxFormTarget.classList.toggle("hidden", !showRelax)
+
+      this._updateTabs(phase, phase)
+    } else {
+      // No aktion — review and relax are always hidden
+      if (this.hasReviewFormTarget) this.reviewFormTarget.classList.add("hidden")
+      if (this.hasRelaxFormTarget) this.relaxFormTarget.classList.add("hidden")
     }
+  }
+
+  _showPanel(tab, elapsed) {
+    const panels = {
+      commit: this.hasCommitPanelTarget ? this.commitPanelTarget : null,
+      focus: this.hasFocusPanelTarget ? this.focusPanelTarget : null,
+      review: this.hasReviewFormTarget ? this.reviewFormTarget : null,
+      relax: this.hasRelaxFormTarget ? this.relaxFormTarget : null
+    }
+    Object.entries(panels).forEach(([key, el]) => {
+      if (el) el.classList.toggle("hidden", key !== tab)
+    })
+  }
+
+  _updateTabs(activeTab, clockPhase) {
+    if (!this.hasTabTarget) return
+    const colors = {
+      commit: { bg: "bg-red-100", text: "text-red-700", active: "bg-red-600 text-white" },
+      focus: { bg: "bg-green-100", text: "text-green-700", active: "bg-green-600 text-white" },
+      review: { bg: "bg-yellow-100", text: "text-yellow-700", active: "bg-yellow-500 text-black" },
+      relax: { bg: "bg-blue-100", text: "text-blue-700", active: "bg-blue-600 text-white" }
+    }
+    // All possible classes to remove
+    const allClasses = Object.values(colors).flatMap(c => [...c.bg.split(" "), ...c.text.split(" "), ...c.active.split(" ")])
+
+    this.tabTargets.forEach(tab => {
+      const tabName = tab.dataset.tab
+      const c = colors[tabName]
+      if (!c) return
+      allClasses.forEach(cls => tab.classList.remove(cls))
+
+      if (tabName === activeTab) {
+        c.active.split(" ").forEach(cls => tab.classList.add(cls))
+      } else if (tabName === clockPhase) {
+        // Current clock phase but not selected — subtle highlight
+        c.bg.split(" ").forEach(cls => tab.classList.add(cls))
+        c.text.split(" ").forEach(cls => tab.classList.add(cls))
+      } else {
+        tab.classList.add("bg-gray-100", "text-gray-500")
+      }
+    })
+  }
+
+  selectTab(event) {
+    this.selectedTabValue = event.currentTarget.dataset.tab
   }
 
   reviewSaved() {

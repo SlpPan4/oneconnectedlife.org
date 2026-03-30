@@ -128,6 +128,34 @@ RSpec.describe "Action audio settings from navbar", type: :feature do
     expect(freq).to eq(5)
   end
 
+  it "volume sliders update audio controller live" do
+    user.action_game_profile!.update!(tick_volume: 50)
+    visit modules_path
+
+    within("#navbar-clock") do
+      find("button[title='Action Game Settings']").click
+    end
+
+    expect(page).to have_text("Tick volume")
+
+    # Set tick volume slider to 80 and fire input event
+    page.execute_script(<<~JS)
+      const slider = document.querySelector("input[name='action_game_profile[tick_volume]']");
+      slider.value = 80;
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    JS
+
+    # Verify the audio controller picked up the new value immediately
+    vol = page.evaluate_script(<<~JS)
+      (() => {
+        const el = document.getElementById('navbar-clock');
+        const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+        return ctrl ? ctrl.tickVolumeValue : null;
+      })()
+    JS
+    expect(vol).to eq(80)
+  end
+
   it "all-sounds icon color matches the current phase" do
     visit modules_path
 
