@@ -53,16 +53,21 @@
   </div>
 
   <% if event.new_record? %>
-    <fieldset class="border border-gray-200 rounded-lg p-4">
+    <fieldset class="border border-gray-200 rounded-lg p-4" data-controller="session-time">
       <legend class="text-sm font-medium text-gray-700 px-2">First session</legend>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <%= label_tag :starts_at, "Starts at", class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= datetime_local_field_tag :starts_at, nil, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true %>
+          <%= datetime_local_field_tag :starts_at, nil, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true, "data-session-time-target": "start" %>
         </div>
         <div>
           <%= label_tag :ends_at, "Ends at", class: "block text-sm font-medium text-gray-700 mb-1" %>
-          <%= datetime_local_field_tag :ends_at, nil, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+          <%= datetime_local_field_tag :ends_at, nil, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", "data-session-time-target": "end" %>
+          <div class="flex gap-2 mt-1">
+            <button type="button" data-action="click->session-time#setDuration" data-session-time-hours-param="2" class="text-xs text-blue-500 hover:text-blue-700 cursor-pointer">2h</button>
+            <button type="button" data-action="click->session-time#setDuration" data-session-time-hours-param="3" class="text-xs text-blue-500 hover:text-blue-700 cursor-pointer">3h</button>
+            <button type="button" data-action="click->session-time#setDuration" data-session-time-hours-param="4" class="text-xs text-blue-500 hover:text-blue-700 cursor-pointer">4h</button>
+          </div>
         </div>
       </div>
     </fieldset>
