@@ -1,5 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Sound modes (cycle on click after activation):
+//   "all"   — ticking + bells + warnings
+//   "bells" — bells + warnings only, no ticking
+//   "off"   — no sounds at all
+const MODES = ["all", "bells", "off"]
+
 export default class extends Controller {
   static values = {
     bellUrl: String,
@@ -12,33 +18,33 @@ export default class extends Controller {
     warningVolume: { type: Number, default: 70 },
     tickingFrequency: { type: Number, default: 1 },
     started: { type: Boolean, default: false },
-    tickMuted: { type: Boolean, default: false },
+    soundMode: { type: String, default: "all" },
     onBreak: { type: Boolean, default: false }
   }
 
-  static targets = ["mutedIcon", "unmutedIcon", "tickMutedIcon"]
+  // Icons: inactive (grey, before activation), then 3 colored states
+  static targets = ["inactiveIcon", "allIcon", "bellsIcon", "offIcon"]
 
   connect() {
-    // Restore audio state that survives Turbo navigation (data-turbo-permanent
-    // preserves the DOM element, but Stimulus reconnects the controller losing JS state)
     if (this.element._audioContext) {
       this.audioContext = this.element._audioContext
       this.buffers = this.element._audioBuffers || {}
       this.startedValue = true
-      this.tickMutedValue = this.element._tickMuted || false
+      this.soundModeValue = this.element._soundMode || "all"
     } else {
       this.audioContext = null
       this.buffers = {}
     }
   }
 
-  // Single click handler: start audio if not started, toggle tick mute if started
   toggle() {
     if (!this.startedValue) {
       this.start()
     } else {
-      this.tickMutedValue = !this.tickMutedValue
-      this.element._tickMuted = this.tickMutedValue
+      // Cycle: all → bells → off → all
+      const idx = MODES.indexOf(this.soundModeValue)
+      this.soundModeValue = MODES[(idx + 1) % MODES.length]
+      this.element._soundMode = this.soundModeValue
       this._updateIcons()
     }
   }
@@ -54,7 +60,6 @@ export default class extends Controller {
     this.audioContext = new (window.AudioContext || window.webkitAudioContext)()
     await this.audioContext.resume()
 
-    // Load all audio buffers
     const urls = {
       bell: this.bellUrlValue,
       tick: this.tickUrlValue,
@@ -74,33 +79,31 @@ export default class extends Controller {
       }
     }
 
-    // Persist on the DOM element so state survives Stimulus reconnect
     this.element._audioContext = this.audioContext
     this.element._audioBuffers = this.buffers
+    this.element._soundMode = "all"
 
     this.startedValue = true
+    this.soundModeValue = "all"
     this._updateIcons()
   }
 
   _updateIcons() {
-    if (!this.startedValue) {
-      // Not started: show muted icon only
-      if (this.hasMutedIconTarget) this.mutedIconTarget.classList.remove("hidden")
-      if (this.hasUnmutedIconTarget) this.unmutedIconTarget.classList.add("hidden")
-      if (this.hasTickMutedIconTarget) this.tickMutedIconTarget.classList.add("hidden")
-      return
+    const targets = {
+      inactive: this.hasInactiveIconTarget ? this.inactiveIconTarget : null,
+      all: this.hasAllIconTarget ? this.allIconTarget : null,
+      bells: this.hasBellsIconTarget ? this.bellsIconTarget : null,
+      off: this.hasOffIconTarget ? this.offIconTarget : null
     }
 
-    if (this.tickMutedValue) {
-      // Tick-muted: show colored speaker-with-X
-      if (this.hasMutedIconTarget) this.mutedIconTarget.classList.add("hidden")
-      if (this.hasUnmutedIconTarget) this.unmutedIconTarget.classList.add("hidden")
-      if (this.hasTickMutedIconTarget) this.tickMutedIconTarget.classList.remove("hidden")
+    // Hide all
+    Object.values(targets).forEach(el => { if (el) el.classList.add("hidden") })
+
+    if (!this.startedValue) {
+      if (targets.inactive) targets.inactive.classList.remove("hidden")
     } else {
-      // Fully unmuted: show colored speaker-with-waves
-      if (this.hasMutedIconTarget) this.mutedIconTarget.classList.add("hidden")
-      if (this.hasUnmutedIconTarget) this.unmutedIconTarget.classList.remove("hidden")
-      if (this.hasTickMutedIconTarget) this.tickMutedIconTarget.classList.add("hidden")
+      const active = targets[this.soundModeValue]
+      if (active) active.classList.remove("hidden")
     }
   }
 
@@ -112,12 +115,12 @@ export default class extends Controller {
       relax: "text-blue-600",
       toolate: "text-gray-800"
     }
-    // Apply phase color to both unmuted and tick-muted icons
-    const targets = []
-    if (this.hasUnmutedIconTarget) targets.push(this.unmutedIconTarget)
-    if (this.hasTickMutedIconTarget) targets.push(this.tickMutedIconTarget)
+    // Apply to all colored icons
+    const colorTargets = [this.hasAllIconTarget && this.allIconTarget,
+                          this.hasBellsIconTarget && this.bellsIconTarget,
+                          this.hasOffIconTarget && this.offIconTarget].filter(Boolean)
 
-    targets.forEach(el => {
+    colorTargets.forEach(el => {
       Object.values(colors).forEach(c => el.classList.remove(c))
       if (colors[phase]) el.classList.add(colors[phase])
     })
@@ -150,19 +153,20 @@ export default class extends Controller {
   handleTick(event) {
     const { elapsed, phase } = event.detail
     this.updatePhaseColor(phase)
-    if (!this.startedValue) return
-    const freq = this.tickingFrequencyValue
+    if (!this.startedValue || this.soundModeValue === "off") return
 
     // Reset break state at the start of a new slot
     if (elapsed === 0) this.onBreakValue = false
 
-    // Phase boundary sounds (always play, even when tick-muted or on break)
+    const freq = this.tickingFrequencyValue
+
+    // Phase boundary sounds (play in "all" and "bells" modes)
     if (elapsed === 0) this.play("bell", this.bellVolumeValue)
     else if (elapsed === 22 * 60 + 30) this.play("warning", this.warningVolumeValue)
     else if (elapsed === 23 * 60) this.play("bell", this.bellVolumeValue)
     else if (elapsed === 29 * 60 + 30) this.play("whistle", this.warningVolumeValue)
-    // Ticking sounds — skip when user muted OR on break after review
-    else if (freq > 0 && !this.tickMutedValue && !this.onBreakValue && elapsed % freq === 0) {
+    // Ticking sounds — only in "all" mode and not on break
+    else if (this.soundModeValue === "all" && !this.onBreakValue && freq > 0 && elapsed % freq === 0) {
       if (phase === "commit" || phase === "toolate") {
         this.play("commit", this.tickVolumeValue)
       } else if (phase === "focus" || phase === "review") {

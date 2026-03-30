@@ -119,16 +119,16 @@ RSpec.describe "Action clock", type: :feature do
 
       sleep 1
 
-      # onBreak should be true (not tickMuted — that's the user's manual choice)
+      # onBreak should be true, soundMode unchanged (user's choice is separate)
       state = page.evaluate_script(<<~JS)
         (() => {
           const el = document.getElementById('navbar-clock');
           const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
-          return { onBreak: ctrl?.onBreakValue, tickMuted: ctrl?.tickMutedValue };
+          return { onBreak: ctrl?.onBreakValue, soundMode: ctrl?.soundModeValue };
         })()
       JS
       expect(state["onBreak"]).to be true
-      expect(state["tickMuted"]).to be false
+      expect(state["soundMode"]).to eq("all")
     end
 
     it "shows relax form at 25:00 with break activities" do
