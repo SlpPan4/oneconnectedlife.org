@@ -8,6 +8,7 @@
 #  hipsy_event_slug        :string
 #  image_url               :string
 #  location                :string
+#  module_key              :string           default("connection_games"), not null
 #  status                  :string           default("draft")
 #  timezone                :string
 #  title                   :string           not null
@@ -19,11 +20,13 @@ class Event < ApplicationRecord
   has_many :event_sessions, dependent: :destroy
 
   validates :title, presence: true
+  validates :module_key, presence: true
 
   scope :upcoming, -> { joins(:event_sessions).where("event_sessions.starts_at > ?", Time.current).distinct }
   scope :past, -> { joins(:event_sessions).where("event_sessions.starts_at < ?", Time.current).distinct }
   scope :published, -> { where(status: "published") }
   scope :draft, -> { where(status: "draft") }
+  scope :for_module, ->(key) { where(module_key: key) }
 
   def on_ticket_tailor?
     ticket_tailor_series_id.present?
@@ -35,5 +38,13 @@ class Event < ApplicationRecord
 
   def next_session
     event_sessions.where("starts_at > ?", Time.current).order(:starts_at).first
+  end
+
+  def module_name
+    ModuleDefinition.find(module_key).name rescue module_key.titleize
+  end
+
+  def branded_title
+    "#{title} by #{module_name}"
   end
 end

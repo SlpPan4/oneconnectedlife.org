@@ -43,7 +43,7 @@ class EventsController < ApplicationController
   def event_params
     params.require(:event).permit(
       :title, :description, :location, :event_type, :status,
-      :image_url, :ticket_tailor_series_id, :hipsy_event_slug, :timezone
+      :image_url, :ticket_tailor_series_id, :hipsy_event_slug, :timezone, :module_key
     )
   end
 
