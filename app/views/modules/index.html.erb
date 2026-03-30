@@ -36,7 +36,7 @@
             <% elsif mod.requires_application? && authenticated? %>
               <%= button_to "Apply", modules_path(module_key: mod.key), method: :post, class: "text-xs text-amber-600 hover:text-amber-800 cursor-pointer" %>
             <% elsif !authenticated? %>
-              <span class="text-xs text-gray-400"><%= mod.requires_application? ? "Apply" : "Join" %></span>
+              <%= link_to (mod.requires_application? ? "Apply" : "Join"), new_session_path, class: "text-xs text-gray-400 hover:text-blue-600" %>
             <% end %>
           <% end %>
         </div>
@@ -67,7 +67,11 @@
         <div class="border border-gray-200 rounded-lg overflow-hidden">
           <div class="h-1.5 bg-<%= mod.color %>"></div>
           <div class="px-4 py-3 space-y-3">
-            <div class="text-sm font-semibold text-gray-900"><%= mod.name %></div>
+            <% if mod.has_route? %>
+              <%= link_to mod.path, class: "text-sm font-semibold text-gray-900 hover:text-blue-700 block" do %><%= mod.name %><% end %>
+            <% else %>
+              <div class="text-sm font-semibold text-gray-900"><%= mod.name %></div>
+            <% end %>
             <div class="text-xs text-gray-500 line-clamp-2"><%= mod.description %></div>
             <% if @enabled_keys.include?(mod.key) %>
               <div class="flex items-center gap-2">
@@ -79,7 +83,7 @@
             <% elsif mod.requires_application? && authenticated? %>
               <%= button_to "Apply", modules_path(module_key: mod.key), method: :post, class: "text-xs font-medium px-3 py-1 rounded bg-amber-500 text-white hover:opacity-90 cursor-pointer" %>
             <% elsif !authenticated? %>
-              <span class="text-xs text-gray-400"><%= mod.requires_application? ? "Apply" : "Join" %></span>
+              <%= link_to (mod.requires_application? ? "Apply" : "Join"), new_session_path, class: "text-xs font-medium px-3 py-1 rounded bg-#{mod.color} text-white hover:opacity-90 inline-block" %>
             <% end %>
           </div>
         </div>
