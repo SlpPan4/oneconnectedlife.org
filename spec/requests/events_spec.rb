@@ -1,3 +1,5 @@
+require "rails_helper"
+
 RSpec.describe "Events", type: :request do
   let(:admin) { create(:user, :admin) }
   let(:user) { create(:user) }
@@ -49,6 +51,21 @@ RSpec.describe "Events", type: :request do
       expect(event.title).to eq("Tuesday Zoom Games")
       expect(event.module_key).to eq("connection_games")
       expect(response).to redirect_to(event_path(event))
+    end
+
+    it "auto-creates first session when dates provided" do
+      post events_path, params: {
+        event: {
+          title: "Games Night",
+          module_key: "connection_games"
+        },
+        starts_at: 3.days.from_now.iso8601,
+        ends_at: (3.days.from_now + 2.hours).iso8601
+      }
+
+      event = Event.last
+      expect(event.event_sessions.count).to eq(1)
+      expect(event.event_sessions.first.ends_at).to be_present
     end
 
     it "re-renders form on validation error" do

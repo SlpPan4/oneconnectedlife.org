@@ -1,3 +1,5 @@
+require "rails_helper"
+
 RSpec.describe "EventSessions", type: :request do
   let(:admin) { create(:user, :admin) }
   let(:event) { create(:event) }

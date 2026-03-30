@@ -17,6 +17,12 @@ class EventsController < ApplicationController
   def create
     @event = Event.new(event_params)
     if @event.save
+      if params[:starts_at].present?
+        @event.event_sessions.create!(
+          starts_at: params[:starts_at],
+          ends_at: params[:ends_at].presence
+        )
+      end
       redirect_to @event, notice: "Event created."
     else
       render :new, status: :unprocessable_entity
