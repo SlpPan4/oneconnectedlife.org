@@ -47,4 +47,16 @@ class Participant < ApplicationRecord
   def coach
     user&.coach
   end
+
+  def anonymize!
+    reflections.destroy_all
+    update!(
+      name: "Deleted Participant ##{id}",
+      email: nil,
+      phone: nil,
+      working_on: nil,
+      status: "inactive",
+      user: nil
+    )
+  end
 end

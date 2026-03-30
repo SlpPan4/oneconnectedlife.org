@@ -106,6 +106,13 @@
       </div>
     <% end %>
 
+    <%# Delete account %>
+    <div class="mt-12 pt-6 border-t border-gray-100">
+      <%= button_to "Delete my account", cg_dashboard_path, method: :delete,
+          class: "text-xs text-gray-400 hover:text-red-500 cursor-pointer",
+          data: { turbo_confirm: "This will permanently delete your name, email, reflections, and coach notes. Your attendance and game history will be kept anonymously. Are you sure?" } %>
+    </div>
+
   <% else %>
     <div class="bg-gray-50 rounded-lg border border-gray-200 p-8 text-center">
       <p class="text-gray-500">No participant profile yet. Once you attend an event, your journey begins here.</p>

@@ -20,6 +20,16 @@ class CgDashboardController < ApplicationController
     end
   end
 
+  def destroy
+    @participant = Current.user.participant
+    if @participant
+      @participant.anonymize!
+      redirect_to root_path, notice: "Your Connection Games data has been deleted."
+    else
+      redirect_to root_path
+    end
+  end
+
   private
 
   def participant_params
