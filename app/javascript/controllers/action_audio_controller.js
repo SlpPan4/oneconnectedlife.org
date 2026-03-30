@@ -11,10 +11,11 @@ export default class extends Controller {
     tickVolume: { type: Number, default: 20 },
     warningVolume: { type: Number, default: 70 },
     tickingFrequency: { type: Number, default: 1 },
-    started: { type: Boolean, default: false }
+    started: { type: Boolean, default: false },
+    tickMuted: { type: Boolean, default: false }
   }
 
-  static targets = ["startButton", "mutedIcon", "unmutedIcon"]
+  static targets = ["mutedIcon", "unmutedIcon", "tickMutedIcon"]
 
   connect() {
     // Restore audio state that survives Turbo navigation (data-turbo-permanent
@@ -23,9 +24,21 @@ export default class extends Controller {
       this.audioContext = this.element._audioContext
       this.buffers = this.element._audioBuffers || {}
       this.startedValue = true
+      this.tickMutedValue = this.element._tickMuted || false
     } else {
       this.audioContext = null
       this.buffers = {}
+    }
+  }
+
+  // Single click handler: start audio if not started, toggle tick mute if started
+  toggle() {
+    if (!this.startedValue) {
+      this.start()
+    } else {
+      this.tickMutedValue = !this.tickMutedValue
+      this.element._tickMuted = this.tickMutedValue
+      this._updateIcons()
     }
   }
 
@@ -60,12 +73,32 @@ export default class extends Controller {
     this.element._audioBuffers = this.buffers
 
     this.startedValue = true
-    if (this.hasMutedIconTarget) this.mutedIconTarget.classList.add("hidden")
-    if (this.hasUnmutedIconTarget) this.unmutedIconTarget.classList.remove("hidden")
+    this._updateIcons()
+  }
+
+  _updateIcons() {
+    if (!this.startedValue) {
+      // Not started: show muted icon only
+      if (this.hasMutedIconTarget) this.mutedIconTarget.classList.remove("hidden")
+      if (this.hasUnmutedIconTarget) this.unmutedIconTarget.classList.add("hidden")
+      if (this.hasTickMutedIconTarget) this.tickMutedIconTarget.classList.add("hidden")
+      return
+    }
+
+    if (this.tickMutedValue) {
+      // Tick-muted: show colored speaker-with-X
+      if (this.hasMutedIconTarget) this.mutedIconTarget.classList.add("hidden")
+      if (this.hasUnmutedIconTarget) this.unmutedIconTarget.classList.add("hidden")
+      if (this.hasTickMutedIconTarget) this.tickMutedIconTarget.classList.remove("hidden")
+    } else {
+      // Fully unmuted: show colored speaker-with-waves
+      if (this.hasMutedIconTarget) this.mutedIconTarget.classList.add("hidden")
+      if (this.hasUnmutedIconTarget) this.unmutedIconTarget.classList.remove("hidden")
+      if (this.hasTickMutedIconTarget) this.tickMutedIconTarget.classList.add("hidden")
+    }
   }
 
   updatePhaseColor(phase) {
-    if (!this.hasUnmutedIconTarget) return
     const colors = {
       commit: "text-red-600",
       focus: "text-green-600",
@@ -73,9 +106,15 @@ export default class extends Controller {
       relax: "text-blue-600",
       toolate: "text-gray-800"
     }
-    // Remove all phase colors
-    Object.values(colors).forEach(c => this.unmutedIconTarget.classList.remove(c))
-    if (colors[phase]) this.unmutedIconTarget.classList.add(colors[phase])
+    // Apply phase color to both unmuted and tick-muted icons
+    const targets = []
+    if (this.hasUnmutedIconTarget) targets.push(this.unmutedIconTarget)
+    if (this.hasTickMutedIconTarget) targets.push(this.tickMutedIconTarget)
+
+    targets.forEach(el => {
+      Object.values(colors).forEach(c => el.classList.remove(c))
+      if (colors[phase]) el.classList.add(colors[phase])
+    })
   }
 
   updateVolume(event) {
@@ -108,13 +147,13 @@ export default class extends Controller {
     if (!this.startedValue) return
     const freq = this.tickingFrequencyValue
 
-    // Phase boundary sounds (using integer seconds to avoid floating point issues)
+    // Phase boundary sounds (always play, even when tick-muted)
     if (elapsed === 0) this.play("bell", this.bellVolumeValue)
     else if (elapsed === 22 * 60 + 30) this.play("warning", this.warningVolumeValue)
     else if (elapsed === 23 * 60) this.play("bell", this.bellVolumeValue)
     else if (elapsed === 29 * 60 + 30) this.play("whistle", this.warningVolumeValue)
-    // Ticking sounds during commit, focus, and review (until saved)
-    else if (freq > 0 && elapsed % freq === 0) {
+    // Ticking sounds — skip when tick-muted
+    else if (freq > 0 && !this.tickMutedValue && elapsed % freq === 0) {
       if (phase === "commit" || phase === "toolate") {
         this.play("commit", this.tickVolumeValue)
       } else if (phase === "focus" || phase === "review") {

@@ -65,6 +65,52 @@ RSpec.describe "Action audio settings from navbar", type: :feature do
     expect(started["bufferCount"]).to eq(5)
   end
 
+  it "clicking unmuted icon mutes ticking, clicking again unmutes" do
+    visit modules_path
+
+    within("#navbar-clock") do
+      # Enable sound
+      find("button", match: :first).click
+      expect(page).to have_css("[data-action-audio-target='unmutedIcon']", visible: true)
+
+      # Click again to mute ticking
+      find("button", match: :first).click
+
+      # Unmuted icon hidden, tick-muted icon visible (phase-colored speaker with X)
+      expect(page).to have_css("[data-action-audio-target='unmutedIcon']", visible: false)
+      expect(page).to have_css("[data-action-audio-target='tickMutedIcon']", visible: true)
+    end
+
+    # Verify JS state: tickMuted is true, started is still true
+    state = page.evaluate_script(<<~JS)
+      (() => {
+        const el = document.getElementById('navbar-clock');
+        const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+        return { tickMuted: ctrl.tickMutedValue, started: ctrl.startedValue };
+      })()
+    JS
+    expect(state["tickMuted"]).to be true
+    expect(state["started"]).to be true
+
+    within("#navbar-clock") do
+      # Click again to unmute ticking
+      find("button", match: :first).click
+
+      expect(page).to have_css("[data-action-audio-target='unmutedIcon']", visible: true)
+      expect(page).to have_css("[data-action-audio-target='tickMutedIcon']", visible: false)
+    end
+
+    # Verify tickMuted is false again
+    tick_muted = page.evaluate_script(<<~JS)
+      (() => {
+        const el = document.getElementById('navbar-clock');
+        const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+        return ctrl.tickMutedValue;
+      })()
+    JS
+    expect(tick_muted).to be false
+  end
+
   it "unmuted icon color matches the current phase" do
     visit modules_path
 
