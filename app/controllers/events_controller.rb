@@ -56,11 +56,8 @@ class EventsController < ApplicationController
   end
 
   def publish_to_ticket_tailor(event)
-    service = TicketTailorService.new
-    result = service.create_event_series(event)
-    if result["id"]
-      event.update!(ticket_tailor_series_id: result["id"])
-    end
+    series_id = TicketTailorService.new.publish_event(event)
+    event.update!(ticket_tailor_series_id: series_id) if series_id
   end
 
   def require_admin

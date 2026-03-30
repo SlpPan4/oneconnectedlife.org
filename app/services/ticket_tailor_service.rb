@@ -13,6 +13,29 @@ class TicketTailorService
     })
   end
 
+  def create_occurrence(event_series_id, starts_at:, ends_at:)
+    post("/event_series/#{event_series_id}/events", {
+      start_date: starts_at.strftime("%Y-%m-%d"),
+      start_time: starts_at.strftime("%H:%M:%S"),
+      end_date: ends_at.strftime("%Y-%m-%d"),
+      end_time: ends_at.strftime("%H:%M:%S")
+    })
+  end
+
+  # Creates series + first occurrence in one call, returns series_id
+  def publish_event(event)
+    series = create_event_series(event)
+    return nil unless series["id"]
+
+    session = event.event_sessions.order(:starts_at).first
+    if session&.starts_at && session&.ends_at
+      occurrence = create_occurrence(series["id"], starts_at: session.starts_at, ends_at: session.ends_at)
+      session.update!(ticket_tailor_event_id: occurrence["id"]) if occurrence["id"]
+    end
+
+    series["id"]
+  end
+
   def create_ticket_type(event_series_id, name:, price: 0, quantity: nil)
     post("/event_series/#{event_series_id}/ticket_types", {
       name: name,
