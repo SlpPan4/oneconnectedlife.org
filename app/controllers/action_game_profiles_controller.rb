@@ -25,8 +25,8 @@ class ActionGameProfilesController < ApplicationController
 
   def profile_params
     params.require(:action_game_profile).permit(
-      :commit_length, :ticking_frequency, :bell_volume, :tick_volume,
-      :warning_volume, :integrity_level, :allow_late_commit
+      :commit_length, :ticking_frequency, :alerts_volume, :tick_volume,
+      :integrity_level, :allow_late_commit
     )
   end
 end

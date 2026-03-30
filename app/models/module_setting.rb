@@ -1,3 +1,21 @@
+# == Schema Information
+#
+# Table name: module_settings
+#
+#  id          :integer          not null, primary key
+#  access_type :string
+#  color       :string
+#  description :string
+#  module_key  :string
+#  name        :string
+#  visibility  :string
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#
+# Indexes
+#
+#  index_module_settings_on_module_key  (module_key) UNIQUE
+#
 class ModuleSetting < ApplicationRecord
   VISIBILITIES = %w[public hidden].freeze
   ACCESS_TYPES = %w[join apply accept unlock].freeze

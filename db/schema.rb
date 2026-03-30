@@ -10,10 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_30_081843) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_30_104207) do
   create_table "action_game_profiles", force: :cascade do |t|
+    t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
-    t.integer "bell_volume", default: 70, null: false
     t.integer "commit_length", default: 1, null: false
     t.datetime "created_at", null: false
     t.string "integrity_level", default: "practitioner", null: false
@@ -21,7 +21,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_081843) do
     t.integer "ticking_frequency", default: 1, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
-    t.integer "warning_volume", default: 70, null: false
     t.index ["user_id"], name: "index_action_game_profiles_on_user_id", unique: true
   end
 

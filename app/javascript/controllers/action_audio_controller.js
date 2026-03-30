@@ -13,9 +13,8 @@ export default class extends Controller {
     commitUrl: String,
     warningUrl: String,
     whistleUrl: String,
-    bellVolume: { type: Number, default: 70 },
+    alertsVolume: { type: Number, default: 70 },
     tickVolume: { type: Number, default: 20 },
-    warningVolume: { type: Number, default: 70 },
     tickingFrequency: { type: Number, default: 1 },
     started: { type: Boolean, default: false },
     soundMode: { type: String, default: "all" },
@@ -60,13 +59,11 @@ export default class extends Controller {
     const form = event.detail?.form || event.target.closest("form") || event.target
     const get = (name) => form.querySelector(`[name="action_game_profile[${name}]"]`)?.value
     const freq = get("ticking_frequency")
-    const bell = get("bell_volume")
+    const alerts = get("alerts_volume")
     const tick = get("tick_volume")
-    const warning = get("warning_volume")
     if (freq != null) this.tickingFrequencyValue = parseInt(freq)
-    if (bell != null) this.bellVolumeValue = parseInt(bell)
+    if (alerts != null) this.alertsVolumeValue = parseInt(alerts)
     if (tick != null) this.tickVolumeValue = parseInt(tick)
-    if (warning != null) this.warningVolumeValue = parseInt(warning)
   }
 
   async start() {
@@ -144,9 +141,8 @@ export default class extends Controller {
   updateVolume(event) {
     const field = event.target
     const name = field.name.match(/\[(\w+)\]/)?.[1]
-    if (name === "bell_volume") this.bellVolumeValue = parseInt(field.value)
+    if (name === "alerts_volume") this.alertsVolumeValue = parseInt(field.value)
     else if (name === "tick_volume") this.tickVolumeValue = parseInt(field.value)
-    else if (name === "warning_volume") this.warningVolumeValue = parseInt(field.value)
     this._saveSettings(field.closest("form"))
   }
 
@@ -176,10 +172,10 @@ export default class extends Controller {
     const freq = this.tickingFrequencyValue
 
     // Phase boundary sounds (play in "all" and "bells" modes)
-    if (elapsed === 0) this.play("bell", this.bellVolumeValue)
-    else if (elapsed === 22 * 60 + 30) this.play("warning", this.warningVolumeValue)
-    else if (elapsed === 23 * 60) this.play("bell", this.bellVolumeValue)
-    else if (elapsed === 29 * 60 + 30) this.play("whistle", this.warningVolumeValue)
+    if (elapsed === 0) this.play("bell", this.alertsVolumeValue)
+    else if (elapsed === 22 * 60 + 30) this.play("warning", this.alertsVolumeValue)
+    else if (elapsed === 23 * 60) this.play("bell", this.alertsVolumeValue)
+    else if (elapsed === 29 * 60 + 30) this.play("whistle", this.alertsVolumeValue)
     // Ticking sounds — only in "all" mode and not on break
     else if (this.soundModeValue === "all" && !this.onBreakValue && freq > 0 && elapsed % freq === 0) {
       if (phase === "commit" || phase === "toolate") {

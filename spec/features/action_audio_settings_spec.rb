@@ -95,7 +95,7 @@ RSpec.describe "Action audio settings from navbar", type: :feature do
 
   it "gear icon opens settings modal and saving updates tick frequency" do
     # Set initial frequency to 1s
-    user.action_game_profile!.update!(ticking_frequency: 1)
+    user.reload.action_game_profile!.update!(ticking_frequency: 1)
     visit modules_path
 
     # Click the gear icon — modal should open

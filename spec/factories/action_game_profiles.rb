@@ -3,13 +3,12 @@
 # Table name: action_game_profiles
 #
 #  id                :integer          not null, primary key
+#  alerts_volume     :integer          default(70), not null
 #  allow_late_commit :boolean          default(FALSE), not null
-#  bell_volume       :integer          default(70), not null
 #  commit_length     :integer          default(1), not null
 #  integrity_level   :string           default("practitioner"), not null
 #  tick_volume       :integer          default(20), not null
 #  ticking_frequency :integer          default(1), not null
-#  warning_volume    :integer          default(70), not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  user_id           :integer          not null
@@ -27,8 +26,7 @@ FactoryBot.define do
     user
     commit_length { 3 }
     ticking_frequency { 0 }
-    bell_volume { 70 }
+    alerts_volume { 70 }
     tick_volume { 20 }
-    warning_volume { 70 }
   end
 end
