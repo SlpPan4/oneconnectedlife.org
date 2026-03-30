@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_30_204105) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_30_220000) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -86,6 +86,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_204105) do
     t.index ["customer_id", "performer_id"], name: "index_customer_relationships_on_customer_id_and_performer_id", unique: true
     t.index ["customer_id"], name: "index_customer_relationships_on_customer_id"
     t.index ["performer_id"], name: "index_customer_relationships_on_performer_id"
+  end
+
+  create_table "event_sessions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "ends_at"
+    t.integer "event_id", null: false
+    t.string "hipsy_event_id"
+    t.string "location"
+    t.datetime "starts_at", null: false
+    t.string "status", default: "scheduled"
+    t.string "ticket_tailor_event_id"
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_event_sessions_on_event_id"
+  end
+
+  create_table "events", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "event_type", default: "standalone"
+    t.string "hipsy_event_slug"
+    t.string "image_url"
+    t.string "location"
+    t.string "status", default: "draft"
+    t.string "ticket_tailor_series_id"
+    t.string "timezone"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "invitations", force: :cascade do |t|
@@ -288,6 +316,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_204105) do
   add_foreign_key "challenge_enrollments", "users"
   add_foreign_key "customer_relationships", "users", column: "customer_id"
   add_foreign_key "customer_relationships", "users", column: "performer_id"
+  add_foreign_key "event_sessions", "events"
   add_foreign_key "invitations", "users", column: "inviter_id"
   add_foreign_key "module_registrations", "users"
   add_foreign_key "notifications", "promises"

@@ -1,0 +1,49 @@
+<div class="max-w-4xl mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Events</h1>
+    <%= link_to "New event", new_event_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm" %>
+  </div>
+
+  <% if @events.any? %>
+    <div class="space-y-4">
+      <% @events.each do |event| %>
+        <%= link_to event, class: "block bg-white rounded-lg border border-gray-200 p-5 hover:border-blue-300 hover:shadow-sm transition" do %>
+          <div class="flex items-start justify-between">
+            <div>
+              <h2 class="font-semibold text-gray-900"><%= event.title %></h2>
+              <p class="text-sm text-gray-500 mt-1">
+                <%= event.event_type.capitalize %> · <%= event.location %>
+              </p>
+              <p class="text-sm text-gray-400 mt-1">
+                <%= event.event_sessions.count %> session<%= event.event_sessions.count == 1 ? "" : "s" %>
+                <% if event.next_session %>
+                  · Next: <%= event.next_session.starts_at.strftime("%b %-d, %Y %l:%M %p") %>
+                <% end %>
+              </p>
+            </div>
+            <span class="text-xs px-2 py-1 rounded-full
+              <%= case event.status
+                  when 'published' then 'bg-green-100 text-green-700'
+                  when 'draft' then 'bg-gray-100 text-gray-600'
+                  when 'cancelled' then 'bg-red-100 text-red-700'
+                  end %>">
+              <%= event.status.capitalize %>
+            </span>
+          </div>
+          <% if event.on_ticket_tailor? || event.on_hipsy? %>
+            <div class="flex gap-2 mt-3">
+              <% if event.on_ticket_tailor? %>
+                <span class="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded">Ticket Tailor</span>
+              <% end %>
+              <% if event.on_hipsy? %>
+                <span class="text-xs bg-purple-50 text-purple-600 px-2 py-0.5 rounded">Hipsy</span>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-gray-500">No events yet.</p>
+  <% end %>
+</div>

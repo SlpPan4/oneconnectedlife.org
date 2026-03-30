@@ -1,0 +1,71 @@
+<%= form_with model: event, class: "space-y-5" do |f| %>
+  <% if event.errors.any? %>
+    <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+      <ul class="list-disc list-inside text-sm">
+        <% event.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :title, class: "block text-sm font-medium text-gray-700 mb-1" %>
+    <%= f.text_field :title, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true, autofocus: true %>
+  </div>
+
+  <div>
+    <%= f.label :description, class: "block text-sm font-medium text-gray-700 mb-1" %>
+    <%= f.text_area :description, rows: 3, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <%= f.label :location, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :location, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", placeholder: "Zoom, Amsterdam, etc." %>
+    </div>
+
+    <div>
+      <%= f.label :timezone, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.text_field :timezone, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", placeholder: "Europe/Amsterdam" %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <%= f.label :event_type, "Type", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :event_type, [["Standalone", "standalone"], ["Recurring", "recurring"], ["Workshop", "workshop"]],
+          {}, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+    </div>
+
+    <div>
+      <%= f.label :status, class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :status, [["Draft", "draft"], ["Published", "published"], ["Cancelled", "cancelled"]],
+          {}, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :image_url, "Image URL", class: "block text-sm font-medium text-gray-700 mb-1" %>
+    <%= f.text_field :image_url, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+  </div>
+
+  <fieldset class="border border-gray-200 rounded-lg p-4">
+    <legend class="text-sm font-medium text-gray-700 px-2">Ticketing</legend>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <%= f.label :ticket_tailor_series_id, "Ticket Tailor Series ID", class: "block text-sm font-medium text-gray-500 mb-1" %>
+        <%= f.text_field :ticket_tailor_series_id, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", placeholder: "evt_..." %>
+      </div>
+      <div>
+        <%= f.label :hipsy_event_slug, "Hipsy Event Slug", class: "block text-sm font-medium text-gray-500 mb-1" %>
+        <%= f.text_field :hipsy_event_slug, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", placeholder: "my-event-slug" %>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="flex gap-3">
+    <%= f.submit class: "bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
+    <%= link_to "Cancel", events_path, class: "py-2 px-4 text-gray-500 hover:text-gray-700" %>
+  </div>
+<% end %>

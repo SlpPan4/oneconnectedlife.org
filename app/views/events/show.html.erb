@@ -1,0 +1,86 @@
+<div class="max-w-4xl mx-auto">
+  <div class="mb-6">
+    <%= link_to "&larr; Events".html_safe, events_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+  </div>
+
+  <div class="flex items-start justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900"><%= @event.title %></h1>
+      <p class="text-sm text-gray-500 mt-1">
+        <%= @event.event_type.capitalize %> · <%= @event.location %> ·
+        <span class="<%= @event.status == 'published' ? 'text-green-600' : 'text-gray-400' %>"><%= @event.status.capitalize %></span>
+      </p>
+    </div>
+    <%= link_to "Edit", edit_event_path(@event), class: "text-sm text-blue-600 hover:text-blue-800" %>
+  </div>
+
+  <% if @event.description.present? %>
+    <div class="bg-white rounded-lg border border-gray-200 p-5 mb-6">
+      <p class="text-gray-700 whitespace-pre-wrap"><%= @event.description %></p>
+    </div>
+  <% end %>
+
+  <% if @event.on_ticket_tailor? || @event.on_hipsy? %>
+    <div class="flex gap-3 mb-6">
+      <% if @event.on_ticket_tailor? %>
+        <span class="text-xs bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1 rounded-lg">
+          Ticket Tailor: <%= @event.ticket_tailor_series_id %>
+        </span>
+      <% end %>
+      <% if @event.on_hipsy? %>
+        <span class="text-xs bg-purple-50 text-purple-600 border border-purple-200 px-3 py-1 rounded-lg">
+          Hipsy: <%= @event.hipsy_event_slug %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-semibold text-gray-800">Sessions</h2>
+    <%= link_to "Add session", new_event_event_session_path(@event), class: "bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 text-sm" %>
+  </div>
+
+  <% if @sessions.any? %>
+    <div class="space-y-3">
+      <% @sessions.each do |session| %>
+        <div class="bg-white rounded-lg border border-gray-200 p-4 flex items-center justify-between">
+          <div>
+            <p class="font-medium text-gray-900"><%= session.display_title %></p>
+            <p class="text-sm text-gray-500">
+              <%= session.starts_at.strftime("%a, %b %-d, %Y · %l:%M %p") %>
+              <% if session.ends_at %>
+                – <%= session.ends_at.strftime("%l:%M %p") %>
+              <% end %>
+            </p>
+            <% if session.display_location != @event.location %>
+              <p class="text-sm text-gray-400"><%= session.display_location %></p>
+            <% end %>
+            <% if session.on_ticket_tailor? || session.on_hipsy? %>
+              <div class="flex gap-2 mt-1">
+                <% if session.on_ticket_tailor? %>
+                  <span class="text-xs text-blue-500">TT: <%= session.ticket_tailor_event_id %></span>
+                <% end %>
+                <% if session.on_hipsy? %>
+                  <span class="text-xs text-purple-500">Hipsy: <%= session.hipsy_event_id %></span>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs px-2 py-1 rounded-full
+              <%= case session.status
+                  when 'scheduled' then 'bg-green-100 text-green-700'
+                  when 'completed' then 'bg-gray-100 text-gray-600'
+                  when 'cancelled' then 'bg-red-100 text-red-700'
+                  end %>">
+              <%= session.status.capitalize %>
+            </span>
+            <%= link_to "Edit", edit_event_event_session_path(@event, session), class: "text-sm text-gray-400 hover:text-gray-600" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-gray-500">No sessions yet.</p>
+  <% end %>
+</div>

@@ -19,7 +19,7 @@
 - Per-module profiles for module-specific user data (e.g., `PromiseTrackerProfile`)
 - Shared models at top level: User, Session, Notification
 - `RequireModule` concern gates access to module-specific controllers
-- Routes scoped by path: `/promises`, `/actions`, `/games`, etc.
+- Routes scoped by path: `/promises`, `/actions`, `/cgames`, etc.
 - Vanity domains redirect via Cloudflare (no multi-domain routing in Rails)
 
 ## Promise Tracker (first module)

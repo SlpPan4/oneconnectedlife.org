@@ -71,7 +71,10 @@ Rails.application.routes.draw do
   end
 
   # ── Connection Games ──────────────────────────────────────────────
-  get "/games", to: "connection_games#show", as: :connection_games
+  get "/cgames", to: "connection_games#show", as: :connection_games
+  resources :events do
+    resources :event_sessions, only: %i[new create edit update]
+  end
 
   # ── Education ────────────────────────────────────────────────────
   get "/education", to: "education#show", as: :education_root
