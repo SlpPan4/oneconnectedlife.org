@@ -35,6 +35,19 @@
       </span>
     </div>
 
+    <%# Games %>
+    <h2 class="text-lg font-semibold text-gray-800 mb-4">Games — <%= @played_game_ids.size %>/<%= @all_games.size %> unlocked</h2>
+    <div class="flex flex-wrap gap-2 mb-8">
+      <% @all_games.each do |game| %>
+        <% played = @played_game_ids.include?(game.id) %>
+        <span class="text-xs px-3 py-1.5 rounded-full border
+          <%= played ? 'bg-orange-100 border-orange-300 text-orange-700 font-medium' : 'bg-gray-50 border-gray-200 text-gray-300' %>"
+          <% if played %>title="You've played this!"<% end %>>
+          <%= game.name %>
+        </span>
+      <% end %>
+    </div>
+
     <%# Past Events %>
     <h2 class="text-lg font-semibold text-gray-800 mb-4">Events attended</h2>
     <% if @attendances&.any? %>

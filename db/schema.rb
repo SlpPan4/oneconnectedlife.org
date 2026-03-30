@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_31_010003) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_31_020000) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -180,6 +180,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_010003) do
     t.string "timezone"
     t.string "title", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "game_plays", force: :cascade do |t|
+    t.integer "connection_game_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "event_session_id"
+    t.integer "participant_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["connection_game_id"], name: "index_game_plays_on_connection_game_id"
+    t.index ["event_session_id"], name: "index_game_plays_on_event_session_id"
+    t.index ["participant_id", "connection_game_id", "event_session_id"], name: "index_game_plays_uniqueness", unique: true
+    t.index ["participant_id"], name: "index_game_plays_on_participant_id"
   end
 
   create_table "invitations", force: :cascade do |t|
@@ -408,6 +420,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_010003) do
   add_foreign_key "customer_relationships", "users", column: "customer_id"
   add_foreign_key "customer_relationships", "users", column: "performer_id"
   add_foreign_key "event_sessions", "events"
+  add_foreign_key "game_plays", "connection_games"
+  add_foreign_key "game_plays", "event_sessions"
+  add_foreign_key "game_plays", "participants"
   add_foreign_key "invitations", "users", column: "inviter_id"
   add_foreign_key "module_registrations", "users"
   add_foreign_key "notifications", "promises"

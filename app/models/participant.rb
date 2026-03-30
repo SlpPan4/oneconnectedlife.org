@@ -31,6 +31,8 @@ class Participant < ApplicationRecord
   has_many :attendances, dependent: :destroy
   has_many :event_sessions, through: :attendances
   has_many :reflections, dependent: :destroy
+  has_many :game_plays, dependent: :destroy
+  has_many :games_played, through: :game_plays, source: :connection_game
 
   validates :name, presence: true, uniqueness: true
 

@@ -7,6 +7,8 @@ class CgDashboardController < ApplicationController
       @coach_notes = @participant.reflections.by_coach.recent
     end
     @coach = Current.user.coach
+    @all_games = ConnectionGame.active.ordered
+    @played_game_ids = @participant&.games_played&.pluck(:id) || []
   end
 
   def update
