@@ -12,7 +12,8 @@ export default class extends Controller {
     warningVolume: { type: Number, default: 70 },
     tickingFrequency: { type: Number, default: 1 },
     started: { type: Boolean, default: false },
-    tickMuted: { type: Boolean, default: false }
+    tickMuted: { type: Boolean, default: false },
+    onBreak: { type: Boolean, default: false }
   }
 
   static targets = ["mutedIcon", "unmutedIcon", "tickMutedIcon"]
@@ -44,9 +45,7 @@ export default class extends Controller {
 
   muteTick() {
     if (!this.startedValue) return
-    this.tickMutedValue = true
-    this.element._tickMuted = true
-    this._updateIcons()
+    this.onBreakValue = true
   }
 
   async start() {
@@ -154,13 +153,16 @@ export default class extends Controller {
     if (!this.startedValue) return
     const freq = this.tickingFrequencyValue
 
-    // Phase boundary sounds (always play, even when tick-muted)
+    // Reset break state at the start of a new slot
+    if (elapsed === 0) this.onBreakValue = false
+
+    // Phase boundary sounds (always play, even when tick-muted or on break)
     if (elapsed === 0) this.play("bell", this.bellVolumeValue)
     else if (elapsed === 22 * 60 + 30) this.play("warning", this.warningVolumeValue)
     else if (elapsed === 23 * 60) this.play("bell", this.bellVolumeValue)
     else if (elapsed === 29 * 60 + 30) this.play("whistle", this.warningVolumeValue)
-    // Ticking sounds — skip when tick-muted
-    else if (freq > 0 && !this.tickMutedValue && elapsed % freq === 0) {
+    // Ticking sounds — skip when user muted OR on break after review
+    else if (freq > 0 && !this.tickMutedValue && !this.onBreakValue && elapsed % freq === 0) {
       if (phase === "commit" || phase === "toolate") {
         this.play("commit", this.tickVolumeValue)
       } else if (phase === "focus" || phase === "review") {
