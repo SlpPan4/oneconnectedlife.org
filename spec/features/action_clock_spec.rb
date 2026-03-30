@@ -9,6 +9,23 @@ RSpec.describe "Action clock", type: :feature do
     expect(page).to have_css("nav")
   end
 
+  # Helper: override all action-clock controllers' secondsIn1800 to return a
+  # fixed value. Sticky — persists across ticks from setInterval.
+  def simulate_elapsed(seconds)
+    page.evaluate_script(<<~JS)
+      (() => {
+        document.querySelectorAll('[data-controller~="action-clock"]').forEach(el => {
+          const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-clock');
+          if (ctrl) {
+            ctrl.secondsIn1800 = () => #{seconds};
+            ctrl.tick();
+          }
+        });
+      })()
+    JS
+    sleep 0.1
+  end
+
   it "navbar clock switches from COMMIT to FOCUS after creating an aktion" do
     visit actions_root_path
 
@@ -27,38 +44,33 @@ RSpec.describe "Action clock", type: :feature do
     end
   end
 
+  it "navbar clock does not show TOOLATE after creating an aktion" do
+    visit actions_root_path
+
+    # Commit an action
+    find("input[name='aktion[focus]']").fill_in with: "Late commit test"
+    click_button "Commit"
+
+    # Wait for the active aktion to appear
+    expect(page).to have_text("Stop Action")
+
+    # Simulate being past the commit window (5 min in)
+    simulate_elapsed(5 * 60)
+
+    within("#navbar-clock") do
+      expect(page).not_to have_text("TOOLATE")
+      expect(page).to have_text("FOCUS")
+    end
+  end
+
   context "full action cycle (commit → focus → review → relax)" do
     let!(:aktion) { create(:aktion, user: user, timeslot: Aktion.current_timeslot) }
 
-    # Helper: override the dashboard clock's secondsIn1800 to simulate a specific
-    # point in the 30-minute cycle. The clock ticks every second, so after overriding
-    # we wait for the next tick to update the UI.
-    # Override the dashboard clock's secondsIn1800 to return a fixed value.
-    # This is sticky — the setInterval tick will keep calling our override.
-    def simulate_elapsed(seconds)
-      page.evaluate_script(<<~JS)
-        (() => {
-          document.querySelectorAll('[data-controller~="action-clock"]').forEach(el => {
-            const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-clock');
-            if (ctrl) {
-              ctrl.secondsIn1800 = () => #{seconds};
-              ctrl.tick();
-            }
-          });
-        })()
-      JS
-      sleep 0.1 # let the DOM update
-    end
-
     it "shows review form at 22:30 and relax form at 25:00" do
       visit actions_root_path
-
-      # Verify the aktion is showing
       expect(page).to have_text(aktion.focus)
 
-      # Review form should be hidden initially (we don't know what phase we're in,
-      # but we can force it)
-      simulate_elapsed(10 * 60) # 10 minutes in — deep FOCUS
+      simulate_elapsed(10 * 60) # deep FOCUS
       expect(page).to have_css("[data-action-clock-target='reviewForm']", visible: false)
       expect(page).to have_css("[data-action-clock-target='relaxForm']", visible: false)
 
@@ -68,25 +80,17 @@ RSpec.describe "Action clock", type: :feature do
       expect(page).to have_text("Review")
       expect(page).to have_css("[data-action-clock-target='relaxForm']", visible: false)
 
-      # Fill in and submit the review — radio buttons are hidden inputs with
-      # visible span siblings, so we click the span containing "4"
+      # Submit the review
       within("[data-action-clock-target='reviewForm']") do
-        # Flow score: first set of radio buttons
         flow_labels = all("label", text: /\A4\z/)
-        flow_labels[0].click # first "4" is flow
-
-        # Value score: second set
-        flow_labels[1].click # second "4" is value
-
+        flow_labels[0].click
+        flow_labels[1].click
         fill_in "aktion[flow_notes]", with: "Felt focused"
         fill_in "aktion[value_notes]", with: "Got a lot done"
         click_button "Save Review"
       end
 
-      # Wait for form submission to complete (Turbo Frame redirect)
       sleep 1
-
-      # Verify scores persisted
       aktion.reload
       expect(aktion.flow_score).to eq(4)
       expect(aktion.value_score).to eq(4)
@@ -97,12 +101,10 @@ RSpec.describe "Action clock", type: :feature do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)
 
-      # Jump to relax phase
       simulate_elapsed(25 * 60)
       expect(page).to have_css("[data-action-clock-target='relaxForm']", visible: true)
       expect(page).to have_text("Break time")
 
-      # Check some break activities and submit
       within("[data-action-clock-target='relaxForm']") do
         check "aktion[break_activities][water]"
         check "aktion[break_activities][stretch]"
@@ -110,10 +112,7 @@ RSpec.describe "Action clock", type: :feature do
         click_button "Save Break"
       end
 
-      # Wait for form submission to complete
       sleep 1
-
-      # Verify break activities persisted
       aktion.reload
       expect(aktion.break_activities).to include("water" => "true", "stretch" => "true", "breaths" => "10")
     end
