@@ -6,9 +6,12 @@
 
   <%# Coach %>
   <% if @coach %>
-    <div class="bg-white rounded-lg border border-gray-200 p-5 mb-6">
-      <p class="text-sm text-gray-500">Your coach</p>
-      <p class="font-semibold text-gray-900"><%= @coach.display_name %></p>
+    <div class="bg-white rounded-lg border border-gray-200 p-5 mb-6 flex items-center gap-4">
+      <%= image_tag @coach.gravatar_url(size: 48), class: "w-12 h-12 rounded-full", alt: @coach.display_name %>
+      <div>
+        <p class="text-sm text-gray-500">Your coach</p>
+        <p class="font-semibold text-gray-900"><%= @coach.display_name %></p>
+      </div>
     </div>
   <% end %>
 
