@@ -73,6 +73,7 @@ Rails.application.routes.draw do
   # ── Connection Games ──────────────────────────────────────────────
   get "/cgames", to: "connection_games#show", as: :connection_games
   get "/cgames/dashboard", to: "cg_dashboard#show", as: :cg_dashboard
+  patch "/cgames/dashboard", to: "cg_dashboard#update"
   resources :reflections, only: %i[new create]
   resources :events do
     resources :event_sessions, only: %i[new create edit update]

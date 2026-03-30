@@ -8,4 +8,19 @@ class CgDashboardController < ApplicationController
     end
     @coach = Current.user.coach
   end
+
+  def update
+    @participant = Current.user.participant
+    if @participant&.update(participant_params)
+      head :ok
+    else
+      head :unprocessable_entity
+    end
+  end
+
+  private
+
+  def participant_params
+    params.require(:participant).permit(:working_on)
+  end
 end

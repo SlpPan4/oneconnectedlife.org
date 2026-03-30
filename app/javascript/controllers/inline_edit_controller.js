@@ -17,7 +17,8 @@ export default class extends Controller {
   static values = {
     url: String,
     field: String,
-    type: { type: String, default: "text" },   // "text" or "select"
+    model: { type: String, default: "module_setting" },  // model name for param key
+    type: { type: String, default: "text" },   // "text", "select", or "textarea"
     options: { type: Array, default: [] }
   }
 
@@ -35,6 +36,8 @@ export default class extends Controller {
 
     if (this.typeValue === "select") {
       this._createSelect(current)
+    } else if (this.typeValue === "textarea") {
+      this._createTextarea(current)
     } else {
       this._createInput(current)
     }
@@ -53,6 +56,23 @@ export default class extends Controller {
     input.focus()
     input.select()
     this.inputEl = input
+  }
+
+  _createTextarea(current) {
+    const textarea = document.createElement("textarea")
+    textarea.value = current
+    textarea.rows = 3
+    textarea.className = "w-full px-2 py-1 text-sm border border-blue-400 rounded outline-none focus:ring-2 focus:ring-blue-300"
+    textarea.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); this._cancel() }
+      if (e.key === "Enter" && e.metaKey) { e.preventDefault(); this._save() }
+    })
+    textarea.addEventListener("blur", () => this._save())
+
+    this.displayTarget.classList.add("hidden")
+    this.element.appendChild(textarea)
+    textarea.focus()
+    this.inputEl = textarea
   }
 
   _createSelect(current) {
@@ -99,7 +119,7 @@ export default class extends Controller {
 
     const token = document.querySelector('meta[name="csrf-token"]')?.content
     const body = new FormData()
-    body.append(`module_setting[${this.fieldValue}]`, newValue)
+    body.append(`${this.modelValue}[${this.fieldValue}]`, newValue)
 
     fetch(this.urlValue, {
       method: "PATCH",

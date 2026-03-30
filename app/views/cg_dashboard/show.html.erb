@@ -17,16 +17,17 @@
 
   <%# Working On %>
   <% if @participant %>
-    <div class="bg-white rounded-lg border border-gray-200 p-5 mb-6">
-      <div class="flex items-center justify-between mb-2">
-        <p class="text-sm font-medium text-gray-700">Working on</p>
-        <%= link_to "Edit", edit_cg_working_on_path, class: "text-sm text-blue-600 hover:text-blue-800" if false %>
-      </div>
-      <% if @participant.working_on.present? %>
-        <p class="text-gray-900 whitespace-pre-wrap"><%= @participant.working_on %></p>
-      <% else %>
-        <p class="text-gray-400 italic">No goal set yet.</p>
-      <% end %>
+    <div class="bg-white rounded-lg border border-gray-200 p-5 mb-6"
+         data-controller="inline-edit"
+         data-inline-edit-url-value="<%= cg_dashboard_path %>"
+         data-inline-edit-field-value="working_on"
+         data-inline-edit-model-value="participant"
+         data-inline-edit-type-value="textarea"
+         data-action="click->inline-edit#edit">
+      <p class="text-sm font-medium text-gray-700 mb-2">Working on</p>
+      <span data-inline-edit-target="display" class="<%= @participant.working_on.present? ? 'text-gray-900 whitespace-pre-wrap' : 'text-gray-400 italic' %>">
+        <%= @participant.working_on.presence || "Click to set a goal..." %>
+      </span>
     </div>
 
     <%# Past Events %>
