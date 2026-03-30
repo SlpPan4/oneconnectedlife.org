@@ -224,6 +224,13 @@ class ModuleDefinition
     access_type.present?
   end
 
+  def has_route?
+    Rails.application.routes.recognize_path(path, method: :get)
+    true
+  rescue ActionController::RoutingError
+    false
+  end
+
   class << self
     def all
       DEFINITIONS.keys.map { |key| new(key) }
