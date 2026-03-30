@@ -2,6 +2,13 @@ class AktionsController < ApplicationController
   include RequireModule
   requires_module :action_game
 
+  def show
+    @aktion = Current.user.aktions.find(params[:id])
+    @profile = Current.user.action_game_profile!
+    @current_timeslot = Aktion.current_timeslot
+    @editable = @aktion.timeslot == @current_timeslot
+  end
+
   def create
     @aktion = Current.user.aktions.build(
       timeslot: Aktion.current_timeslot,

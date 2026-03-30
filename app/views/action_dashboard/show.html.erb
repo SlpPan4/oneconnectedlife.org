@@ -183,7 +183,7 @@
       <h2 class="text-sm font-semibold text-gray-600 mb-3">Recent Actions</h2>
       <div class="space-y-2">
         <% @recent_aktions.each do |aktion| %>
-          <div class="flex justify-between items-center text-sm border-b border-gray-50 pb-2">
+          <%= link_to aktion_path(aktion), class: "flex justify-between items-center text-sm border-b border-gray-50 pb-2 hover:bg-gray-50 -mx-1 px-1 rounded" do %>
             <div>
               <% if aktion.flow_score && aktion.value_score %>
                 <span class="text-xs font-mono text-gray-500 mr-1"><%= aktion.flow_score %>/<%= aktion.value_score %></span>
@@ -197,7 +197,7 @@
               <% end %>
             </div>
             <span class="text-gray-400 text-xs"><%= aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%b %d %H:%M") %></span>
-          </div>
+          <% end %>
         <% end %>
       </div>
     </div>

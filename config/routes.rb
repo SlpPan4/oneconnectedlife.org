@@ -91,7 +91,7 @@ Rails.application.routes.draw do
 
   # ── Action Game ───────────────────────────────────────────────────
   get "/actions", to: "action_dashboard#show", as: :actions_root
-  resources :aktions, only: %i[create update] do
+  resources :aktions, only: %i[show create update] do
     member do
       patch :stop
     end

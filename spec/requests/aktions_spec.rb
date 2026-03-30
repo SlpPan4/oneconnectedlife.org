@@ -14,6 +14,52 @@ RSpec.describe "Aktions", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("What should I be doing?")
     end
+
+    context "when an aktion exists for the current slot" do
+      let!(:aktion) { create(:aktion, user: user, focus: "Review my code") }
+
+      it "shows the current action instead of the commit form" do
+        get actions_root_path
+        expect(response.body).to include("Review my code")
+        expect(response.body).to include("Stop Action")
+        expect(response.body).not_to include("What should I be doing?")
+      end
+    end
+
+    context "when a past aktion exists from a previous slot" do
+      let!(:past_aktion) { create(:aktion, user: user, focus: "Earlier work", timeslot: Aktion.current_timeslot - 30.minutes) }
+
+      it "shows the past action in the recent list as a clickable link" do
+        get actions_root_path
+        expect(response.body).to include("Earlier work")
+        expect(response.body).to include(aktion_path(past_aktion))
+      end
+    end
+  end
+
+  describe "GET /aktions/:id" do
+    context "when the aktion is in the current slot" do
+      let!(:aktion) { create(:aktion, user: user, focus: "Current work") }
+
+      it "shows the action with an editable review form" do
+        get aktion_path(aktion)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Current work")
+        expect(response.body).to include("Save Review")
+      end
+    end
+
+    context "when the aktion is from a past slot" do
+      let!(:past_aktion) { create(:aktion, user: user, focus: "Past work", timeslot: Aktion.current_timeslot - 30.minutes, flow_score: 4, value_score: 5) }
+
+      it "shows the action read-only" do
+        get aktion_path(past_aktion)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Past work")
+        expect(response.body).not_to include("Save Review")
+        expect(response.body).to include("4/5")
+      end
+    end
   end
 
   describe "POST /aktions" do

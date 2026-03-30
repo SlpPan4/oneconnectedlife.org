@@ -1,0 +1,91 @@
+<% content_for(:title) { "Action — One Connected Life" } %>
+
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <%= link_to "Back to Actions", actions_root_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+    <span class="text-xs text-gray-400"><%= @aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%b %d %H:%M") %></span>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-4">
+    <p class="text-lg font-semibold text-gray-900"><%= @aktion.focus %></p>
+    <% if @aktion.verb %>
+      <p class="text-sm text-gray-500"><%= @aktion.verb.display_name %></p>
+    <% end %>
+  </div>
+
+  <% if @editable %>
+    <%# Review form — same as dashboard but always visible %>
+    <div class="bg-white rounded-lg border border-gray-200 p-6">
+      <h2 class="text-lg font-semibold text-gray-900 mb-4">Review</h2>
+      <%= form_with model: @aktion, url: aktion_path(@aktion), method: :patch do |f| %>
+        <% max = @profile.max_score %>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Flow (1-<%= max %>)</label>
+          <div class="flex gap-2 mb-2">
+            <% (1..max).each do |n| %>
+              <label class="cursor-pointer">
+                <%= f.radio_button :flow_score, n, class: "peer hidden" %>
+                <span class="peer-checked:bg-yellow-500 peer-checked:text-black bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-200"><%= n %></span>
+              </label>
+            <% end %>
+          </div>
+          <%= f.text_area :flow_notes, rows: 2, placeholder: "How did it feel?", class: "w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-500" %>
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Value (1-<%= max %>)</label>
+          <div class="flex gap-2 mb-2">
+            <% (1..max).each do |n| %>
+              <label class="cursor-pointer">
+                <%= f.radio_button :value_score, n, class: "peer hidden" %>
+                <span class="peer-checked:bg-yellow-500 peer-checked:text-black bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-200"><%= n %></span>
+              </label>
+            <% end %>
+          </div>
+          <%= f.text_area :value_notes, rows: 2, placeholder: "What did you accomplish?", class: "w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-500" %>
+        </div>
+        <%= f.hidden_field :completed, value: true %>
+        <%= f.submit "Save Review", class: "bg-yellow-500 text-black px-6 py-2 rounded-lg hover:bg-yellow-600 cursor-pointer font-medium" %>
+      <% end %>
+    </div>
+  <% else %>
+    <%# Read-only view for past actions %>
+    <% if @aktion.flow_score || @aktion.value_score %>
+      <div class="bg-white rounded-lg border border-gray-200 p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Review</h2>
+        <% if @aktion.flow_score %>
+          <div class="mb-3">
+            <span class="text-sm font-medium text-gray-700">Flow:</span>
+            <span class="text-sm text-gray-900 ml-1"><%= @aktion.flow_score %>/<%= @profile.max_score %></span>
+            <% if @aktion.flow_notes.present? %>
+              <p class="text-sm text-gray-600 mt-1"><%= @aktion.flow_notes %></p>
+            <% end %>
+          </div>
+        <% end %>
+        <% if @aktion.value_score %>
+          <div class="mb-3">
+            <span class="text-sm font-medium text-gray-700">Value:</span>
+            <span class="text-sm text-gray-900 ml-1"><%= @aktion.value_score %>/<%= @profile.max_score %></span>
+            <% if @aktion.value_notes.present? %>
+              <p class="text-sm text-gray-600 mt-1"><%= @aktion.value_notes %></p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @aktion.break_activities.present? %>
+      <div class="bg-white rounded-lg border border-gray-200 p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-3">Break</h2>
+        <div class="flex flex-wrap gap-2">
+          <% @aktion.break_activities.select { |_, v| v == "true" }.each do |activity, _| %>
+            <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded"><%= activity.tr("_", " ").capitalize %></span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% unless @aktion.completed %>
+      <p class="text-sm text-gray-400 text-center">(stopped early)</p>
+    <% end %>
+  <% end %>
+</div>
