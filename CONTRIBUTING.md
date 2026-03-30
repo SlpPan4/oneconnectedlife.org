@@ -15,7 +15,15 @@ All work is tracked as GitHub Issues. Every commit references an issue number.
 | `chore` | `[chore]` | Tech debt, refactoring, tooling, tests |
 | `docs` | `[docs]` | Documentation only |
 
-Create the issue before (or while) doing the work. Close it when the commit lands.
+Create the issue before (or while) doing the work.
+
+### Issue lifecycle
+
+1. **Open** — work not started or in progress
+2. **`testing`** — code committed and pushed, waiting for user to verify
+3. **Closed** — user confirmed it works
+
+Don't close issues when the code lands. Add the `testing` label and let the user accept it first.
 
 ## Commits
 
