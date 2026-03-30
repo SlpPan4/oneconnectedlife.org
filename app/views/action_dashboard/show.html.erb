@@ -43,13 +43,28 @@
   <%# ── Action Area (Turbo Frame — form submissions stay here) ── %>
   <%= turbo_frame_tag "action_area" do %>
     <% if @current_aktion %>
-      <%# ── Commit tab: shows what was committed ── %>
-      <div data-action-clock-target="commitPanel" class="hidden bg-white rounded-lg border border-gray-200 p-4 text-center space-y-1">
-        <p class="text-lg font-semibold text-gray-900"><%= @current_aktion.focus %></p>
-        <% if @current_aktion.verb %>
-          <p class="text-sm text-gray-500"><%= @current_aktion.verb.display_name %></p>
+      <%# ── Commit tab: editable for experts, display for others ── %>
+      <div data-action-clock-target="commitPanel" class="hidden bg-white rounded-lg border border-gray-200 p-4">
+        <% if @profile.expert? %>
+          <%= form_with model: @current_aktion, url: aktion_path(@current_aktion), method: :patch, class: "space-y-3" do |f| %>
+            <div>
+              <%= text_field_tag "aktion[verb_name]", @current_aktion.verb&.display_name, placeholder: "Verb (e.g., Programming, Writing...)", class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500", list: "verb-list" %>
+            </div>
+            <div class="flex gap-3">
+              <%= f.text_field :focus, placeholder: "Specific focus", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300" %>
+              <%= f.submit "Update", class: "bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 cursor-pointer text-sm font-medium" %>
+            </div>
+          <% end %>
+          <p class="text-xs text-gray-400 mt-2 text-center">Committed at <%= @current_aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%H:%M") %></p>
+        <% else %>
+          <div class="text-center space-y-1">
+            <p class="text-lg font-semibold text-gray-900"><%= @current_aktion.focus %></p>
+            <% if @current_aktion.verb %>
+              <p class="text-sm text-gray-500"><%= @current_aktion.verb.display_name %></p>
+            <% end %>
+            <p class="text-xs text-gray-400">Committed at <%= @current_aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%H:%M") %></p>
+          </div>
         <% end %>
-        <p class="text-xs text-gray-400">Committed at <%= @current_aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%H:%M") %></p>
       </div>
 
       <%# ── Focus tab: encouragement / time remaining ── %>

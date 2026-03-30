@@ -35,7 +35,15 @@ class AktionsController < ApplicationController
   private
 
   def aktion_params
-    params.require(:aktion).permit(:flow_score, :flow_notes, :value_score, :value_notes, :completed, break_activities: {})
+    permitted = params.require(:aktion).permit(:flow_score, :flow_notes, :value_score, :value_notes, :completed, break_activities: {})
+    # Experts can edit focus and verb after committing
+    if Current.user.action_game_profile!.expert?
+      permitted[:focus] = params[:aktion][:focus] if params[:aktion][:focus].present?
+      if params[:aktion][:verb_name].present?
+        permitted[:verb] = find_or_create_verb
+      end
+    end
+    permitted
   end
 
   def find_or_create_verb
