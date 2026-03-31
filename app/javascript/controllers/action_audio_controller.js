@@ -57,6 +57,7 @@ export default class extends Controller {
       const idx = MODES.indexOf(this.soundModeValue)
       this.soundModeValue = MODES[(idx + 1) % MODES.length]
       this.element._soundMode = this.soundModeValue
+      if (this.soundModeValue === "off") this._stopBreakMusic()
       this._updateIcons()
     }
   }
