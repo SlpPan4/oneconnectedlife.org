@@ -10,11 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_31_122844) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_31_132923) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
-    t.boolean "break_music_enabled", default: true, null: false
     t.integer "commit_length", default: 1, null: false
     t.datetime "created_at", null: false
     t.string "integrity_level", default: "practitioner", null: false

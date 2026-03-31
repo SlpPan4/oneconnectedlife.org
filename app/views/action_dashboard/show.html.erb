@@ -116,18 +116,8 @@
       </div>
 
       <%# Relax Form — shown during break phase %>
-      <div data-action-clock-target="relaxForm" data-controller="break-music-info" class="hidden bg-white rounded-lg border border-gray-200 p-6">
+      <div data-action-clock-target="relaxForm" class="hidden bg-white rounded-lg border border-gray-200 p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Break time</h2>
-        <div data-break-music-info-target="display" class="hidden mb-4 flex items-center gap-3 bg-blue-50 rounded-lg px-4 py-3">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z" />
-          </svg>
-          <div class="text-sm">
-            <span data-break-music-info-target="title" class="font-medium text-gray-900"></span>
-            <span class="text-gray-400 mx-1">&mdash;</span>
-            <span data-break-music-info-target="artist" class="text-gray-500"></span>
-          </div>
-        </div>
         <%
           break_groups = {
             "Body" => %w[stretch walk water snack breaths exercise],
