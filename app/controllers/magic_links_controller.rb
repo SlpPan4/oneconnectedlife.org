@@ -27,6 +27,10 @@ class MagicLinksController < ApplicationController
     user = User.find_by_token_for(:magic_login, params[:id])
 
     if user
+      if user.banned?
+        redirect_to new_session_path, alert: "Your account has been suspended."
+        return
+      end
       user.touch
       start_new_session_for user
       redirect_to after_authentication_url

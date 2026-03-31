@@ -48,5 +48,24 @@ RSpec.describe "Registrations", type: :request do
         expect(response).to have_http_status(:unprocessable_entity)
       end
     end
+
+    context "with honeypot filled" do
+      it "silently redirects without creating a user" do
+        expect {
+          post registration_path, params: valid_params.merge(website: "http://spam.com")
+        }.not_to change(User, :count)
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    context "with blocked email domain" do
+      it "rejects the registration" do
+        params = { user: valid_params[:user].merge(email_address: "spam@mailbox.in.ua") }
+        expect {
+          post registration_path, params: params
+        }.not_to change(User, :count)
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+    end
   end
 end

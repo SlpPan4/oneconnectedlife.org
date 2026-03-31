@@ -1,7 +1,26 @@
 <div class="space-y-6">
   <div class="flex justify-between items-center">
-    <h1 class="text-2xl font-bold text-gray-900"><%= @user.display_name %></h1>
-    <%= button_to "Impersonate", impersonate_admin_user_path(@user), method: :post, class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer" %>
+    <h1 class="text-2xl font-bold text-gray-900">
+      <%= @user.display_name %>
+      <% if @user.banned? %>
+        <span class="ml-2 text-sm bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Banned</span>
+      <% end %>
+    </h1>
+    <div class="flex gap-2">
+      <%= button_to "Impersonate", impersonate_admin_user_path(@user), method: :post, class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer" %>
+      <% unless @user.admin? %>
+        <% if @user.banned? %>
+          <%= button_to "Unban", unban_admin_user_path(@user), method: :patch, class: "text-sm bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 cursor-pointer" %>
+        <% else %>
+          <%= button_to "Ban", ban_admin_user_path(@user), method: :patch,
+              class: "text-sm bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 cursor-pointer",
+              form: { data: { turbo_confirm: "Ban #{@user.display_name}? They will not be able to log in." } } %>
+        <% end %>
+        <%= button_to "Delete", admin_user_path(@user), method: :delete,
+            class: "text-sm bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 cursor-pointer",
+            form: { data: { turbo_confirm: "Permanently delete #{@user.display_name}? This cannot be undone." } } %>
+      <% end %>
+    </div>
   </div>
 
   <div class="bg-white rounded-lg border border-gray-200 p-5 space-y-2 text-sm">

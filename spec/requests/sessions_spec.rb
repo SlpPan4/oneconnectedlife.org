@@ -60,6 +60,16 @@ RSpec.describe "Sessions", type: :request do
       end
     end
 
+    context "with a banned user" do
+      it "rejects login with suspended message" do
+        banned_user = create(:user, :banned)
+        post session_path, params: { email_address: banned_user.email_address, password: "password123" }
+        expect(response).to redirect_to(new_session_path)
+        follow_redirect!
+        expect(response.body).to include("suspended")
+      end
+    end
+
     context "with invalid credentials" do
       it "renders the authenticate partial with error" do
         post session_path, params: { email_address: user.email_address, password: "wrong" }

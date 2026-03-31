@@ -4,6 +4,7 @@
 #
 #  id                             :integer          not null, primary key
 #  admin                          :boolean          default(FALSE), not null
+#  banned_at                      :datetime
 #  bot                            :boolean          default(FALSE), not null
 #  coach_approved                 :boolean          default(FALSE), not null
 #  coach_requested_at             :datetime
@@ -68,6 +69,52 @@ RSpec.describe User, type: :model do
     it "does not create a relationship for bot users" do
       bot = create(:user, :bot)
       expect(bot.customer_relationships_as_performer.count).to eq(0)
+    end
+  end
+
+  describe "#banned?" do
+    it "returns true when banned_at is set" do
+      user = build(:user, banned_at: Time.current)
+      expect(user).to be_banned
+    end
+
+    it "returns false when banned_at is nil" do
+      user = build(:user, banned_at: nil)
+      expect(user).not_to be_banned
+    end
+  end
+
+  describe "#ban!" do
+    it "sets banned_at and destroys all sessions" do
+      user = create(:user)
+      # Create a session by signing in
+      user.sessions.create!(user_agent: "test", ip_address: "127.0.0.1")
+      expect(user.sessions.count).to eq(1)
+
+      user.ban!
+      expect(user.reload).to be_banned
+      expect(user.sessions.count).to eq(0)
+    end
+  end
+
+  describe "#unban!" do
+    it "clears banned_at" do
+      user = create(:user, :banned)
+      user.unban!
+      expect(user.reload).not_to be_banned
+    end
+  end
+
+  describe "email domain blocklist" do
+    it "rejects blocked email domains on create" do
+      user = build(:user, email_address: "spam@mailbox.in.ua")
+      expect(user).not_to be_valid
+      expect(user.errors[:email_address]).to include("is not allowed. Please use a different email address.")
+    end
+
+    it "allows non-blocked email domains" do
+      user = build(:user, email_address: "legit@gmail.com")
+      expect(user).to be_valid
     end
   end
 

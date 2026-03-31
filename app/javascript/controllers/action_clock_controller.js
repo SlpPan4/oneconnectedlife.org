@@ -58,6 +58,7 @@ export default class extends Controller {
       return this.allowLateCommitValue ? "commit" : "toolate"
     }
     if (elapsed < 25 * 60) return "review"
+    if (elapsed >= 1770 && !this.hasAktionValue) return "commit"
     return "relax"
   }
 

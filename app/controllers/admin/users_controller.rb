@@ -23,6 +23,33 @@ module Admin
       redirect_to root_path, notice: "Now impersonating #{user.display_name}."
     end
 
+    def ban
+      user = User.find(params[:id])
+      if user.admin?
+        redirect_to admin_user_path(user), alert: "Cannot ban an admin."
+        return
+      end
+      user.ban!
+      redirect_to admin_user_path(user), notice: "#{user.display_name} has been banned."
+    end
+
+    def unban
+      user = User.find(params[:id])
+      user.unban!
+      redirect_to admin_user_path(user), notice: "#{user.display_name} has been unbanned."
+    end
+
+    def destroy
+      user = User.find(params[:id])
+      if user.admin?
+        redirect_to admin_users_path, alert: "Cannot delete an admin."
+        return
+      end
+      name = user.display_name
+      user.destroy!
+      redirect_to admin_users_path, notice: "#{name} has been deleted."
+    end
+
     def stop_impersonating
       admin = User.find(session[:admin_user_id])
       session.delete(:admin_user_id)

@@ -63,6 +63,34 @@ RSpec.describe "Action clock", type: :feature do
     end
   end
 
+  context "early commit in last 30 seconds" do
+    it "shows commit form and creates aktion for next timeslot" do
+      visit actions_root_path
+
+      # Simulate being at 29:35 into the cycle (last 25 seconds)
+      simulate_elapsed(29 * 60 + 35)
+
+      # Should show COMMIT phase in navbar
+      within("#navbar-clock") do
+        expect(page).to have_css("[data-action-clock-target='phase']", text: "COMMIT")
+      end
+
+      # Commit form should be visible
+      expect(page).to have_css("input[name='aktion[focus]']", visible: true)
+
+      # Submit the form
+      find("input[name='aktion[focus]']").fill_in with: "Early bird commit"
+      click_button "Commit"
+
+      expect(page).to have_text("Committed")
+      expect(page).to have_text("Early bird commit")
+
+      # The aktion should be for the next timeslot
+      aktion = user.aktions.last
+      expect(aktion.timeslot).to eq(Aktion.next_timeslot)
+    end
+  end
+
   context "full action cycle (commit → focus → review → relax)" do
     let!(:aktion) { create(:aktion, user: user, timeslot: Aktion.current_timeslot) }
 

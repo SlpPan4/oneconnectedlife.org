@@ -16,7 +16,7 @@ class AktionsController < ApplicationController
 
   def create
     @aktion = Current.user.aktions.build(
-      timeslot: Aktion.current_timeslot,
+      timeslot: Aktion.committable_timeslot,
       focus: params[:aktion][:focus],
       verb: find_or_create_verb,
       choice_confirmed: true

@@ -4,6 +4,7 @@
 #
 #  id                             :integer          not null, primary key
 #  admin                          :boolean          default(FALSE), not null
+#  banned_at                      :datetime
 #  bot                            :boolean          default(FALSE), not null
 #  coach_approved                 :boolean          default(FALSE), not null
 #  coach_requested_at             :datetime
@@ -51,6 +52,10 @@ FactoryBot.define do
       email_address { "fernando@promisetracker.bot" }
       bot { true }
       onboarding_completed { true }
+    end
+
+    trait :banned do
+      banned_at { Time.current }
     end
 
     trait :new_user do

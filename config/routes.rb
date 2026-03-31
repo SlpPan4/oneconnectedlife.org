@@ -117,9 +117,11 @@ Rails.application.routes.draw do
   # ── Admin ────────────────────────────────────────────────────────
   namespace :admin do
     get "/", to: "dashboard#show", as: :root
-    resources :users, only: %i[index show] do
+    resources :users, only: %i[index show destroy] do
       member do
         post :impersonate
+        patch :ban
+        patch :unban
       end
     end
     post :stop_impersonating, to: "users#stop_impersonating"

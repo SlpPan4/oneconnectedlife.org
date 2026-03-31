@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_31_054048) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_31_122844) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -341,6 +341,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_054048) do
 
   create_table "users", force: :cascade do |t|
     t.boolean "admin", default: false, null: false
+    t.datetime "banned_at"
     t.boolean "bot", default: false, null: false
     t.boolean "coach_approved", default: false, null: false
     t.integer "coach_id"

@@ -4,6 +4,7 @@
 #
 #  id                             :integer          not null, primary key
 #  admin                          :boolean          default(FALSE), not null
+#  banned_at                      :datetime
 #  bot                            :boolean          default(FALSE), not null
 #  coach_approved                 :boolean          default(FALSE), not null
 #  coach_requested_at             :datetime
@@ -78,6 +79,7 @@ class User < ApplicationRecord
   validates :phone_number, format: { with: /\A\+\d{10,15}\z/, message: "must be in international format (e.g., +31612345678)" }, allow_blank: true
   validates :end_of_day_hour, inclusion: { in: 17..22 }
   validates :satisfaction_target, inclusion: { in: 50..100 }
+  validate :email_domain_not_blocked, on: :create
 
   scope :bots, -> { where(bot: true) }
 
@@ -130,7 +132,30 @@ class User < ApplicationRecord
     customers.merge(CustomerRelationship.active)
   end
 
+  def banned?
+    banned_at.present?
+  end
+
+  def ban!
+    update!(banned_at: Time.current)
+    sessions.destroy_all
+  end
+
+  def unban!
+    update!(banned_at: nil)
+  end
+
   private
+
+  def email_domain_not_blocked
+    domain = email_address.to_s.split("@").last&.downcase
+    return if domain.blank?
+
+    blocked = YAML.load_file(Rails.root.join("config/blocked_email_domains.yml"))
+    if blocked.include?(domain)
+      errors.add(:email_address, "is not allowed. Please use a different email address.")
+    end
+  end
 
   def send_welcome_email
     return if bot?

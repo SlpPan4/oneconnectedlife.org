@@ -45,6 +45,11 @@
       <%= f.hidden_field :timezone, value: "UTC", "data-timezone-target": "input" %>
     </div>
 
+    <%# Honeypot — invisible to humans, bots fill it in %>
+    <div style="position: absolute; left: -9999px;" aria-hidden="true">
+      <%= text_field_tag :website, "", tabindex: "-1", autocomplete: "off" %>
+    </div>
+
     <%= f.submit "Create account", class: "w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
   <% end %>
 

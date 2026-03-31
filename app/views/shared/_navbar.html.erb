@@ -24,7 +24,7 @@
             <div id="navbar-clock" data-turbo-permanent
                  data-controller="action-clock action-audio"
                  data-action-clock-commit-length-value="<%= profile.commit_length %>"
-                 data-action-clock-has-aktion-value="<%= Aktion.for_current_slot(Current.user).present? %>"
+                 data-action-clock-has-aktion-value="<%= Aktion.for_active_slot(Current.user).present? %>"
                  data-action-clock-allow-late-commit-value="<%= profile.allow_late_commit %>"
                  data-action-audio-bell-url-value="<%= asset_path('bell.wav') %>"
                  data-action-audio-tick-url-value="<%= asset_path('tick.wav') %>"
@@ -172,7 +172,7 @@
             <div id="navbar-clock-mobile" data-turbo-permanent
                  data-controller="action-clock"
                  data-action-clock-commit-length-value="<%= profile.commit_length %>"
-                 data-action-clock-has-aktion-value="<%= Aktion.for_current_slot(Current.user).present? %>"
+                 data-action-clock-has-aktion-value="<%= Aktion.for_active_slot(Current.user).present? %>"
                  data-action-clock-allow-late-commit-value="<%= profile.allow_late_commit %>">
               <%= link_to actions_root_path,
                     class: "px-2 py-1 rounded text-xs font-bold uppercase transition-colors",

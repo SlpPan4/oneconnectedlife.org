@@ -31,6 +31,48 @@ RSpec.describe "Admin::Users", type: :request do
     end
   end
 
+  describe "PATCH /admin/users/:id/ban" do
+    it "bans a non-admin user" do
+      patch ban_admin_user_path(user)
+      expect(user.reload).to be_banned
+      expect(response).to redirect_to(admin_user_path(user))
+    end
+
+    it "refuses to ban an admin" do
+      other_admin = create(:user, :admin)
+      patch ban_admin_user_path(other_admin)
+      expect(other_admin.reload).not_to be_banned
+      expect(response).to redirect_to(admin_user_path(other_admin))
+    end
+  end
+
+  describe "PATCH /admin/users/:id/unban" do
+    it "unbans a banned user" do
+      banned_user = create(:user, :banned)
+      patch unban_admin_user_path(banned_user)
+      expect(banned_user.reload).not_to be_banned
+      expect(response).to redirect_to(admin_user_path(banned_user))
+    end
+  end
+
+  describe "DELETE /admin/users/:id" do
+    it "deletes a non-admin user" do
+      user # create
+      expect {
+        delete admin_user_path(user)
+      }.to change(User, :count).by(-1)
+      expect(response).to redirect_to(admin_users_path)
+    end
+
+    it "refuses to delete an admin" do
+      other_admin = create(:user, :admin)
+      expect {
+        delete admin_user_path(other_admin)
+      }.not_to change(User, :count)
+      expect(response).to redirect_to(admin_users_path)
+    end
+  end
+
   describe "POST /admin/stop_impersonating" do
     it "returns to admin user" do
       post impersonate_admin_user_path(user)

@@ -32,6 +32,9 @@ class Aktion < ApplicationRecord
   belongs_to :user
   belongs_to :verb, optional: true
 
+  after_create_commit :broadcast_dashboard_refresh
+  after_update_commit :broadcast_dashboard_refresh
+
   validates :timeslot, presence: true, uniqueness: { scope: :user_id }
   validates :flow_score, inclusion: { in: 1..6 }, allow_nil: true
   validates :value_score, inclusion: { in: 1..6 }, allow_nil: true
@@ -50,7 +53,41 @@ class Aktion < ApplicationRecord
     end
   end
 
+  def self.next_timeslot(t = nil)
+    current_timeslot(t) + 30.minutes
+  end
+
+  # Returns next_timeslot if within last 30 seconds of the current slot,
+  # otherwise current_timeslot. Used when creating a new aktion so the user
+  # can commit early.
+  def self.committable_timeslot(t = nil)
+    t ||= Time.current
+    seconds_into_slot = (t.min % 30) * 60 + t.sec
+    seconds_into_slot >= 1770 ? next_timeslot(t) : current_timeslot(t)
+  end
+
   def self.for_current_slot(user)
     find_by(user: user, timeslot: current_timeslot)
+  end
+
+  # Finds aktion for the current slot, or if in the last 30 seconds,
+  # also checks the next slot (early commit).
+  def self.for_active_slot(user, t = nil)
+    t ||= Time.current
+    for_current_slot(user) || for_early_committed_slot(user, t)
+  end
+
+  def self.for_early_committed_slot(user, t = nil)
+    t ||= Time.current
+    seconds_into_slot = (t.min % 30) * 60 + t.sec
+    return nil unless seconds_into_slot >= 1770
+
+    find_by(user: user, timeslot: next_timeslot(t))
+  end
+
+  private
+
+  def broadcast_dashboard_refresh
+    Turbo::StreamsChannel.broadcast_action_to("action_dashboard_user_#{user_id}", action: "refresh")
   end
 end
