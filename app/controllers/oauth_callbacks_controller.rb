@@ -13,8 +13,7 @@ class OauthCallbacksController < ApplicationController
         email_address: auth.info.email,
         name: auth.info.name,
         provider: auth.provider,
-        uid: auth.uid,
-        password: SecureRandom.hex(32)
+        uid: auth.uid
       )
     end
 

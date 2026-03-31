@@ -2,7 +2,7 @@ class RegistrationsController < ApplicationController
   allow_unauthenticated_access only: %i[ new create ]
 
   def new
-    @user = User.new
+    @user = User.new(email_address: params[:email_address])
     @invitation = Invitation.pending.find_by(token: params[:invitation_token]) if params[:invitation_token]
     @user.name = @invitation.name if @invitation
   end

@@ -13,7 +13,7 @@
 #  name                           :string           not null
 #  onboarding_completed           :boolean          default(FALSE), not null
 #  onboarding_phase               :string
-#  password_digest                :string           not null
+#  password_digest                :string
 #  promise_definition             :text
 #  provider                       :string
 #  satisfaction_target            :integer          default(85), not null
@@ -54,6 +54,13 @@ FactoryBot.define do
 
     trait :new_user do
       onboarding_completed { false }
+    end
+
+    trait :oauth_only do
+      provider { "google_oauth2" }
+      uid { SecureRandom.uuid }
+      password { nil }
+      password_confirmation { nil }
     end
   end
 end

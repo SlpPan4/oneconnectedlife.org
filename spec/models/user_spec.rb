@@ -13,7 +13,7 @@
 #  name                           :string           not null
 #  onboarding_completed           :boolean          default(FALSE), not null
 #  onboarding_phase               :string
-#  password_digest                :string           not null
+#  password_digest                :string
 #  promise_definition             :text
 #  provider                       :string
 #  satisfaction_target            :integer          default(85), not null

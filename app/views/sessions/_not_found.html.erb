@@ -1,0 +1,10 @@
+<turbo-frame id="login_step">
+  <div class="space-y-4">
+    <p class="text-sm text-gray-600">No account found for <strong><%= email %></strong>.</p>
+
+    <div class="flex items-center gap-4">
+      <%= link_to "Sign up", new_registration_path(email_address: email), class: "bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 font-medium" %>
+      <%= link_to "Try a different email", new_session_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+    </div>
+  </div>
+</turbo-frame>

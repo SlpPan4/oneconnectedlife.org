@@ -13,7 +13,7 @@
 #  name                           :string           not null
 #  onboarding_completed           :boolean          default(FALSE), not null
 #  onboarding_phase               :string
-#  password_digest                :string           not null
+#  password_digest                :string
 #  promise_definition             :text
 #  provider                       :string
 #  satisfaction_target            :integer          default(85), not null
@@ -34,7 +34,9 @@
 #  coach_id  (coach_id => users.id)
 #
 class User < ApplicationRecord
-  has_secure_password
+  has_secure_password validations: false
+  validates :password, presence: true, length: { maximum: 72 }, confirmation: true, on: :create, if: -> { provider.blank? }
+  validates :password, length: { maximum: 72 }, confirmation: true, allow_nil: true, on: :update
 
   has_many :sessions, dependent: :destroy
   has_many :module_registrations, dependent: :destroy
@@ -78,6 +80,10 @@ class User < ApplicationRecord
 
   def admin?
     admin
+  end
+
+  def has_password?
+    password_digest.present?
   end
 
   def display_name
