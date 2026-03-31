@@ -14,6 +14,7 @@
 #  onboarding_completed           :boolean          default(FALSE), not null
 #  onboarding_phase               :string
 #  password_digest                :string
+#  phone_number                   :string
 #  promise_definition             :text
 #  provider                       :string
 #  satisfaction_target            :integer          default(85), not null
@@ -63,6 +64,7 @@ class User < ApplicationRecord
   has_one :participant, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+  normalizes :phone_number, with: ->(p) { p&.gsub(/\s/, "")&.presence }
   normalizes :timezone, with: ->(tz) {
     zone = ActiveSupport::TimeZone[tz.strip]
     zone ? tz.strip : "UTC"
@@ -73,6 +75,7 @@ class User < ApplicationRecord
 
   validates :name, presence: true
   validates :email_address, presence: true, uniqueness: true
+  validates :phone_number, format: { with: /\A\+\d{10,15}\z/, message: "must be in international format (e.g., +31612345678)" }, allow_blank: true
   validates :end_of_day_hour, inclusion: { in: 17..22 }
   validates :satisfaction_target, inclusion: { in: 50..100 }
 
@@ -88,6 +91,10 @@ class User < ApplicationRecord
 
   def has_password?
     password_digest.present?
+  end
+
+  def has_phone_number?
+    phone_number.present?
   end
 
   def display_name

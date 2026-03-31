@@ -14,6 +14,7 @@
 #  onboarding_completed           :boolean          default(FALSE), not null
 #  onboarding_phase               :string
 #  password_digest                :string
+#  phone_number                   :string
 #  promise_definition             :text
 #  provider                       :string
 #  satisfaction_target            :integer          default(85), not null

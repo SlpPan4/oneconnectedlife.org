@@ -1,6 +1,13 @@
 <turbo-frame id="login_step">
   <div class="space-y-4">
-    <p class="text-sm text-gray-600">We sent a login link to <strong><%= email %></strong>. Check your inbox.</p>
+    <% case local_assigns[:delivery_method] %>
+    <% when "sms" %>
+      <p class="text-sm text-gray-600">We sent a login link via text message. Check your phone.</p>
+    <% when "whatsapp" %>
+      <p class="text-sm text-gray-600">We sent a login link via WhatsApp. Check your messages.</p>
+    <% else %>
+      <p class="text-sm text-gray-600">We sent a login link to <strong><%= email %></strong>. Check your inbox.</p>
+    <% end %>
     <p class="text-sm text-gray-500">The link expires in 10 minutes.</p>
     <%= link_to "Try a different email", new_session_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
   </div>

@@ -25,6 +25,12 @@
       <p class="text-xs text-gray-500 mt-1">Your goal for the percentage of promises you keep or renegotiate successfully.</p>
     </div>
 
+    <div>
+      <%= f.label :phone_number, "Phone number", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.telephone_field :phone_number, placeholder: "+31612345678", class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+      <p class="text-xs text-gray-500 mt-1">International format. Used for login via text message or WhatsApp.</p>
+    </div>
+
     <%= f.submit "Save", class: "bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
   <% end %>
 

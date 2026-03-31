@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_31_051239) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_31_054048) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -353,6 +353,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_051239) do
     t.boolean "onboarding_completed", default: false, null: false
     t.string "onboarding_phase"
     t.string "password_digest"
+    t.string "phone_number"
     t.text "promise_definition"
     t.string "provider"
     t.integer "satisfaction_target", default: 85, null: false

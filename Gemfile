@@ -84,3 +84,5 @@ group :development do
 end
 
 gem "rubocop-rspec", "~> 3.9", groups: [:development, :test]
+
+gem "twilio-ruby", "~> 7.10"
