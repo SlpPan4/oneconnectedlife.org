@@ -3,13 +3,19 @@ Rails.application.routes.draw do
   root "home#show"
 
   # Authentication
-  resource :session, only: %i[new create destroy]
+  resource :session, only: %i[new create destroy] do
+    post :identify, on: :collection
+  end
   resource :registration, only: %i[new create]
   resources :passwords, param: :token
 
-  # OAuth (for later)
+  # OAuth
   get "/auth/:provider/callback", to: "oauth_callbacks#create"
   get "/auth/failure", to: "oauth_callbacks#failure"
+
+  # Static pages
+  get "/privacy", to: "pages#privacy", as: :privacy
+  get "/terms", to: "pages#terms", as: :terms
 
   # Modules
   resources :modules, only: %i[index create] do
@@ -95,7 +101,7 @@ Rails.application.routes.draw do
 
   # ── Action Game ───────────────────────────────────────────────────
   get "/actions", to: "action_dashboard#show", as: :actions_root
-  resources :aktions, only: %i[show create update] do
+  resources :aktions, only: %i[index show create update] do
     member do
       patch :stop
     end

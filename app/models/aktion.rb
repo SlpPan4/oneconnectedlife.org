@@ -38,6 +38,7 @@ class Aktion < ApplicationRecord
 
   scope :by_timeslot, -> { order(timeslot: :desc) }
   scope :today, -> { where(timeslot: Time.current.beginning_of_day..Time.current.end_of_day) }
+  scope :for_date, ->(date) { where(timeslot: date.beginning_of_day..date.end_of_day) }
   scope :completed, -> { where(completed: true) }
 
   def self.current_timeslot(t = nil)

@@ -177,12 +177,12 @@
     <%= link_to "Settings", action_game_profile_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
   </div>
 
-  <%# ── Recent Actions ── %>
-  <% if @recent_aktions.any? %>
+  <%# ── Today's Actions ── %>
+  <% if @today_aktions.any? %>
     <div class="bg-white rounded-lg border border-gray-200 p-4">
-      <h2 class="text-sm font-semibold text-gray-600 mb-3">Recent Actions</h2>
+      <h2 class="text-sm font-semibold text-gray-600 mb-3">Today's Actions</h2>
       <div class="space-y-2">
-        <% @recent_aktions.each do |aktion| %>
+        <% @today_aktions.each do |aktion| %>
           <%= link_to aktion_path(aktion), class: "flex justify-between items-center text-sm border-b border-gray-50 pb-2 hover:bg-gray-50 -mx-1 px-1 rounded" do %>
             <div>
               <% if aktion.flow_score && aktion.value_score %>
@@ -196,9 +196,20 @@
                 <span class="text-xs text-gray-400 ml-1">(stopped)</span>
               <% end %>
             </div>
-            <span class="text-gray-400 text-xs"><%= aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%b %d %H:%M") %></span>
+            <span class="text-gray-400 text-xs"><%= aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%H:%M") %></span>
           <% end %>
         <% end %>
+      </div>
+      <div class="mt-3 pt-2 border-t border-gray-100">
+        <%= link_to "Yesterday's Actions", aktions_path(date: Date.yesterday), class: "text-xs text-gray-400 hover:text-gray-600" %>
+      </div>
+    </div>
+  <% else %>
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <h2 class="text-sm font-semibold text-gray-600 mb-3">Today's Actions</h2>
+      <p class="text-sm text-gray-400">No actions yet today.</p>
+      <div class="mt-3 pt-2 border-t border-gray-100">
+        <%= link_to "Yesterday's Actions", aktions_path(date: Date.yesterday), class: "text-xs text-gray-400 hover:text-gray-600" %>
       </div>
     </div>
   <% end %>

@@ -1,0 +1,46 @@
+<% content_for(:title) { "Actions — #{@date.strftime('%b %d, %Y')}" } %>
+
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <%= link_to "Back to Actions", actions_root_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+    <div class="flex items-center gap-3">
+      <%= link_to aktions_path(date: @date - 1.day), class: "text-gray-400 hover:text-gray-600" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+      <% end %>
+      <span class="text-sm font-medium text-gray-700"><%= @date.strftime("%A, %b %d") %></span>
+      <% if @date < Date.current %>
+        <%= link_to aktions_path(date: @date + 1.day), class: "text-gray-400 hover:text-gray-600" do %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if @aktions.any? %>
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <div class="space-y-2">
+        <% @aktions.each do |aktion| %>
+          <%= link_to aktion_path(aktion), class: "flex justify-between items-center text-sm border-b border-gray-50 pb-2 hover:bg-gray-50 -mx-1 px-1 rounded" do %>
+            <div>
+              <% if aktion.flow_score && aktion.value_score %>
+                <span class="text-xs font-mono text-gray-500 mr-1"><%= aktion.flow_score %>/<%= aktion.value_score %></span>
+              <% end %>
+              <span class="text-gray-900"><%= aktion.focus || "—" %></span>
+              <% if aktion.verb %>
+                <span class="text-xs text-gray-400 ml-1">(<%= aktion.verb.display_name %>)</span>
+              <% end %>
+              <% unless aktion.completed %>
+                <span class="text-xs text-gray-400 ml-1">(stopped)</span>
+              <% end %>
+            </div>
+            <span class="text-gray-400 text-xs"><%= aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%H:%M") %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <p class="text-sm text-gray-400 text-center">No actions on this day.</p>
+    </div>
+  <% end %>
+</div>

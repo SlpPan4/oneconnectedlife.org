@@ -6,6 +6,6 @@ class ActionDashboardController < ApplicationController
     @current_timeslot = Aktion.current_timeslot
     @current_aktion = Aktion.for_current_slot(Current.user)
     @profile = Current.user.action_game_profile!
-    @recent_aktions = Current.user.aktions.by_timeslot.limit(10)
+    @today_aktions = Current.user.aktions.today.by_timeslot
   end
 end

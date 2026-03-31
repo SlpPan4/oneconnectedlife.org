@@ -2,6 +2,11 @@ class AktionsController < ApplicationController
   include RequireModule
   requires_module :action_game
 
+  def index
+    @date = params[:date] ? Date.parse(params[:date]) : Date.current
+    @aktions = Current.user.aktions.for_date(@date).by_timeslot
+  end
+
   def show
     @aktion = Current.user.aktions.find(params[:id])
     @profile = Current.user.action_game_profile!
