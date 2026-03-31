@@ -1,5 +1,7 @@
 <% content_for(:title) { "The Action Game — One Connected Life" } %>
 
+<%= turbo_stream_from "action_dashboard_user_#{Current.user.id}" %>
+
 <div class="max-w-2xl mx-auto space-y-6"
      data-controller="action-clock"
      data-action-clock-commit-length-value="<%= @profile.commit_length %>"
