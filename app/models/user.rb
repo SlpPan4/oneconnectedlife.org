@@ -35,6 +35,10 @@
 #
 class User < ApplicationRecord
   has_secure_password validations: false
+  generates_token_for :magic_login, expires_in: 10.minutes do
+    updated_at.to_f
+  end
+
   validates :password, presence: true, length: { maximum: 72 }, confirmation: true, on: :create, if: -> { provider.blank? }
   validates :password, length: { maximum: 72 }, confirmation: true, allow_nil: true, on: :update
 

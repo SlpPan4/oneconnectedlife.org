@@ -25,5 +25,12 @@
     <% else %>
       <p class="text-sm text-gray-500">This account uses Google sign-in. Click the Google button below to continue.</p>
     <% end %>
+
+    <div class="relative">
+      <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-300"></div></div>
+      <div class="relative flex justify-center text-sm"><span class="bg-gray-50 px-2 text-gray-500">Or</span></div>
+    </div>
+
+    <%= button_to "Send me a login link", magic_links_path(email_address: email), class: "w-full border border-gray-300 bg-white text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-50 cursor-pointer font-medium text-sm" %>
   </div>
 </turbo-frame>

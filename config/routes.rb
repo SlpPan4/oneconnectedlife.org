@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resource :session, only: %i[new create destroy] do
     post :identify, on: :collection
   end
+  resources :magic_links, only: %i[create show]
   resource :registration, only: %i[new create]
   resources :passwords, param: :token
 
