@@ -60,11 +60,17 @@ RSpec.describe "Aktions", type: :request do
         expect(response.body).to include("4/5")
       end
 
-      it "shows the action editable for experts" do
+      it "shows an edit link for experts on reviewed actions" do
         create(:action_game_profile, user: user, integrity_level: "expert")
         get aktion_path(past_aktion)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Past work")
+        expect(response.body).to include("Edit")
+      end
+
+      it "shows the edit form when expert clicks edit" do
+        create(:action_game_profile, user: user, integrity_level: "expert")
+        get aktion_path(past_aktion, edit: true)
         expect(response.body).to include("Save Review")
       end
     end
