@@ -7,7 +7,7 @@ RSpec.describe "Onboarding tutorial", type: :feature do
   before do
     user.enable_module!(:promise_tracker)
     sign_in(user)
-    expect(page).to have_content("One Connected Life") # wait for sign-in to complete
+    expect(page).to have_content("OCL") # wait for sign-in to complete
     visit promises_root_path
   end
 
@@ -125,8 +125,9 @@ RSpec.describe "Onboarding tutorial", type: :feature do
     click_button "Next"
     click_button "Let's begin"
 
-    # Now in tutorial — exit button should be visible
+    # Now in tutorial — exit via navbar dropdown
     dismiss_tour
+    find("details summary").click
     click_button "Exit tutorial"
 
     # Should be on dashboard, no tour
@@ -143,6 +144,7 @@ RSpec.describe "Onboarding tutorial", type: :feature do
     click_button "Next"
     click_button "Let's begin"
     dismiss_tour
+    find("details summary").click
     click_button "Exit tutorial"
 
     # Now go to settings and restart

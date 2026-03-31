@@ -31,7 +31,7 @@ class ModuleDefinition
       name: "Friends On Call",
       description: "Peer-to-peer support. Declare your availability, reach out when you need someone.",
       path: "/friends",
-      visibility: :public,
+      visibility: :hidden,
       access_type: :join,
       icon: "phone",
       color: "pink-500"
@@ -40,7 +40,7 @@ class ModuleDefinition
       name: "Missing Manual",
       description: "Structured self-disclosure. Answer frontloading questions and share your manual with people you trust.",
       path: "/manual",
-      visibility: :public,
+      visibility: :hidden,
       access_type: :join,
       icon: "book-open",
       color: "amber-500"
@@ -49,7 +49,7 @@ class ModuleDefinition
       name: "Authentic Dating Club",
       description: "Values-aligned dating. Apply to join a curated community.",
       path: "/dating",
-      visibility: :public,
+      visibility: :hidden,
       access_type: :apply,
       icon: "heart",
       color: "rose-500"
@@ -58,7 +58,7 @@ class ModuleDefinition
       name: "One Connected Life Coaching",
       description: "Life coaching grounded in connection, integrity, and alignment.",
       path: "/coaching",
-      visibility: :public,
+      visibility: :hidden,
       access_type: :apply,
       icon: "compass",
       color: "teal-500"
@@ -67,7 +67,7 @@ class ModuleDefinition
       name: "Authentic Poetry",
       description: "Poetry as duende practice. Read, write, and explore.",
       path: "/poetry",
-      visibility: :public,
+      visibility: :hidden,
       access_type: :apply,
       icon: "feather",
       color: "violet-500"
