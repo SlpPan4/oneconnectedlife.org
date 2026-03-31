@@ -7,9 +7,33 @@
   </div>
 
   <div class="bg-white rounded-lg border border-gray-200 p-4">
-    <p class="text-lg font-semibold text-gray-900"><%= @aktion.focus %></p>
-    <% if @aktion.verb %>
-      <p class="text-sm text-gray-500"><%= @aktion.verb.display_name %></p>
+    <% if @editable && @profile.expert? && params[:edit] == "true" %>
+      <%= form_with model: @aktion, url: aktion_path(@aktion), method: :patch, class: "space-y-3" do |f| %>
+        <div>
+          <%= text_field_tag "aktion[verb_name]", @aktion.verb&.display_name, placeholder: "Verb (e.g., Programming, Writing...)", class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500", list: "verb-list" %>
+          <datalist id="verb-list">
+            <% Verb.for_user(Current.user).order(:name).each do |verb| %>
+              <option value="<%= verb.display_name %>">
+            <% end %>
+          </datalist>
+        </div>
+        <div class="flex gap-3">
+          <%= f.text_field :focus, placeholder: "Specific focus", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300" %>
+          <%= f.submit "Update", class: "bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 cursor-pointer text-sm font-medium" %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-lg font-semibold text-gray-900"><%= @aktion.focus %></p>
+          <% if @aktion.verb %>
+            <p class="text-sm text-gray-500"><%= @aktion.verb.display_name %></p>
+          <% end %>
+        </div>
+        <% if @editable && @profile.expert? %>
+          <%= link_to "Edit", aktion_path(@aktion, edit: true), class: "text-sm text-blue-600 hover:text-blue-800" %>
+        <% end %>
+      </div>
     <% end %>
   </div>
 
