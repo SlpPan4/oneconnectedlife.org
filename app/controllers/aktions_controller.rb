@@ -11,7 +11,7 @@ class AktionsController < ApplicationController
     @aktion = Current.user.aktions.find(params[:id])
     @profile = Current.user.action_game_profile!
     @current_timeslot = Aktion.current_timeslot
-    @editable = @aktion.timeslot == @current_timeslot
+    @editable = @aktion.timeslot == @current_timeslot || @profile.expert?
   end
 
   def create

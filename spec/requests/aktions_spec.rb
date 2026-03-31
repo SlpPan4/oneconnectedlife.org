@@ -52,12 +52,20 @@ RSpec.describe "Aktions", type: :request do
     context "when the aktion is from a past slot" do
       let!(:past_aktion) { create(:aktion, user: user, focus: "Past work", timeslot: Aktion.current_timeslot - 30.minutes, flow_score: 4, value_score: 5) }
 
-      it "shows the action read-only" do
+      it "shows the action read-only for non-experts" do
         get aktion_path(past_aktion)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Past work")
         expect(response.body).not_to include("Save Review")
         expect(response.body).to include("4/5")
+      end
+
+      it "shows the action editable for experts" do
+        create(:action_game_profile, user: user, integrity_level: "expert")
+        get aktion_path(past_aktion)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Past work")
+        expect(response.body).to include("Save Review")
       end
     end
   end
