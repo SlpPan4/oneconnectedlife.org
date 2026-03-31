@@ -133,14 +133,14 @@ RSpec.describe "Aktions", type: :request do
   end
 
   describe "GET /actions with allow_late_commit" do
-    it "passes allow_late_commit to the clock controller" do
-      create(:action_game_profile, user: user, allow_late_commit: true)
+    it "passes allow_late_commit true for experts" do
+      create(:action_game_profile, user: user, integrity_level: "expert")
       get actions_root_path
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('data-action-clock-allow-late-commit-value="true"')
     end
 
-    it "defaults allow_late_commit to false" do
+    it "defaults allow_late_commit to false for non-experts" do
       get actions_root_path
       expect(response.body).to include('data-action-clock-allow-late-commit-value="false"')
     end

@@ -44,6 +44,10 @@ class ActionGameProfile < ApplicationRecord
     integrity_level == "expert"
   end
 
+  def allow_late_commit
+    super || expert?
+  end
+
   def max_score
     expert? ? 6 : 5
   end

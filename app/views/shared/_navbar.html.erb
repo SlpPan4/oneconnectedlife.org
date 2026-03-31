@@ -116,10 +116,6 @@
                     <%= f.range_field :tick_volume, min: 0, max: 100, class: "w-full" %>
                   </div>
                   <div class="flex items-center gap-2">
-                    <%= f.check_box :allow_late_commit, class: "rounded border-gray-300" %>
-                    <%= f.label :allow_late_commit, "Allow late commit (join mid-slot)", class: "text-sm text-gray-700" %>
-                  </div>
-                  <div class="flex items-center gap-2">
                     <%= f.check_box :break_music_enabled, class: "rounded border-gray-300" %>
                     <%= f.label :break_music_enabled, "Play music during breaks", class: "text-sm text-gray-700" %>
                   </div>
