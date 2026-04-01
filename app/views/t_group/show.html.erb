@@ -25,19 +25,21 @@
     <% if @upcoming_sessions.any? %>
       <div class="flex flex-wrap gap-4 mb-6">
         <% @upcoming_sessions.each_with_index do |session, i| %>
-          <% session_time = session.starts_at.in_time_zone("Europe/Amsterdam") %>
-          <div class="flex flex-col items-center w-24">
+          <% ams_time = session.starts_at.in_time_zone("Europe/Amsterdam") %>
+          <% ny_time = session.starts_at.in_time_zone("America/New_York") %>
+          <div class="flex flex-col items-center w-28">
             <div class="w-20 h-20 rounded-lg shadow-sm border border-gray-200 overflow-hidden text-center">
               <div class="bg-blue-500 text-white text-xs font-bold uppercase py-1 tracking-wide">
-                <%= session_time.strftime("%b") %>
+                <%= ams_time.strftime("%b") %>
               </div>
               <div class="bg-white flex items-center justify-center h-14">
-                <span class="text-3xl font-bold text-gray-900"><%= session_time.strftime("%-d") %></span>
+                <span class="text-3xl font-bold text-gray-900"><%= ams_time.strftime("%-d") %></span>
               </div>
             </div>
             <p class="text-xs text-gray-500 mt-1.5 text-center">
-              <%= session_time.strftime("%A") %><br>
-              <%= session_time.strftime("%-I:%M %p") %>
+              <%= ams_time.strftime("%A") %><br>
+              <%= ams_time.strftime("%-I:%M %p %Z") %><br>
+              <%= ny_time.strftime("%-I:%M %p %Z") %>
             </p>
           </div>
         <% end %>
