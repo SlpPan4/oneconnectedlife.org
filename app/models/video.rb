@@ -41,6 +41,8 @@ class Video < ApplicationRecord
   validates :title, presence: true
   validates :status, inclusion: { in: STATUSES }
 
+  after_update_commit :broadcast_summary, if: :saved_change_to_status?
+
   scope :ordered, -> { order(Arel.sql("COALESCE(recorded_on, DATE(published_at)) DESC")) }
   scope :for_module, ->(key) { joins(:video_modules).where(video_modules: { module_key: key.to_s }) }
 
@@ -80,5 +82,14 @@ class Video < ApplicationRecord
 
   def summarized?
     tldr.present? || summary.present?
+  end
+
+  private
+
+  def broadcast_summary
+    broadcast_replace_to "video_#{id}",
+      target: "video_summary",
+      partial: "videos/summary",
+      locals: { video: self }
   end
 end
