@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static values = { successEvent: String }
+  static values = { completeWhen: String }
 
   connect() {
     this.timeout = null
@@ -22,8 +22,16 @@ export default class extends Controller {
     const form = this.element
     const data = new FormData(form)
 
-    if (this.hasSuccessEventValue) {
-      window.dispatchEvent(new CustomEvent(this.successEventValue))
+    // Check if "complete" conditions are met (all named fields have values)
+    if (this.hasCompleteWhenValue) {
+      const fields = this.completeWhenValue.split(",").map(f => f.trim())
+      const allFilled = fields.every(name => {
+        const el = form.querySelector(`[name="${name}"]`)
+        return el && el.value !== ""
+      })
+      if (allFilled) {
+        window.dispatchEvent(new CustomEvent("review:saved"))
+      }
     }
 
     fetch(form.action, {

@@ -57,7 +57,6 @@
           <%= f.select :value_score, (1..max).map { |n| [n, n] }, { include_blank: "—", selected: @aktion.value_score }, class: "min-w-20 py-2 rounded-lg border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500 text-sm text-gray-900" %>
           <%= f.text_area :value_notes, rows: 2, placeholder: "What did you accomplish?", class: "mt-2 w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-500" %>
         </div>
-        <%= f.hidden_field :completed, value: true %>
       <% end %>
     </div>
   <% else %>

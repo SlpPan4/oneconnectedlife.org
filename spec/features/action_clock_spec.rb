@@ -140,10 +140,9 @@ RSpec.describe "Action clock", type: :feature do
       aktion.reload
       expect(aktion.flow_score).to eq(4)
       expect(aktion.value_score).to eq(4)
-      expect(aktion.completed).to be true
     end
 
-    it "mutes ticking after submitting review" do
+    it "mutes ticking after filling both review scores" do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)
 
@@ -153,7 +152,7 @@ RSpec.describe "Action clock", type: :feature do
       end
       sleep 1 # let audio buffers load
 
-      # Jump to review phase and submit
+      # Jump to review phase and fill both scores
       simulate_elapsed(22 * 60 + 30)
       expect(page).to have_text("Review")
 
