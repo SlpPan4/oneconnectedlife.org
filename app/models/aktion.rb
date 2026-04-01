@@ -85,6 +85,11 @@ class Aktion < ApplicationRecord
     find_by(user: user, timeslot: next_timeslot(t))
   end
 
+  def display_title(timezone)
+    time = timeslot.in_time_zone(timezone).strftime("%-l:%M%P")
+    "#{time} #{focus}"
+  end
+
   private
 
   def broadcast_dashboard_refresh

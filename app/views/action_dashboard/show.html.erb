@@ -161,12 +161,12 @@
       <h2 class="text-sm font-semibold text-gray-600 mb-3">Today's Actions</h2>
       <div class="space-y-2">
         <% @today_aktions.each do |aktion| %>
-          <%= link_to aktion_path(aktion), class: "flex justify-between items-center text-sm border-b border-gray-50 pb-2 hover:bg-gray-50 -mx-1 px-1 rounded" do %>
+          <%= link_to aktion_path(aktion), class: "flex items-center text-sm border-b border-gray-50 pb-2 hover:bg-gray-50 -mx-1 px-1 rounded" do %>
             <div>
               <% if aktion.flow_score && aktion.value_score %>
                 <span class="text-xs font-mono text-gray-500 mr-1"><%= aktion.flow_score %>/<%= aktion.value_score %></span>
               <% end %>
-              <span class="text-gray-900"><%= aktion.focus || "—" %></span>
+              <span class="text-gray-900"><%= aktion.display_title(Current.user.timezone) %></span>
               <% if aktion.verb %>
                 <span class="text-xs text-gray-400 ml-1">(<%= aktion.verb.display_name %>)</span>
               <% end %>
@@ -174,7 +174,6 @@
                 <span class="text-xs text-gray-400 ml-1">(stopped)</span>
               <% end %>
             </div>
-            <span class="text-gray-400 text-xs"><%= aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%H:%M") %></span>
           <% end %>
         <% end %>
       </div>
