@@ -196,6 +196,65 @@ RSpec.describe "Action clock", type: :feature do
       expect(page).to have_css("[data-action-clock-target='relaxForm']", visible: false)
     end
 
+    it "keeps review form visible after autosave triggers broadcast refresh" do
+      visit actions_root_path
+      expect(page).to have_text(aktion.focus)
+
+      # Start in review phase
+      simulate_elapsed(22 * 60 + 30)
+      expect(page).to have_css("[data-action-clock-target='reviewForm']", visible: true)
+
+      # User fills in review scores (triggers autosave → PATCH → after_update_commit broadcast)
+      within("[data-action-clock-target='reviewForm']") do
+        select "4", from: "aktion[flow_score]"
+        select "4", from: "aktion[value_score]"
+        fill_in "aktion[flow_notes]", with: "Felt great"
+      end
+
+      # Wait for autosave to fire and broadcast to propagate
+      sleep 3
+
+      # Clock transitions past 25:00 — would normally switch to relax
+      simulate_elapsed(25 * 60 + 10)
+
+      # Review form should STILL be visible because user was interacting with it
+      expect(page).to have_css("[data-action-clock-target='reviewForm']", visible: true)
+      expect(page).to have_css("[data-action-clock-target='relaxForm']", visible: false)
+    end
+
+    it "resets to commit phase when a new 30-min cycle starts" do
+      visit actions_root_path
+      expect(page).to have_text(aktion.focus)
+
+      # Simulate being in relax phase near end of cycle
+      simulate_elapsed(26 * 60)
+      within("#navbar-clock") do
+        expect(page).to have_css("[data-action-clock-target='phase']", text: "RELAX")
+      end
+
+      # Trigger cycle boundary: flip lastSlot so tick() detects a new cycle,
+      # then override elapsed to be at the start of the new cycle
+      page.evaluate_script(<<~JS)
+        (() => {
+          document.querySelectorAll('[data-controller~="action-clock"]').forEach(el => {
+            const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-clock');
+            if (ctrl) {
+              const realSlot = ctrl._currentSlot();
+              ctrl.lastSlot = realSlot === 0 ? 1 : 0;
+              ctrl.secondsIn1800 = () => 10;
+              ctrl.tick();
+            }
+          });
+        })()
+      JS
+      sleep 0.1
+
+      # Should be COMMIT (red) — hasAktionValue was reset, no aktion in new cycle
+      within("#navbar-clock") do
+        expect(page).to have_css("[data-action-clock-target='phase']", text: "COMMIT")
+      end
+    end
+
     it "shows relax form at 25:00 with break activities" do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)

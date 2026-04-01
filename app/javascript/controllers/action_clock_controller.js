@@ -16,6 +16,7 @@ export default class extends Controller {
   ]
 
   connect() {
+    this.lastSlot = this._currentSlot()
     this.tick()
     this.timer = setInterval(() => this.tick(), 1000)
   }
@@ -25,9 +26,21 @@ export default class extends Controller {
   }
 
   tick() {
+    // Detect new 30-min cycle: reset stale state so we show commit, not focus.
+    // Also clears the tab lock from the previous cycle's review.
+    const slot = this._currentSlot()
+    let cycleJustReset = false
+    if (slot !== this.lastSlot) {
+      this.lastSlot = slot
+      this.hasAktionValue = false
+      this.selectedTabValue = ""
+      cycleJustReset = true
+    }
+
     // Navbar clocks have data-turbo-permanent and keep stale hasAktion values.
     // On every tick, check if a dashboard clock exists with a fresher value.
-    if (this.element.id === "navbar-clock" || this.element.id === "navbar-clock-mobile") {
+    // Skip this right after a cycle reset — the dashboard attribute is stale too.
+    if (!cycleJustReset && (this.element.id === "navbar-clock" || this.element.id === "navbar-clock-mobile")) {
       const dashboard = document.querySelector('[data-controller~="action-clock"]:not(#navbar-clock):not(#navbar-clock-mobile)')
       if (dashboard && dashboard.dataset.actionClockHasAktionValue === "true") {
         this.hasAktionValue = true
@@ -213,6 +226,11 @@ export default class extends Controller {
 
   reviewSaved() {
     window.dispatchEvent(new CustomEvent("review:saved"))
+  }
+
+  // Returns which 30-min slot we're in (0 or 1 within the hour)
+  _currentSlot() {
+    return new Date().getMinutes() < 30 ? 0 : 1
   }
 
   pad(n) {

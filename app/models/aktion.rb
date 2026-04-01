@@ -33,7 +33,7 @@ class Aktion < ApplicationRecord
   belongs_to :verb, optional: true
 
   after_create_commit :broadcast_dashboard_refresh
-  after_update_commit :broadcast_dashboard_refresh
+  after_update_commit :broadcast_dashboard_refresh, unless: :only_autosave_fields_changed?
 
   validates :timeslot, presence: true, uniqueness: { scope: :user_id }
   validates :flow_score, inclusion: { in: 1..6 }, allow_nil: true
@@ -91,6 +91,12 @@ class Aktion < ApplicationRecord
   end
 
   private
+
+  AUTOSAVE_FIELDS = %w[flow_score flow_notes value_score value_notes break_activities].freeze
+
+  def only_autosave_fields_changed?
+    (saved_changes.keys - %w[updated_at] - AUTOSAVE_FIELDS).empty?
+  end
 
   def broadcast_dashboard_refresh
     Turbo::StreamsChannel.broadcast_action_to("action_dashboard_user_#{user_id}", action: "refresh")
