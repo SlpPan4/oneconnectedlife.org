@@ -4,7 +4,7 @@
   <div class="bg-white rounded-lg border border-gray-200 p-6">
     <h1 class="text-lg font-semibold text-gray-900 mb-4">Import from Google Calendar</h1>
 
-    <%= form_with url: preview_action_imports_path, method: :post, class: "flex items-end gap-3" do |f| %>
+    <%= form_with url: preview_action_imports_path, method: :post, class: "flex items-end gap-3", data: { turbo: false } do |f| %>
       <div class="flex-1">
         <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
         <%= f.date_field :date, value: Date.current, max: Date.current,

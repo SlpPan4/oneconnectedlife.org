@@ -109,8 +109,13 @@ Rails.application.routes.draw do
       patch :stop
     end
   end
-  resource :action_game_profile, only: %i[show update], path: "actions/settings"
+  resource :action_game_profile, only: %i[update], path: "actions/settings"
   resources :action_imports, only: %i[new create], path: "actions/import" do
+    collection do
+      post :preview
+    end
+  end
+  resources :action_exports, only: %i[new create], path: "actions/export" do
     collection do
       post :preview
     end

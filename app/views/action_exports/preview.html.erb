@@ -1,0 +1,114 @@
+<% content_for(:title) { "Export Preview — One Connected Life" } %>
+
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <h1 class="text-lg font-semibold text-gray-900 mb-1">Export Preview</h1>
+    <p class="text-sm text-gray-500 mb-4"><%= @date.strftime("%A, %B %d, %Y") %> — <%= @aktions.size %> actions</p>
+
+    <% if @new_exports.empty? && @conflicts.empty? %>
+      <p class="text-gray-500 py-4">Nothing to export — calendar is already up to date.</p>
+      <% if @unchanged.any? %>
+        <p class="text-xs text-gray-400"><%= @unchanged.size %> actions already match.</p>
+      <% end %>
+    <% else %>
+      <%= form_with url: action_exports_path, method: :post, data: { turbo: false } do |f| %>
+        <%= f.hidden_field :date, value: @date.to_s %>
+
+        <% if @new_exports.any? %>
+          <h2 class="text-sm font-semibold text-blue-700 mb-2 mt-4">New (<%= @new_exports.size %>)</h2>
+          <div class="space-y-2 mb-4">
+            <% @new_exports.each do |aktion| %>
+              <div class="flex items-start gap-3 p-3 rounded-lg border border-blue-100 bg-blue-50">
+                <input type="hidden" name="aktion_ids[]" value="<%= aktion.id %>">
+                <span class="text-blue-600 mt-0.5">+</span>
+                <div class="flex-1">
+                  <div class="flex justify-between">
+                    <span class="text-sm font-medium text-gray-900">
+                      <% if aktion.flow_score && aktion.value_score %>
+                        <span class="font-mono text-gray-500"><%= aktion.flow_score %>/<%= aktion.value_score %></span>
+                      <% end %>
+                      <%= aktion.focus %>
+                    </span>
+                    <span class="text-xs text-gray-400"><%= aktion.timeslot.in_time_zone(@tz).strftime("%l:%M %p").strip %></span>
+                  </div>
+                  <% if aktion.flow_notes || aktion.value_notes %>
+                    <div class="text-xs text-gray-500 mt-1">
+                      <% if aktion.flow_notes %><div>Flow: <%= aktion.flow_notes %></div><% end %>
+                      <% if aktion.value_notes %><div>Value: <%= aktion.value_notes %></div><% end %>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
+        <% if @conflicts.any? %>
+          <h2 class="text-sm font-semibold text-amber-700 mb-2 mt-4">Conflicts (<%= @conflicts.size %>)</h2>
+          <p class="text-xs text-gray-500 mb-2">Choose which version to push to Google Calendar.</p>
+          <div class="space-y-3 mb-4">
+            <% @conflicts.each_with_index do |c, i| %>
+              <div class="rounded-lg border border-amber-200 bg-amber-50 p-3" data-controller="conflict-choice">
+                <div class="text-xs font-medium text-amber-700 mb-2"><%= c[:aktion].timeslot.in_time_zone(@tz).strftime("%l:%M %p").strip %></div>
+
+                <div class="space-y-2">
+                  <label class="flex items-start gap-3 p-2 rounded border cursor-pointer transition-colors"
+                         data-conflict-choice-target="calendarLabel"
+                         data-action="click->conflict-choice#selectCalendar">
+                    <input type="radio" name="conflict_choice_<%= i %>" value="app" checked
+                           data-action="change->conflict-choice#toggle" class="mt-1">
+                    <div class="flex-1">
+                      <div class="text-xs font-medium text-amber-600 mb-0.5">Push app version (overwrite calendar)</div>
+                      <div class="text-sm text-gray-900">
+                        <% if c[:aktion].flow_score && c[:aktion].value_score %>
+                          <span class="font-mono text-gray-500"><%= c[:aktion].flow_score %>/<%= c[:aktion].value_score %></span>
+                        <% end %>
+                        <%= c[:aktion].focus %>
+                      </div>
+                      <% if c[:aktion].flow_notes || c[:aktion].value_notes %>
+                        <div class="text-xs text-gray-500 mt-0.5">
+                          <% if c[:aktion].flow_notes %>Flow: <%= c[:aktion].flow_notes %><br><% end %>
+                          <% if c[:aktion].value_notes %>Value: <%= c[:aktion].value_notes %><% end %>
+                        </div>
+                      <% end %>
+                    </div>
+                  </label>
+
+                  <label class="flex items-start gap-3 p-2 rounded border cursor-pointer transition-colors"
+                         data-conflict-choice-target="databaseLabel"
+                         data-action="click->conflict-choice#selectDatabase">
+                    <input type="radio" name="conflict_choice_<%= i %>" value="keep"
+                           data-action="change->conflict-choice#toggle" class="mt-1">
+                    <div class="flex-1">
+                      <div class="text-xs font-medium text-gray-500 mb-0.5">Keep calendar version</div>
+                      <div class="text-sm text-gray-900"><%= c[:calendar].summary %></div>
+                      <% if c[:calendar].description.present? %>
+                        <div class="text-xs text-gray-500 mt-0.5"><%= c[:calendar].description %></div>
+                      <% end %>
+                    </div>
+                  </label>
+                </div>
+
+                <%# Hidden field submitted when app version is chosen %>
+                <div data-conflict-choice-target="hiddenFields">
+                  <input type="hidden" name="aktion_ids[]" value="<%= c[:aktion].id %>">
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
+        <% if @unchanged.any? %>
+          <p class="text-xs text-gray-400 mb-4"><%= @unchanged.size %> actions already match — no changes needed.</p>
+        <% end %>
+
+        <div class="flex gap-3 mt-6">
+          <%= f.submit "Export", class: "bg-blue-600 text-white px-8 py-2 rounded-lg hover:bg-blue-700 cursor-pointer font-bold text-lg" %>
+          <%= link_to "Cancel", new_action_export_path, class: "text-gray-500 hover:text-gray-700 px-4 py-2" %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= link_to "← Back to Actions", actions_root_path, class: "text-sm text-gray-400 hover:text-gray-600" %>
+</div>

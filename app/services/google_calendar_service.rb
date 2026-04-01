@@ -6,13 +6,12 @@ class GoogleCalendarService
     @service.authorization = build_credentials
   end
 
-  def fetch_actions(date)
+  def fetch_actions(date, timezone: "America/Los_Angeles")
     calendar_id = find_actions_calendar_id
     return [] unless calendar_id
 
-    tz = "America/Los_Angeles"
-    start_time = date.in_time_zone(tz).beginning_of_day.iso8601
-    end_time = date.in_time_zone(tz).end_of_day.iso8601
+    start_time = date.in_time_zone(timezone).beginning_of_day.iso8601
+    end_time = date.in_time_zone(timezone).end_of_day.iso8601
 
     events = @service.list_events(
       calendar_id,
@@ -25,6 +24,40 @@ class GoogleCalendarService
     events.items.filter_map { |e| parse_event(e) }
   end
 
+  def create_event(aktion, timezone: "America/Los_Angeles")
+    calendar_id = find_actions_calendar_id
+    raise "Actions calendar not found" unless calendar_id
+
+    event = build_event(aktion, timezone)
+    @service.insert_event(calendar_id, event)
+  end
+
+  def update_event(event_id, aktion, timezone: "America/Los_Angeles")
+    calendar_id = find_actions_calendar_id
+    raise "Actions calendar not found" unless calendar_id
+
+    event = build_event(aktion, timezone)
+    @service.update_event(calendar_id, event_id, event)
+  end
+
+  def fetch_events_raw(date, timezone: "America/Los_Angeles")
+    calendar_id = find_actions_calendar_id
+    return [] unless calendar_id
+
+    start_time = date.in_time_zone(timezone).beginning_of_day.iso8601
+    end_time = date.in_time_zone(timezone).end_of_day.iso8601
+
+    events = @service.list_events(
+      calendar_id,
+      time_min: start_time,
+      time_max: end_time,
+      single_events: true,
+      order_by: "startTime"
+    )
+
+    events.items.reject { |e| e.start&.date_time.nil? }
+  end
+
   private
 
   def build_credentials
@@ -32,7 +65,34 @@ class GoogleCalendarService
       client_id: ENV["GOOGLE_CLIENT_ID"],
       client_secret: ENV["GOOGLE_CLIENT_SECRET"],
       refresh_token: ENV["GOOGLE_CALENDAR_REFRESH_TOKEN"],
-      scope: "https://www.googleapis.com/auth/calendar.readonly"
+      scope: "https://www.googleapis.com/auth/calendar"
+    )
+  end
+
+  def build_event(aktion, timezone)
+    title = if aktion.flow_score && aktion.value_score
+              "#{aktion.flow_score}/#{aktion.value_score} #{aktion.focus}"
+            else
+              "/ #{aktion.focus}"
+            end
+
+    description_parts = []
+    description_parts << "FLOW #{aktion.flow_score}: #{aktion.flow_notes}" if aktion.flow_notes.present?
+    description_parts << "VALUE #{aktion.value_score}: #{aktion.value_notes}" if aktion.value_notes.present?
+
+    end_time = aktion.timeslot + 30.minutes
+
+    Google::Apis::CalendarV3::Event.new(
+      summary: title,
+      description: description_parts.join("\n").presence,
+      start: Google::Apis::CalendarV3::EventDateTime.new(
+        date_time: aktion.timeslot.iso8601,
+        time_zone: timezone
+      ),
+      end: Google::Apis::CalendarV3::EventDateTime.new(
+        date_time: end_time.iso8601,
+        time_zone: timezone
+      )
     )
   end
 

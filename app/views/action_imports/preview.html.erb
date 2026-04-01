@@ -11,7 +11,7 @@
         <p class="text-xs text-gray-400"><%= @unchanged.size %> actions already match.</p>
       <% end %>
     <% else %>
-      <%= form_with url: action_imports_path, method: :post, data: { action_import_target: "form" } do |f| %>
+      <%= form_with url: action_imports_path, method: :post, data: { turbo: false, action_import_target: "form" } do |f| %>
         <%= f.hidden_field :date, value: @date.to_s %>
 
         <% if @new_actions.any? %>

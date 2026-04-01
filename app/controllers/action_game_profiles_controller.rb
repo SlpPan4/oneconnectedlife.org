@@ -2,10 +2,6 @@ class ActionGameProfilesController < ApplicationController
   include RequireModule
   requires_module :action_game
 
-  def show
-    @profile = Current.user.action_game_profile!
-  end
-
   def update
     @profile = Current.user.action_game_profile!
     if @profile.update(profile_params)

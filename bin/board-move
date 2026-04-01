@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+#
+# Move a GitHub issue to a status on the OCL Development board.
+#
+# Usage: bin/board-move ISSUE_NUMBER STATUS
+#
+# Statuses: icebox, backlog, planned, in-progress, testing, acceptance, done
+#
+# Examples:
+#   bin/board-move 74 in-progress
+#   bin/board-move 72 done
+
+set -euo pipefail
+
+if [ $# -lt 2 ]; then
+  echo "Usage: bin/board-move ISSUE_NUMBER STATUS"
+  echo "Statuses: icebox, backlog, planned, in-progress, testing, acceptance, done"
+  exit 1
+fi
+
+ISSUE_NUMBER=$1
+STATUS=$2
+PROJECT_ID="PVT_kwHOACM8Js4BTM-H"
+FIELD_ID="PVTSSF_lAHOACM8Js4BTM-HzhAgwuw"
+
+# Map status names to option IDs
+case "$STATUS" in
+  icebox)      OPTION_ID="2a8b001a" ;;
+  backlog)     OPTION_ID="e8bc0f14" ;;
+  planned)     OPTION_ID="222b0d75" ;;
+  in-progress) OPTION_ID="ab7bf554" ;;
+  testing)     OPTION_ID="5154a33c" ;;
+  acceptance)  OPTION_ID="c904355d" ;;
+  done)        OPTION_ID="f117f114" ;;
+  *)
+    echo "Unknown status: $STATUS"
+    echo "Valid: icebox, backlog, planned, in-progress, testing, acceptance, done"
+    exit 1
+    ;;
+esac
+
+# Find the project item ID for this issue
+ITEM_ID=$(gh api graphql -f query="
+{
+  node(id: \"$PROJECT_ID\") {
+    ... on ProjectV2 {
+      items(last: 100) {
+        nodes {
+          id
+          content {
+            ... on Issue { number }
+          }
+        }
+      }
+    }
+  }
+}" --jq ".data.node.items.nodes[] | select(.content.number == $ISSUE_NUMBER) | .id")
+
+if [ -z "$ITEM_ID" ]; then
+  echo "Issue #$ISSUE_NUMBER not found on the board. Add it first with:"
+  echo "  gh project item-add 1 --owner bluemihai --url https://github.com/bluemihai/oneconnectedlife.org/issues/$ISSUE_NUMBER"
+  exit 1
+fi
+
+gh project item-edit --project-id "$PROJECT_ID" --id "$ITEM_ID" --field-id "$FIELD_ID" --single-select-option-id "$OPTION_ID"
+echo "#$ISSUE_NUMBER → $STATUS"

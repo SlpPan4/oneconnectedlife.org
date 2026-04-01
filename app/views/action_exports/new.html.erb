@@ -1,0 +1,18 @@
+<% content_for(:title) { "Export Actions — One Connected Life" } %>
+
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <h1 class="text-lg font-semibold text-gray-900 mb-4">Export to Google Calendar</h1>
+
+    <%= form_with url: preview_action_exports_path, method: :post, class: "flex items-end gap-3", data: { turbo: false } do |f| %>
+      <div class="flex-1">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+        <%= f.date_field :date, value: Date.current,
+              class: "w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+      <%= f.submit "Preview", class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
+    <% end %>
+  </div>
+
+  <%= link_to "← Back to Actions", actions_root_path, class: "text-sm text-gray-400 hover:text-gray-600" %>
+</div>
