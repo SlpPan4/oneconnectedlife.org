@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_31_132923) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_01_201743) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -76,6 +76,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_132923) do
     t.datetime "created_at", null: false
     t.integer "event_session_id", null: false
     t.integer "participant_id", null: false
+    t.string "rsvp", default: "yes"
     t.string "source"
     t.datetime "updated_at", null: false
     t.index ["event_session_id"], name: "index_attendances_on_event_session_id"

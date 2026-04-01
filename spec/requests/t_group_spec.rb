@@ -43,24 +43,24 @@ RSpec.describe "T-Group", type: :request do
       expect(response.body).to include("10")
     end
 
-    context "when logged in and signed up" do
+    context "when logged in and RSVP'd yes" do
       let(:user) { create(:user) }
       let!(:participant) { create(:participant, user: user, name: user.name, email: user.email_address) }
-      let!(:attendance) { create(:attendance, participant: participant, event_session: next_session, source: "web") }
+      let!(:attendance) { create(:attendance, participant: participant, event_session: next_session, source: "web", rsvp: "yes") }
 
       before { sign_in_as(user) }
 
-      it "shows confirmation state" do
+      it "shows RSVP state and Zoom link" do
         get t_group_path
-        expect(response.body).to include("Signed up")
+        expect(response.body).to include("Yes")
         expect(response.body).to include("Join on Zoom")
       end
     end
   end
 
-  describe "POST /t-group/signup" do
+  describe "POST /t-group/rsvp" do
     it "redirects to login when not authenticated" do
-      post t_group_signup_path
+      post t_group_rsvp_path(session_id: next_session.id)
       expect(response).to redirect_to(new_session_path)
     end
 
@@ -68,23 +68,30 @@ RSpec.describe "T-Group", type: :request do
       let(:user) { create(:user) }
       before { sign_in_as(user) }
 
-      it "creates a participant and attendance" do
-        expect { post t_group_signup_path }.to change(Attendance, :count).by(1)
-        expect(response).to redirect_to(t_group_path)
-        follow_redirect!
-        expect(response.body).to include("signed up for T-Group")
+      it "creates attendance with yes RSVP" do
+        expect { post t_group_rsvp_path(session_id: next_session.id) }.to change(Attendance, :count).by(1)
+        expect(Attendance.last.rsvp).to eq("yes")
       end
 
-      it "does not duplicate attendance on double signup" do
-        post t_group_signup_path
-        expect { post t_group_signup_path }.not_to change(Attendance, :count)
+      it "cycles RSVP on subsequent clicks" do
+        post t_group_rsvp_path(session_id: next_session.id)
+        attendance = Attendance.last
+
+        post t_group_rsvp_path(session_id: next_session.id)
+        expect(attendance.reload.rsvp).to eq("maybe")
+
+        post t_group_rsvp_path(session_id: next_session.id)
+        expect(attendance.reload.rsvp).to eq("no")
+
+        post t_group_rsvp_path(session_id: next_session.id)
+        expect(attendance.reload.rsvp).to eq("yes")
       end
 
       context "with existing participant" do
         let!(:participant) { create(:participant, user: user, name: user.name, email: user.email_address) }
 
         it "reuses existing participant" do
-          expect { post t_group_signup_path }.not_to change(Participant, :count)
+          expect { post t_group_rsvp_path(session_id: next_session.id) }.not_to change(Participant, :count)
           expect(Attendance.last.participant).to eq(participant)
         end
       end

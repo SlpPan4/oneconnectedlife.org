@@ -11,23 +11,12 @@ class TGroupController < ApplicationController
 
   def show
     @upcoming_sessions = @event&.next_sessions(3) || []
-
-    if authenticated?
-      @participant = Current.user.participant
-      @signed_up = @participant && @next_session &&
-        Attendance.exists?(participant: @participant, event_session: @next_session)
-    end
-
+    load_rsvps if authenticated?
     @gcal_url = google_calendar_url if @next_session
   end
 
-  def signup
-    session = if params[:session_id]
-      @event&.event_sessions&.find_by(id: params[:session_id])
-    else
-      @next_session
-    end
-
+  def rsvp
+    session = @event&.event_sessions&.find_by(id: params[:session_id])
     return redirect_to t_group_path, alert: "No upcoming session." unless session
 
     participant = Current.user.participant || Current.user.create_participant!(
@@ -35,14 +24,28 @@ class TGroupController < ApplicationController
       email: Current.user.email_address
     )
 
-    Attendance.find_or_create_by!(
+    attendance = Attendance.find_or_initialize_by(
       participant: participant,
       event_session: session
-    ) do |a|
-      a.source = "web"
+    )
+
+    if attendance.new_record?
+      attendance.source = "web"
+      attendance.rsvp = "yes"
+      attendance.save!
+    else
+      attendance.cycle_rsvp!
     end
 
-    redirect_to t_group_path, notice: "You're signed up for T-Group on #{session.starts_at.in_time_zone('Europe/Amsterdam').strftime('%A, %B %-d at %-I:%M %p %Z')}!"
+    @upcoming_sessions = @event&.next_sessions(3) || []
+    load_rsvps
+
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace("session-cards", partial: "t_group/session_cards")
+      end
+      format.html { redirect_to t_group_path }
+    end
   end
 
   private
@@ -53,6 +56,15 @@ class TGroupController < ApplicationController
 
   def set_next_session
     @next_session = @event&.next_session
+  end
+
+  def load_rsvps
+    @participant = Current.user.participant
+    @rsvps = if @participant
+      Attendance.where(participant: @participant, event_session: @upcoming_sessions).index_by(&:event_session_id)
+    else
+      {}
+    end
   end
 
   def google_calendar_url

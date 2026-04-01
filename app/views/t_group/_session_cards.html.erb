@@ -1,0 +1,76 @@
+<div id="session-cards">
+  <p class="text-sm text-gray-500 mb-4">Click a date to RSVP — toggle between Yes, Maybe, and No.</p>
+  <div class="flex flex-wrap gap-4 mb-6">
+    <% @upcoming_sessions.each do |session| %>
+      <% ams_time = session.starts_at.in_time_zone("Europe/Amsterdam") %>
+      <% ny_time = session.starts_at.in_time_zone("America/New_York") %>
+      <% attendance = @rsvps&.dig(session.id) %>
+      <% rsvp = attendance&.rsvp %>
+      <%
+        case rsvp
+        when "yes"
+          border_class = "border-green-400 ring-2 ring-green-300"
+          header_class = "bg-green-500"
+          label = "Yes"
+          label_class = "text-green-600"
+        when "maybe"
+          border_class = "border-amber-400 ring-2 ring-amber-300"
+          header_class = "bg-amber-500"
+          label = "Maybe"
+          label_class = "text-amber-600"
+        when "no"
+          border_class = "border-red-300 ring-2 ring-red-200"
+          header_class = "bg-red-400"
+          label = "No"
+          label_class = "text-red-500"
+        else
+          border_class = "border-gray-200 group-hover:border-blue-400 group-hover:ring-2 group-hover:ring-blue-200"
+          header_class = "bg-blue-500"
+          label = nil
+          label_class = ""
+        end
+      %>
+      <%= button_to t_group_rsvp_path(session_id: session.id), method: :post,
+            class: "flex flex-col items-center w-28 group cursor-pointer" do %>
+        <div class="w-20 h-20 rounded-lg shadow-sm border overflow-hidden text-center transition <%= border_class %>">
+          <div class="<%= header_class %> text-white text-xs font-bold uppercase py-1 tracking-wide">
+            <%= ams_time.strftime("%b") %>
+          </div>
+          <div class="bg-white flex items-center justify-center h-14">
+            <span class="text-3xl font-bold text-gray-900"><%= ams_time.strftime("%-d") %></span>
+          </div>
+        </div>
+        <p class="text-xs text-gray-500 mt-1.5 text-center">
+          <%= ams_time.strftime("%A") %><br>
+          <%= ams_time.strftime("%-I:%M %p %Z") %><br>
+          <%= ny_time.strftime("%-I:%M %p %Z") %>
+        </p>
+        <% if label %>
+          <span class="text-xs font-semibold mt-1 <%= label_class %>"><%= label %></span>
+        <% else %>
+          <span class="text-xs text-blue-500 font-semibold mt-1 opacity-0 group-hover:opacity-100 transition">RSVP</span>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% has_yes = @rsvps&.values&.any? { |a| a.rsvp == "yes" } %>
+  <% if has_yes %>
+    <div class="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+      <div class="flex justify-center gap-4">
+        <a href="<%= TGroupController::ZOOM_URL %>"
+           target="_blank" rel="noopener"
+           class="text-blue-500 underline">
+          Join on Zoom
+        </a>
+        <% if @gcal_url %>
+          <a href="<%= @gcal_url %>"
+             target="_blank" rel="noopener"
+             class="text-blue-500 underline">
+            Add to Google Calendar
+          </a>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
