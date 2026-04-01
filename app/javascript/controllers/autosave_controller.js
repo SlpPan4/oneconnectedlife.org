@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static values = { completeWhen: String }
+  static values = { completeWhen: String, lockTab: String }
 
   connect() {
     this.timeout = null
@@ -13,6 +13,15 @@ export default class extends Controller {
 
   save(event) {
     if (this.timeout) clearTimeout(this.timeout)
+
+    // Lock the parent clock's tab so the form doesn't get yanked away mid-edit
+    if (this.hasLockTabValue) {
+      const clock = this.element.closest("[data-controller~='action-clock']")
+      if (clock) {
+        const ctrl = window.Stimulus.getControllerForElementAndIdentifier(clock, "action-clock")
+        if (ctrl) ctrl.selectedTabValue = this.lockTabValue
+      }
+    }
 
     const delay = event.target.matches("textarea") ? 500 : 0
     this.timeout = setTimeout(() => this.submit(), delay)

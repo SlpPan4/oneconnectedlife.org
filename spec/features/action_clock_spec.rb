@@ -175,6 +175,27 @@ RSpec.describe "Action clock", type: :feature do
       expect(state["soundMode"]).to eq("all")
     end
 
+    it "keeps review form visible when user is filling it in and clock transitions to relax" do
+      visit actions_root_path
+      expect(page).to have_text(aktion.focus)
+
+      # Start in review phase
+      simulate_elapsed(22 * 60 + 30)
+      expect(page).to have_css("[data-action-clock-target='reviewForm']", visible: true)
+
+      # User starts filling in the review
+      within("[data-action-clock-target='reviewForm']") do
+        select "4", from: "aktion[flow_score]"
+      end
+
+      # Clock transitions past 25:00 — would normally switch to relax
+      simulate_elapsed(25 * 60 + 10)
+
+      # Review form should STILL be visible because user is interacting with it
+      expect(page).to have_css("[data-action-clock-target='reviewForm']", visible: true)
+      expect(page).to have_css("[data-action-clock-target='relaxForm']", visible: false)
+    end
+
     it "shows relax form at 25:00 with break activities" do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)
