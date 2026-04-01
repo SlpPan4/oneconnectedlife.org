@@ -2,6 +2,7 @@ desc "Show deploy history (parsed from Kamal audit log)"
 task :deploys do
   require "open3"
   require "time"
+  require "set"
 
   output, status = Open3.capture2("bin/kamal audit")
   abort "Failed to fetch audit log" unless status.success?
@@ -52,8 +53,11 @@ task :deploys do
     { boot: boot, ok: ok, duration: duration }
   end
 
-  puts "%-4s %-8s %-8s %-20s %-12s %s" % ["#", "Status", "Time", "Deployed at", "Commit", "Message"]
-  puts "-" * 96
+  # Extract issue numbers between consecutive deploy SHAs
+  shas = deploys.map { |d| d[:boot][:sha] }
+
+  puts "%-4s %-8s %-8s %-20s %-12s %-40s %s" % ["#", "Status", "Time", "Deployed at", "Commit", "Message", "Issues"]
+  puts "-" * 120
 
   deploys.reverse.each_with_index do |d, i|
     boot = d[:boot]
@@ -62,6 +66,28 @@ task :deploys do
     status = d[:ok] ? "OK" : "FAIL"
     message = `git log --format=%s -1 #{short_sha} 2>/dev/null`.strip
     message = "(unknown commit)" if message.empty?
-    puts "%-4d %-8s %-8s %-20s %-12s %s" % [i + 1, status, d[:duration], time, short_sha, message]
+
+    # Find issues included in this deploy (commits between previous deploy and this one)
+    deploy_index = deploys.length - 1 - i
+    issues = issues_between_deploys(deploys, deploy_index)
+    issues_str = issues.empty? ? "" : issues.map { |n| "##{n}" }.join(", ")
+
+    puts "%-4d %-8s %-8s %-20s %-12s %-40s %s" % [i + 1, status, d[:duration], time, short_sha, message.slice(0, 38), issues_str]
   end
+end
+
+def issues_between_deploys(deploys, index)
+  current_sha = deploys[index][:boot][:sha]
+  prev_sha = index > 0 ? deploys[index - 1][:boot][:sha] : nil
+
+  range = if prev_sha
+    "#{prev_sha}..#{current_sha}"
+  else
+    current_sha # first deploy — just show issues from that commit
+  end
+
+  log = `git log --format=%s #{range} 2>/dev/null`
+  issues = Set.new
+  log.scan(/#(\d+)/) { |m| issues.add(m[0].to_i) }
+  issues.sort
 end
