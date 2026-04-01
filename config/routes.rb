@@ -78,6 +78,8 @@ Rails.application.routes.draw do
   end
 
   # ── Connection Games ──────────────────────────────────────────────
+  get "/t-group", to: "t_group#show", as: :t_group
+  post "/t-group/signup", to: "t_group#signup", as: :t_group_signup
   get "/cgames", to: "connection_games#show", as: :connection_games
   get "/cgames/dashboard", to: "cg_dashboard#show", as: :cg_dashboard
   patch "/cgames/dashboard", to: "cg_dashboard#update"

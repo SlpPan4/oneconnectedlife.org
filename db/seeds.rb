@@ -173,6 +173,29 @@ end
   Verb.find_or_create_by!(name: name, parent: nil, user: nil)
 end
 
+puts "Seeding T-Group event..."
+t_group_event = Event.find_or_create_by!(title: "T-Group", event_type: "recurring") do |e|
+  e.description = "A weekly practice of presence in a group setting."
+  e.location = "Zoom"
+  e.status = "published"
+  e.module_key = "connection_games"
+  e.timezone = "Europe/Amsterdam"
+end
+
+# Generate EventSessions for the next 4 Wednesdays at 17:00 CET
+require "active_support/core_ext/date"
+next_wednesday = Date.current
+next_wednesday += 1 until next_wednesday.wednesday?
+4.times do |i|
+  session_date = next_wednesday + (i * 7).days
+  starts_at = session_date.in_time_zone("Europe/Amsterdam").change(hour: 17, min: 0)
+  ends_at = starts_at + 90.minutes
+  EventSession.find_or_create_by!(event: t_group_event, starts_at: starts_at) do |s|
+    s.ends_at = ends_at
+    s.status = "scheduled"
+  end
+end
+
 puts "Seeding module settings..."
 ModuleDefinition.keys.each do |key|
   defaults = ModuleDefinition::DEFINITIONS[key]
