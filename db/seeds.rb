@@ -182,11 +182,11 @@ t_group_event = Event.find_or_create_by!(title: "T-Group", event_type: "recurrin
   e.timezone = "Europe/Amsterdam"
 end
 
-# Generate EventSessions for the next 4 Wednesdays at 17:00 CET
+# Generate EventSessions for the next 8 Wednesdays at 17:00 CET
 require "active_support/core_ext/date"
 next_wednesday = Date.current
 next_wednesday += 1 until next_wednesday.wednesday?
-4.times do |i|
+8.times do |i|
   session_date = next_wednesday + (i * 7).days
   starts_at = session_date.in_time_zone("Europe/Amsterdam").change(hour: 17, min: 0)
   ends_at = starts_at + 90.minutes

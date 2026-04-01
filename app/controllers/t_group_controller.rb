@@ -22,21 +22,27 @@ class TGroupController < ApplicationController
   end
 
   def signup
-    return redirect_to t_group_path, alert: "No upcoming session." unless @next_session
+    session = if params[:session_id]
+      @event&.event_sessions&.find_by(id: params[:session_id])
+    else
+      @next_session
+    end
+
+    return redirect_to t_group_path, alert: "No upcoming session." unless session
 
     participant = Current.user.participant || Current.user.create_participant!(
       name: Current.user.name,
       email: Current.user.email_address
     )
 
-    attendance = Attendance.find_or_create_by!(
+    Attendance.find_or_create_by!(
       participant: participant,
-      event_session: @next_session
+      event_session: session
     ) do |a|
       a.source = "web"
     end
 
-    redirect_to t_group_path, notice: "You're signed up for T-Group on #{@next_session.starts_at.in_time_zone('Europe/Amsterdam').strftime('%A, %B %-d at %-I:%M %p %Z')}!"
+    redirect_to t_group_path, notice: "You're signed up for T-Group on #{session.starts_at.in_time_zone('Europe/Amsterdam').strftime('%A, %B %-d at %-I:%M %p %Z')}!"
   end
 
   private

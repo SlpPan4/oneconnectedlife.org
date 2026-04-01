@@ -52,7 +52,7 @@ RSpec.describe "T-Group", type: :request do
 
       it "shows confirmation state" do
         get t_group_path
-        expect(response.body).to include("You're signed up")
+        expect(response.body).to include("Signed up")
         expect(response.body).to include("Join on Zoom")
       end
     end
@@ -72,7 +72,7 @@ RSpec.describe "T-Group", type: :request do
         expect { post t_group_signup_path }.to change(Attendance, :count).by(1)
         expect(response).to redirect_to(t_group_path)
         follow_redirect!
-        expect(response.body).to include("You're signed up")
+        expect(response.body).to include("signed up for T-Group")
       end
 
       it "does not duplicate attendance on double signup" do
