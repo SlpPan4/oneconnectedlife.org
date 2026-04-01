@@ -1,5 +1,5 @@
 class GoogleCalendarService
-  CALENDAR_NAME = "Actions by mihai.banulescu@gmail.com"
+  CALENDAR_NAME = "Actions"
 
   def initialize
     @service = Google::Apis::CalendarV3::CalendarService.new
@@ -7,8 +7,7 @@ class GoogleCalendarService
   end
 
   def fetch_actions(date, timezone: "America/Los_Angeles")
-    calendar_id = find_actions_calendar_id
-    return [] unless calendar_id
+    calendar_id = find_or_create_actions_calendar_id
 
     start_time = date.in_time_zone(timezone).beginning_of_day.iso8601
     end_time = date.in_time_zone(timezone).end_of_day.iso8601
@@ -25,24 +24,21 @@ class GoogleCalendarService
   end
 
   def create_event(aktion, timezone: "America/Los_Angeles")
-    calendar_id = find_actions_calendar_id
-    raise "Actions calendar not found" unless calendar_id
+    calendar_id = find_or_create_actions_calendar_id
 
     event = build_event(aktion, timezone)
     @service.insert_event(calendar_id, event)
   end
 
   def update_event(event_id, aktion, timezone: "America/Los_Angeles")
-    calendar_id = find_actions_calendar_id
-    raise "Actions calendar not found" unless calendar_id
+    calendar_id = find_or_create_actions_calendar_id
 
     event = build_event(aktion, timezone)
     @service.update_event(calendar_id, event_id, event)
   end
 
   def fetch_events_raw(date, timezone: "America/Los_Angeles")
-    calendar_id = find_actions_calendar_id
-    return [] unless calendar_id
+    calendar_id = find_or_create_actions_calendar_id
 
     start_time = date.in_time_zone(timezone).beginning_of_day.iso8601
     end_time = date.in_time_zone(timezone).end_of_day.iso8601
@@ -96,10 +92,18 @@ class GoogleCalendarService
     )
   end
 
-  def find_actions_calendar_id
+  def find_or_create_actions_calendar_id
     list = @service.list_calendar_lists
-    cal = list.items.find { |c| c.summary == CALENDAR_NAME }
-    cal&.id
+    exact = list.items.find { |c| c.summary == CALENDAR_NAME }
+    return exact.id if exact
+
+    legacy = list.items.find { |c| c.summary.start_with?("Actions by") }
+    return legacy.id if legacy
+
+    created = @service.insert_calendar(
+      Google::Apis::CalendarV3::Calendar.new(summary: CALENDAR_NAME)
+    )
+    created.id
   end
 
   def parse_event(event)
