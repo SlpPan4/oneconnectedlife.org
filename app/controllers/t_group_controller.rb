@@ -15,6 +15,8 @@ class TGroupController < ApplicationController
       @signed_up = @participant && @next_session &&
         Attendance.exists?(participant: @participant, event_session: @next_session)
     end
+
+    @gcal_url = google_calendar_url if @next_session
   end
 
   def signup
@@ -43,5 +45,18 @@ class TGroupController < ApplicationController
 
   def set_next_session
     @next_session = @event&.next_session
+  end
+
+  def google_calendar_url
+    starts = @next_session.starts_at.utc.strftime("%Y%m%dT%H%M%SZ")
+    ends = @next_session.ends_at.utc.strftime("%Y%m%dT%H%M%SZ")
+    params = {
+      action: "TEMPLATE",
+      text: "T-Group — Connection Games",
+      dates: "#{starts}/#{ends}",
+      details: "Join on Zoom: #{ZOOM_URL}\n\nA weekly practice of presence in a group setting.\nhttps://oneconnectedlife.org/t-group",
+      location: ZOOM_URL
+    }
+    "https://calendar.google.com/calendar/render?#{params.to_query}"
   end
 end
