@@ -1,49 +1,69 @@
 <% content_for(:title) { "Privacy Policy — One Connected Life" } %>
 
-<div class="max-w-2xl mx-auto prose prose-sm prose-gray">
-  <h1>Privacy Policy</h1>
-  <p class="text-sm text-gray-500">Last updated: April 1, 2026</p>
+<div class="max-w-2xl mx-auto space-y-8 py-8">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900">Privacy Policy</h1>
+    <p class="text-sm text-gray-400 mt-1">Last updated: April 1, 2026</p>
+  </div>
 
-  <p>One Connected Life ("we", "us") is operated from the Netherlands. This policy explains how we handle your personal data in compliance with the General Data Protection Regulation (GDPR).</p>
+  <p class="text-gray-700 leading-relaxed">One Connected Life is operated from the Netherlands. We believe your data is yours. This policy explains what we collect, why, and what you can do about it.</p>
 
-  <h2>What we collect</h2>
-  <ul>
-    <li><strong>Account data:</strong> name, email address, and timezone when you register.</li>
-    <li><strong>Usage data:</strong> actions, promises, and other content you create within the app.</li>
-    <li><strong>Authentication data:</strong> if you sign in with Google, we receive your name and email from Google. We do not access your Google contacts or other data beyond what is listed here.</li>
-    <li><strong>Google Calendar data:</strong> if you use the calendar import or export feature, we read and write events on your Google Calendar. We only access the specific calendar you designate for actions. We do not store your calendar data beyond what you import into the app. Calendar access requires your explicit consent via Google's OAuth flow and can be revoked at any time from your <a href="https://myaccount.google.com/permissions" class="text-blue-600 hover:text-blue-800">Google Account permissions</a>.</li>
-    <li><strong>Technical data:</strong> server logs (IP address, browser type) retained for security purposes.</li>
-  </ul>
+  <div class="space-y-6">
+    <div>
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">What we collect</h2>
+      <div class="space-y-4 text-gray-700 leading-relaxed">
+        <p><strong>Account data.</strong> Your name, email address, and timezone — the basics needed to give you an account.</p>
+        <p><strong>What you create.</strong> Actions, promises, and other content you enter in the app. This is the whole point — we store it so you can use it.</p>
+        <p><strong>Google sign-in.</strong> If you sign in with Google, we receive your name and email. We don't touch your contacts or any other Google data beyond what's listed here.</p>
+        <p><strong>Google Calendar.</strong> If you choose to import or export actions, we read and write events on the specific calendar you designate. We don't store your calendar data beyond what you import. You grant this access explicitly, and you can revoke it anytime from your <a href="https://myaccount.google.com/permissions" class="text-blue-600 hover:text-blue-800 underline">Google Account permissions</a>.</p>
+        <p><strong>Server logs.</strong> IP address and browser type, kept for security. Deleted after 90 days.</p>
+      </div>
+    </div>
 
-  <h2>Why we collect it</h2>
-  <p>We process your data to provide the service you signed up for (GDPR Art. 6(1)(b) — performance of a contract). Server logs are processed under our legitimate interest in security (Art. 6(1)(f)).</p>
+    <div>
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">Why we collect it</h2>
+      <p class="text-gray-700 leading-relaxed">To provide the service you signed up for. That's it. Under the GDPR, this is "performance of a contract" (Art. 6(1)(b)). Server logs fall under our legitimate interest in keeping things secure (Art. 6(1)(f)).</p>
+    </div>
 
-  <h2>Where your data is stored</h2>
-  <p>Your data is stored on servers in Germany (Hetzner Cloud). We do not transfer your data outside the European Economic Area except where necessary for third-party services (e.g., Google authentication), which are covered by appropriate safeguards.</p>
+    <div>
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">Where your data lives</h2>
+      <p class="text-gray-700 leading-relaxed">On servers in Germany (Hetzner Cloud). We don't transfer data outside the European Economic Area, except for third-party services like Google authentication, which are covered by appropriate safeguards.</p>
+    </div>
 
-  <h2>Data retention</h2>
-  <p>We keep your data for as long as your account is active. If you delete your account, your personal data is removed. Server logs are retained for up to 90 days.</p>
+    <div>
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">How long we keep it</h2>
+      <p class="text-gray-700 leading-relaxed">As long as your account is active. Delete your account, and your personal data goes with it. Server logs are kept for up to 90 days.</p>
+    </div>
 
-  <h2>Your rights</h2>
-  <p>Under the GDPR, you have the right to:</p>
-  <ul>
-    <li>Access your personal data</li>
-    <li>Correct inaccurate data</li>
-    <li>Delete your account and data</li>
-    <li>Export your data in a portable format</li>
-    <li>Object to processing</li>
-    <li>Lodge a complaint with the Dutch Data Protection Authority (Autoriteit Persoonsgegevens)</li>
-  </ul>
+    <div>
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">Your rights</h2>
+      <p class="text-gray-700 leading-relaxed mb-3">Under the GDPR, you can:</p>
+      <ul class="space-y-1.5 text-gray-700">
+        <li class="flex gap-2"><span class="text-gray-400">—</span> Access your personal data</li>
+        <li class="flex gap-2"><span class="text-gray-400">—</span> Correct anything that's wrong</li>
+        <li class="flex gap-2"><span class="text-gray-400">—</span> Delete your account and all your data</li>
+        <li class="flex gap-2"><span class="text-gray-400">—</span> Export your data in a portable format</li>
+        <li class="flex gap-2"><span class="text-gray-400">—</span> Object to how we process your data</li>
+        <li class="flex gap-2"><span class="text-gray-400">—</span> File a complaint with the Dutch Data Protection Authority (Autoriteit Persoonsgegevens)</li>
+      </ul>
+    </div>
 
-  <h2>Cookies</h2>
-  <p>We use only essential cookies for authentication (session cookies). We do not use tracking cookies or analytics.</p>
+    <div>
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">Cookies</h2>
+      <p class="text-gray-700 leading-relaxed">We use one session cookie to keep you logged in. No tracking cookies. No analytics. No ad networks.</p>
+    </div>
 
-  <h2>Third-party services</h2>
-  <ul>
-    <li><strong>Google OAuth:</strong> used for optional sign-in and calendar integration. We request calendar access only when you use import/export features. Subject to <a href="https://policies.google.com/privacy" class="text-blue-600 hover:text-blue-800">Google's Privacy Policy</a>.</li>
-    <li><strong>Hetzner Cloud:</strong> hosting provider in Germany.</li>
-  </ul>
+    <div>
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">Third-party services</h2>
+      <div class="space-y-2 text-gray-700 leading-relaxed">
+        <p><strong>Google</strong> — optional sign-in and calendar integration. Calendar access is only requested when you use import/export. Subject to <a href="https://policies.google.com/privacy" class="text-blue-600 hover:text-blue-800 underline">Google's Privacy Policy</a>.</p>
+        <p><strong>Hetzner Cloud</strong> — hosting provider, servers in Germany.</p>
+      </div>
+    </div>
 
-  <h2>Contact</h2>
-  <p>For privacy-related questions, email us at <a href="mailto:privacy@oneconnectedlife.org" class="text-blue-600 hover:text-blue-800">privacy@oneconnectedlife.org</a>.</p>
+    <div class="border-t border-gray-200 pt-6">
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">Questions?</h2>
+      <p class="text-gray-700 leading-relaxed">Email <a href="mailto:privacy@oneconnectedlife.org" class="text-blue-600 hover:text-blue-800 underline">privacy@oneconnectedlife.org</a>.</p>
+    </div>
+  </div>
 </div>
