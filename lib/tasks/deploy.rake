@@ -10,7 +10,7 @@ task :deploy do
 
   local_sha = `git rev-parse HEAD`.strip
   remote_version, _ = Open3.capture2("bin/kamal app version 2>/dev/null")
-  remote_sha = remote_version.strip
+  remote_sha = remote_version[/[0-9a-f]{40}/] || remote_version.strip
 
   if remote_sha == local_sha
     puts "Already running #{local_sha[0..6]} — nothing to deploy."
@@ -23,13 +23,14 @@ task :deploy do
 
   # Verify deploy succeeded
   new_version, _ = Open3.capture2("bin/kamal app version 2>/dev/null")
-  if new_version.strip == local_sha
+  deployed_sha = new_version[/[0-9a-f]{40}/] || new_version.strip
+  if deployed_sha == local_sha
     puts "\nDeploy verified — production running #{local_sha[0..6]}"
 
     # Move "Testing Locally" issues to "Acceptance Testing"
     move_testing_locally_to_acceptance
   else
-    puts "\nWARN: Deploy may have failed — expected #{local_sha[0..6]}, got #{new_version.strip[0..6]}"
+    puts "\nWARN: Deploy may have failed — expected #{local_sha[0..6]}, got #{deployed_sha[0..6]}"
   end
 end
 
