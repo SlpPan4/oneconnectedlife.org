@@ -6,6 +6,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="One Connected Life">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta property="og:title" content="<%= content_for(:title) || "One Connected Life" %>">
+    <meta property="og:description" content="<%= content_for(:description) || "One Connected Life" %>">
+    <meta property="og:image" content="<%= content_for(:og_image) || "https://oneconnectedlife.org/og-image.jpg" %>">
+    <meta property="og:type" content="website">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
