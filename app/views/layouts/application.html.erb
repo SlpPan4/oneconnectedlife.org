@@ -48,5 +48,11 @@
           <%= onboarding_tour_attrs %>>
       <%= yield %>
     </main>
+
+    <footer class="text-center text-xs text-gray-400 py-6 space-x-3">
+      <%= link_to "Privacy", privacy_path, class: "hover:text-gray-600" %>
+      <span>&middot;</span>
+      <%= link_to "Terms", terms_path, class: "hover:text-gray-600" %>
+    </footer>
   </body>
 </html>
