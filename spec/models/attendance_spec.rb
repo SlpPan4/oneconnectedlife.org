@@ -4,6 +4,7 @@
 #
 #  id               :integer          not null, primary key
 #  attended         :boolean          default(FALSE)
+#  rsvp             :string           default("yes")
 #  source           :string
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
