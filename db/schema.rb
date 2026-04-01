@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_01_210505) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_01_210842) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -206,6 +206,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_210505) do
     t.index ["inviter_id", "email"], name: "index_invitations_on_inviter_id_and_email"
     t.index ["inviter_id"], name: "index_invitations_on_inviter_id"
     t.index ["token"], name: "index_invitations_on_token", unique: true
+  end
+
+  create_table "life_updates", force: :cascade do |t|
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.datetime "published_at"
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.string "video_url"
+    t.index ["user_id"], name: "index_life_updates_on_user_id"
   end
 
   create_table "module_registrations", force: :cascade do |t|
@@ -439,6 +450,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_210505) do
   add_foreign_key "game_plays", "event_sessions"
   add_foreign_key "game_plays", "participants"
   add_foreign_key "invitations", "users", column: "inviter_id"
+  add_foreign_key "life_updates", "users"
   add_foreign_key "module_registrations", "users"
   add_foreign_key "notifications", "promises"
   add_foreign_key "notifications", "users"

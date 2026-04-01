@@ -66,6 +66,7 @@ class User < ApplicationRecord
   has_many :coachees, class_name: "User", foreign_key: :coach_id
   has_one :participant, dependent: :destroy
   has_many :profile_widgets, dependent: :destroy
+  has_many :life_updates, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :phone_number, with: ->(p) { p&.gsub(/\s/, "")&.presence }

@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   get "/whois/:handle", to: "profiles#show", as: :whois
   get "/profile/edit", to: "profiles#edit", as: :edit_profile
   patch "/profile", to: "profiles#update", as: :profile
+  resources :life_updates, only: %i[new create edit update]
 
   # Modules
   resources :modules, only: %i[index create] do
