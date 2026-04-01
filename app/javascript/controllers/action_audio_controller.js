@@ -164,18 +164,24 @@ export default class extends Controller {
   handleTick(event) {
     const { elapsed, phase } = event.detail
     this.updatePhaseColor(phase)
-    if (!this.startedValue || this.soundModeValue === "off") return
+    if (!this.startedValue || this.soundModeValue === "off") {
+      this.lastElapsed = elapsed
+      return
+    }
 
     // Reset break state at the start of a new slot
     if (elapsed === 0) this.onBreakValue = false
 
+    const prev = this.lastElapsed ?? elapsed
     const freq = this.tickingFrequencyValue
 
-    // Phase boundary sounds (play in "all" and "bells" modes)
-    if (elapsed === 0) this.play("bell", this.alertsVolumeValue)
-    else if (elapsed === 22 * 60 + 30) this.play("warning", this.alertsVolumeValue)
-    else if (elapsed === 23 * 60) this.play("bell", this.alertsVolumeValue)
-    else if (elapsed === 29 * 60 + 30) this.play("whistle", this.alertsVolumeValue)
+    // Phase boundary sounds (play in "all" and "bells" modes).
+    // Use range checks so sounds still fire if setInterval skips a second
+    // (e.g. browser tab backgrounded, main thread busy with fetch).
+    if (this._crossed(prev, elapsed, 0)) this.play("bell", this.alertsVolumeValue)
+    else if (this._crossed(prev, elapsed, 22 * 60 + 30)) this.play("warning", this.alertsVolumeValue)
+    else if (this._crossed(prev, elapsed, 23 * 60)) this.play("bell", this.alertsVolumeValue)
+    else if (this._crossed(prev, elapsed, 29 * 60 + 30)) this.play("whistle", this.alertsVolumeValue)
     // Ticking sounds — only in "all" mode and not on break
     else if (this.soundModeValue === "all" && !this.onBreakValue && freq > 0 && elapsed % freq === 0) {
       if (phase === "commit" || phase === "toolate") {
@@ -184,6 +190,17 @@ export default class extends Controller {
         this.play("tick", this.tickVolumeValue)
       }
     }
+
+    this.lastElapsed = elapsed
+  }
+
+  // Returns true if the boundary second was crossed (or hit exactly) between
+  // prev and elapsed. Handles the 1799→0 wraparound at cycle boundaries.
+  _crossed(prev, elapsed, boundary) {
+    if (elapsed >= boundary && prev < boundary) return true
+    // Wraparound: prev was near end of cycle, elapsed is at start
+    if (boundary === 0 && elapsed < prev) return true
+    return false
   }
 
   play(name, volumePercent) {

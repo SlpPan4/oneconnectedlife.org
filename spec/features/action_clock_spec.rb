@@ -255,6 +255,48 @@ RSpec.describe "Action clock", type: :feature do
       end
     end
 
+    it "plays boundary sounds even when timer skips the exact second" do
+      visit actions_root_path
+      expect(page).to have_text(aktion.focus)
+
+      # Enable sound
+      within("#navbar-clock") do
+        find("button", match: :first).click
+      end
+      sleep 1 # let audio buffers load
+
+      # Install a spy on the play method to track which sounds are triggered
+      page.execute_script(<<~JS)
+        (() => {
+          const el = document.getElementById('navbar-clock');
+          const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+          ctrl._playedSounds = [];
+          const originalPlay = ctrl.play.bind(ctrl);
+          ctrl.play = function(name, vol) {
+            ctrl._playedSounds.push(name);
+            originalPlay(name, vol);
+          };
+        })()
+      JS
+
+      # Simulate elapsed just BEFORE the 22:30 warning boundary
+      simulate_elapsed(22 * 60 + 29)
+
+      # Simulate elapsed just AFTER 22:30 — skipping the exact second (22:30 = 1350)
+      simulate_elapsed(22 * 60 + 31)
+
+      # The warning sound should still have played despite skipping elapsed=1350
+      played = page.evaluate_script(<<~JS)
+        (() => {
+          const el = document.getElementById('navbar-clock');
+          const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+          return ctrl._playedSounds;
+        })()
+      JS
+
+      expect(played).to include("warning")
+    end
+
     it "shows relax form at 25:00 with break activities" do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)
