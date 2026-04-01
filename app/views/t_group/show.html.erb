@@ -3,7 +3,9 @@
 <div class="max-w-2xl mx-auto">
   <header class="text-center mb-8">
     <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">T-Group</h1>
-    <p class="text-lg text-gray-500 italic">"<%= @event.description %>"</p>
+    <% if @event&.description.present? %>
+      <p class="text-lg text-gray-500 italic">"<%= @event.description %>"</p>
+    <% end %>
   </header>
 
   <%# What is T-Group %>
@@ -64,7 +66,7 @@
         <% end %>
       </div>
     <% else %>
-      <p class="text-gray-500">No upcoming session scheduled yet. Check back soon!</p>
+      <p class="text-gray-500">Nothing planned right now. Check back soon!</p>
     <% end %>
   </section>
 

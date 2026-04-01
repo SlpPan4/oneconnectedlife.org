@@ -11,6 +11,16 @@ RSpec.describe "T-Group", type: :request do
   end
 
   describe "GET /t-group" do
+    context "when no event exists" do
+      before { event.destroy! }
+
+      it "renders gracefully" do
+        get t_group_path
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Nothing planned right now")
+      end
+    end
+
     it "is accessible without authentication" do
       get t_group_path
       expect(response).to have_http_status(:ok)

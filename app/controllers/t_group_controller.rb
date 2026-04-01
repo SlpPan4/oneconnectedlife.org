@@ -38,10 +38,10 @@ class TGroupController < ApplicationController
   private
 
   def set_event
-    @event = Event.find_by!(title: "T-Group", event_type: "recurring")
+    @event = Event.find_by(title: "T-Group", event_type: "recurring")
   end
 
   def set_next_session
-    @next_session = @event.next_session
+    @next_session = @event&.next_session
   end
 end
