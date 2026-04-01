@@ -2,6 +2,10 @@ class VideosController < ApplicationController
   allow_unauthenticated_access only: %i[index show]
   before_action :set_video, only: %i[show edit update]
 
+  def mine
+    @videos = Current.user.videos.ordered
+  end
+
   def index
     @videos = Video.includes(:participants, :video_modules)
     @videos = @videos.for_module(params[:module_key]) if params[:module_key].present?

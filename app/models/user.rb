@@ -67,6 +67,7 @@ class User < ApplicationRecord
   has_one :participant, dependent: :destroy
   has_many :profile_widgets, dependent: :destroy
   has_many :life_updates, dependent: :destroy
+  has_many :videos, foreign_key: :uploader_id, dependent: :nullify
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :phone_number, with: ->(p) { p&.gsub(/\s/, "")&.presence }

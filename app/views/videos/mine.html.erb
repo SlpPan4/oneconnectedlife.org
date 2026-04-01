@@ -1,0 +1,37 @@
+<% content_for(:title) { "Your Videos — One Connected Life" } %>
+
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-lg font-semibold text-gray-900">Your Videos</h1>
+    <%= link_to "Add Video", new_video_path, class: "bg-blue-600 text-white px-4 py-1.5 rounded-lg hover:bg-blue-700 text-sm font-medium" %>
+  </div>
+
+  <% if @videos.any? %>
+    <div class="space-y-3">
+      <% @videos.each do |video| %>
+        <div class="bg-white rounded-lg border border-gray-200 p-4 flex gap-4">
+          <img src="<%= video.thumbnail_url %>" class="w-32 h-20 object-cover rounded" alt="">
+          <div class="flex-1">
+            <div class="flex items-start justify-between">
+              <%= link_to video.title, video, class: "text-sm font-medium text-gray-900 hover:text-blue-600" %>
+              <%= link_to "Edit", edit_video_path(video), class: "text-xs text-gray-400 hover:text-gray-600" %>
+            </div>
+            <p class="text-xs text-gray-400 mt-1"><%= video.created_at.strftime("%B %-d, %Y") %></p>
+            <% if video.processing? %>
+              <span class="text-xs text-blue-600">Summarizing...</span>
+            <% elsif video.status == "error" %>
+              <span class="text-xs text-red-600">Summarization failed</span>
+            <% elsif video.summarized? %>
+              <span class="text-xs text-green-600">Summarized</span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="bg-white rounded-lg border border-gray-200 p-6 text-center">
+      <p class="text-sm text-gray-400">No videos yet.</p>
+      <p class="text-sm text-gray-400 mt-1"><%= link_to "Add your first video", new_video_path, class: "text-blue-600 hover:text-blue-800" %></p>
+    </div>
+  <% end %>
+</div>

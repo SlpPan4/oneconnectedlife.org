@@ -112,6 +112,7 @@ Rails.application.routes.draw do
   get "/education/videos", to: "education#videos"
 
   # ── Videos (shared) ─────────────────────────────────────────────
+  get "/my/videos", to: "videos#mine", as: :my_videos
   resources :videos, only: %i[index show new create edit update]
 
   # ── Action Game ───────────────────────────────────────────────────
