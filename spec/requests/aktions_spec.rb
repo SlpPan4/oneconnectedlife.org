@@ -45,7 +45,7 @@ RSpec.describe "Aktions", type: :request do
         get aktion_path(aktion)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Current work")
-        expect(response.body).to include("Save Review")
+        expect(response.body).to include("flow_score")
       end
     end
 
@@ -56,7 +56,7 @@ RSpec.describe "Aktions", type: :request do
         get aktion_path(past_aktion)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Past work")
-        expect(response.body).not_to include("Save Review")
+        expect(response.body).not_to include("flow_score")
         expect(response.body).to include("4/5")
       end
 
@@ -71,7 +71,7 @@ RSpec.describe "Aktions", type: :request do
       it "shows the edit form when expert clicks edit" do
         create(:action_game_profile, user: user, integrity_level: "expert")
         get aktion_path(past_aktion, edit: true)
-        expect(response.body).to include("Save Review")
+        expect(response.body).to include("flow_score")
       end
     end
   end

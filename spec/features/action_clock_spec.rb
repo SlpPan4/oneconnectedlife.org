@@ -128,16 +128,15 @@ RSpec.describe "Action clock", type: :feature do
       expect(page).to have_text("Review")
       expect(page).to have_css("[data-action-clock-target='relaxForm']", visible: false)
 
-      # Submit the review
+      # Auto-saves in background via fetch — no DOM replacement
       within("[data-action-clock-target='reviewForm']") do
         select "4", from: "aktion[flow_score]"
         select "4", from: "aktion[value_score]"
         fill_in "aktion[flow_notes]", with: "Felt focused"
         fill_in "aktion[value_notes]", with: "Got a lot done"
-        click_button "Save Review"
       end
 
-      sleep 1
+      sleep 2
       aktion.reload
       expect(aktion.flow_score).to eq(4)
       expect(aktion.value_score).to eq(4)
@@ -161,10 +160,9 @@ RSpec.describe "Action clock", type: :feature do
       within("[data-action-clock-target='reviewForm']") do
         select "4", from: "aktion[flow_score]"
         select "4", from: "aktion[value_score]"
-        click_button "Save Review"
       end
 
-      sleep 1
+      sleep 2
 
       # onBreak should be true, soundMode unchanged (user's choice is separate)
       state = page.evaluate_script(<<~JS)
@@ -190,10 +188,9 @@ RSpec.describe "Action clock", type: :feature do
         check "aktion[break_activities][water]"
         check "aktion[break_activities][stretch]"
         check "aktion[break_activities][breaths]"
-        click_button "Save Break"
       end
 
-      sleep 1
+      sleep 2
       aktion.reload
       expect(aktion.break_activities).to include("water" => "true", "stretch" => "true", "breaths" => "true")
     end
