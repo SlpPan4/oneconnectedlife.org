@@ -1,5 +1,6 @@
 class VideoSummarizerService
-  PYTHON = "/Users/mihai/coding/ocl/youtube-chapters/.venv/bin/python3"
+  VENV_PYTHON = "/Users/mihai/coding/ocl/youtube-chapters/.venv/bin/python3"
+  PYTHON = File.exist?(VENV_PYTHON) ? VENV_PYTHON : "python3"
   MODEL = "claude-sonnet-4-6"
 
   def initialize(video)
