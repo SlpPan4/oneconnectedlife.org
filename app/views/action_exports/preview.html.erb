@@ -5,6 +5,12 @@
     <h1 class="text-lg font-semibold text-gray-900 mb-1">Export Preview</h1>
     <p class="text-sm text-gray-500 mb-4"><%= @date.strftime("%A, %B %d, %Y") %> — <%= @aktions.size %> actions</p>
 
+    <% if @calendar.calendar_created? %>
+      <div class="rounded-lg border border-blue-200 bg-blue-50 p-3 mb-4">
+        <p class="text-sm text-blue-800">A new <strong>"Actions"</strong> calendar will be created in your Google Calendar. Please don't rename it — the app uses the name to find it.</p>
+      </div>
+    <% end %>
+
     <% if @new_exports.empty? && @conflicts.empty? %>
       <p class="text-gray-500 py-4">Nothing to export — calendar is already up to date.</p>
       <% if @unchanged.any? %>

@@ -13,8 +13,8 @@ class ActionExportsController < ApplicationController
       .where(timeslot: @date.in_time_zone(@tz).beginning_of_day..@date.in_time_zone(@tz).end_of_day)
       .by_timeslot.reverse
 
-    calendar = GoogleCalendarService.new
-    cal_events = calendar.fetch_events_raw(@date, timezone: @tz)
+    @calendar = GoogleCalendarService.new
+    cal_events = @calendar.fetch_events_raw(@date, timezone: @tz)
     cal_by_time = cal_events.index_by { |e| e.start.date_time.iso8601 }
 
     @new_exports = []

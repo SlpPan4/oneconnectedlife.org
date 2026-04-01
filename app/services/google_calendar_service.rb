@@ -103,7 +103,14 @@ class GoogleCalendarService
     created = @service.insert_calendar(
       Google::Apis::CalendarV3::Calendar.new(summary: CALENDAR_NAME)
     )
+    @calendar_created = true
     created.id
+  end
+
+  public
+
+  def calendar_created?
+    @calendar_created == true
   end
 
   def parse_event(event)
