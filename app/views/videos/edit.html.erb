@@ -1,0 +1,33 @@
+<% content_for(:title) { "Edit Video — One Connected Life" } %>
+
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <h1 class="text-lg font-semibold text-gray-900 mb-4">Edit Video</h1>
+
+    <div class="mb-4">
+      <img src="<%= @video.thumbnail_url %>" class="w-full rounded-lg" alt="<%= @video.title %>">
+    </div>
+
+    <%= form_with model: @video, class: "space-y-4", data: { turbo: false } do |f| %>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+        <%= f.text_field :title, class: "w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+        <%= f.text_area :description, rows: 4, class: "w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <label class="flex items-center gap-2 cursor-pointer">
+        <%= check_box_tag :summarize, "1", !@video.summarized?, class: "rounded" %>
+        <span class="text-sm text-gray-700"><%= @video.summarized? ? "Re-summarize with AI" : "Summarize with AI" %></span>
+      </label>
+
+      <div class="flex gap-3">
+        <%= f.submit "Save", class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
+        <%= link_to "Cancel", @video, class: "text-gray-500 hover:text-gray-700 px-4 py-2" %>
+      </div>
+    <% end %>
+  </div>
+</div>

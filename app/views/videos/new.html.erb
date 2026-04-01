@@ -1,0 +1,35 @@
+<% content_for(:title) { "Add Video — One Connected Life" } %>
+
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <h1 class="text-lg font-semibold text-gray-900 mb-4">Add a YouTube Video</h1>
+
+    <% if @video.errors.any? %>
+      <div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
+        <% @video.errors.full_messages.each do |msg| %>
+          <p class="text-sm text-red-700"><%= msg %></p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= form_with url: videos_path, method: :post, class: "space-y-4", data: { turbo: false } do |f| %>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">YouTube URL</label>
+        <%= f.url_field :youtube_url, name: "video[youtube_url]",
+              placeholder: "https://www.youtube.com/watch?v=...",
+              class: "w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500",
+              required: true, autofocus: true %>
+      </div>
+
+      <label class="flex items-center gap-2 cursor-pointer">
+        <%= check_box_tag :summarize, "1", true, class: "rounded" %>
+        <span class="text-sm text-gray-700">Summarize with AI</span>
+        <span class="text-xs text-gray-400">(generates TLDR, summary, and chapters)</span>
+      </label>
+
+      <%= f.submit "Add Video", class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
+    <% end %>
+  </div>
+
+  <%= link_to "← Back to Videos", videos_path, class: "text-sm text-gray-400 hover:text-gray-600" %>
+</div>

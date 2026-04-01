@@ -110,7 +110,7 @@ Rails.application.routes.draw do
   get "/education/videos", to: "education#videos"
 
   # ── Videos (shared) ─────────────────────────────────────────────
-  resources :videos, only: %i[index show]
+  resources :videos, only: %i[index show new create edit update]
 
   # ── Action Game ───────────────────────────────────────────────────
   get "/actions", to: "action_dashboard#show", as: :actions_root

@@ -8,6 +8,7 @@
 #  duration_seconds :integer
 #  published_at     :datetime
 #  recorded_on      :date
+#  status           :string           default("draft")
 #  summary          :text
 #  title            :string           not null
 #  tldr             :string
@@ -27,17 +28,31 @@
 #  uploader_id  (uploader_id => users.id)
 #
 class Video < ApplicationRecord
+  STATUSES = %w[draft processing published error].freeze
+
   belongs_to :uploader, class_name: "User", optional: true
 
   has_many :video_participants, dependent: :destroy
   has_many :participants, through: :video_participants
   has_many :video_modules, dependent: :destroy
+  has_many :life_updates, dependent: :nullify
 
   validates :youtube_id, presence: true, uniqueness: true
   validates :title, presence: true
+  validates :status, inclusion: { in: STATUSES }
 
   scope :ordered, -> { order(Arel.sql("COALESCE(recorded_on, DATE(published_at)) DESC")) }
   scope :for_module, ->(key) { joins(:video_modules).where(video_modules: { module_key: key.to_s }) }
+
+  def self.extract_youtube_id(url)
+    return nil if url.blank?
+
+    if url.match?(/youtu\.be/)
+      url.split("/").last.split("?").first
+    elsif url.match?(/youtube\.com/)
+      url[/[?&]v=([^&]+)/, 1]
+    end
+  end
 
   def youtube_url
     "https://www.youtube.com/watch?v=#{youtube_id}"
@@ -53,5 +68,17 @@ class Video < ApplicationRecord
 
   def module_keys
     video_modules.pluck(:module_key)
+  end
+
+  def processing?
+    status == "processing"
+  end
+
+  def published?
+    status == "published"
+  end
+
+  def summarized?
+    tldr.present? || summary.present?
   end
 end
