@@ -3,7 +3,14 @@
 <%= turbo_stream_from "video_#{@video.id}" %>
 
 <div class="max-w-4xl mx-auto">
-  <p class="text-sm text-gray-500 mb-6"><%= link_to "Videos", videos_path, class: "hover:text-gray-700" %> &rarr; <%= @video.title.truncate(40) %></p>
+  <p class="text-sm text-gray-500 mb-6">
+    <% if authenticated? && @video.uploader == Current.user %>
+      <%= link_to "My Videos", my_videos_path, class: "hover:text-gray-700" %>
+    <% else %>
+      <%= link_to "Videos", videos_path, class: "hover:text-gray-700" %>
+    <% end %>
+    &rarr; <%= @video.title.truncate(40) %>
+  </p>
 
   <div class="aspect-video mb-6">
     <iframe src="<%= @video.youtube_embed_url %>" class="w-full h-full rounded-lg"
