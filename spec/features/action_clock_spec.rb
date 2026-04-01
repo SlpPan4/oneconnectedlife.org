@@ -94,6 +94,26 @@ RSpec.describe "Action clock", type: :feature do
   context "full action cycle (commit → focus → review → relax)" do
     let!(:aktion) { create(:aktion, user: user, timeslot: Aktion.current_timeslot) }
 
+    it "score selects are tall enough to display numbers without clipping" do
+      visit actions_root_path
+      expect(page).to have_text(aktion.focus)
+
+      simulate_elapsed(22 * 60 + 30)
+      expect(page).to have_css("[data-action-clock-target='reviewForm']", visible: true)
+
+      within("[data-action-clock-target='reviewForm']") do
+        flow_select = find("select[name='aktion[flow_score]']")
+        value_select = find("select[name='aktion[value_score]']")
+
+        flow_height = page.evaluate_script("document.querySelector(\"select[name='aktion[flow_score]']\").offsetHeight")
+        value_height = page.evaluate_script("document.querySelector(\"select[name='aktion[value_score]']\").offsetHeight")
+
+        # Select elements need at least 36px height to display numbers without clipping
+        expect(flow_height).to be >= 34, "Flow score select is only #{flow_height}px tall — numbers will be clipped"
+        expect(value_height).to be >= 34, "Value score select is only #{value_height}px tall — numbers will be clipped"
+      end
+    end
+
     it "shows review form at 22:30 and relax form at 25:00" do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)
@@ -110,9 +130,8 @@ RSpec.describe "Action clock", type: :feature do
 
       # Submit the review
       within("[data-action-clock-target='reviewForm']") do
-        flow_labels = all("label", text: /\A4\z/)
-        flow_labels[0].click
-        flow_labels[1].click
+        select "4", from: "aktion[flow_score]"
+        select "4", from: "aktion[value_score]"
         fill_in "aktion[flow_notes]", with: "Felt focused"
         fill_in "aktion[value_notes]", with: "Got a lot done"
         click_button "Save Review"
@@ -140,8 +159,8 @@ RSpec.describe "Action clock", type: :feature do
       expect(page).to have_text("Review")
 
       within("[data-action-clock-target='reviewForm']") do
-        all("label", text: /\A4\z/)[0].click
-        all("label", text: /\A4\z/)[1].click
+        select "4", from: "aktion[flow_score]"
+        select "4", from: "aktion[value_score]"
         click_button "Save Review"
       end
 

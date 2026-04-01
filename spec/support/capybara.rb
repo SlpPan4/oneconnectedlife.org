@@ -6,7 +6,8 @@ Capybara.register_driver :playwright do |app|
     browser_type: :chromium,
     headless: ENV.fetch("HEADLESS", "true") != "false",
     slowMo: ENV["SLOWMO"]&.to_f,
-    viewport: { width: 1280, height: 720 }
+    viewport: { width: 1280, height: 720 },
+    playwright_cli_executable_path: "npx playwright@1.58.1"
   )
 end
 
@@ -19,6 +20,7 @@ module SystemTestHelpers
   def sign_in(user)
     visit new_session_path
     fill_in "Email", with: user.email_address
+    click_button "Continue"
     fill_in "Password", with: "password123"
     click_button "Sign in"
   end
