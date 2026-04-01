@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_01_211410) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_01_211923) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -423,15 +423,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_211410) do
   end
 
   create_table "videos", force: :cascade do |t|
+    t.text "chapters"
     t.datetime "created_at", null: false
     t.text "description"
     t.integer "duration_seconds"
     t.datetime "published_at"
     t.date "recorded_on"
+    t.text "summary"
     t.string "title", null: false
+    t.string "tldr"
     t.datetime "updated_at", null: false
+    t.integer "uploader_id"
     t.string "youtube_id", null: false
     t.index ["recorded_on"], name: "index_videos_on_recorded_on"
+    t.index ["uploader_id"], name: "index_videos_on_uploader_id"
     t.index ["youtube_id"], name: "index_videos_on_youtube_id", unique: true
   end
 
@@ -470,4 +475,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_211410) do
   add_foreign_key "video_modules", "videos"
   add_foreign_key "video_participants", "participants"
   add_foreign_key "video_participants", "videos"
+  add_foreign_key "videos", "users", column: "uploader_id"
 end
