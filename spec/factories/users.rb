@@ -11,6 +11,7 @@
 #  email_address                  :string           not null
 #  end_of_day_hour                :integer          default(18), not null
 #  estimated_promise_keeping_rate :integer
+#  handle                         :string
 #  name                           :string           not null
 #  onboarding_completed           :boolean          default(FALSE), not null
 #  onboarding_phase               :string
@@ -29,6 +30,7 @@
 #
 #  index_users_on_coach_id          (coach_id)
 #  index_users_on_email_address     (email_address) UNIQUE
+#  index_users_on_handle            (handle) UNIQUE
 #  index_users_on_provider_and_uid  (provider,uid) UNIQUE
 #
 # Foreign Keys

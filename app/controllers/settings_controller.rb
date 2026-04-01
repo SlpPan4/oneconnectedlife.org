@@ -13,6 +13,6 @@ class SettingsController < ApplicationController
   private
 
   def settings_params
-    params.require(:user).permit(:name, :timezone, :end_of_day_hour, :satisfaction_target, :phone_number)
+    params.require(:user).permit(:name, :handle, :timezone, :end_of_day_hour, :satisfaction_target, :phone_number)
   end
 end

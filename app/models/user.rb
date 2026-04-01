@@ -11,6 +11,7 @@
 #  email_address                  :string           not null
 #  end_of_day_hour                :integer          default(18), not null
 #  estimated_promise_keeping_rate :integer
+#  handle                         :string
 #  name                           :string           not null
 #  onboarding_completed           :boolean          default(FALSE), not null
 #  onboarding_phase               :string
@@ -29,6 +30,7 @@
 #
 #  index_users_on_coach_id          (coach_id)
 #  index_users_on_email_address     (email_address) UNIQUE
+#  index_users_on_handle            (handle) UNIQUE
 #  index_users_on_provider_and_uid  (provider,uid) UNIQUE
 #
 # Foreign Keys
@@ -63,6 +65,7 @@ class User < ApplicationRecord
   belongs_to :coach, class_name: "User", optional: true
   has_many :coachees, class_name: "User", foreign_key: :coach_id
   has_one :participant, dependent: :destroy
+  has_many :profile_widgets, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :phone_number, with: ->(p) { p&.gsub(/\s/, "")&.presence }
@@ -70,12 +73,17 @@ class User < ApplicationRecord
     zone = ActiveSupport::TimeZone[tz.strip]
     zone ? tz.strip : "UTC"
   }
+  normalizes :handle, with: ->(h) { h.strip.downcase.gsub(/[^a-z0-9-]/, "") }
 
+  before_validation :generate_handle, on: :create
   after_create :assign_fernando_as_customer
   after_create :send_welcome_email
 
   validates :name, presence: true
   validates :email_address, presence: true, uniqueness: true
+  validates :handle, presence: true, uniqueness: true,
+            format: { with: /\A[a-z0-9][a-z0-9-]*[a-z0-9]\z/, message: "must be lowercase letters, numbers, and hyphens" },
+            length: { in: 2..30 }
   validates :phone_number, format: { with: /\A\+\d{10,15}\z/, message: "must be in international format (e.g., +31612345678)" }, allow_blank: true
   validates :end_of_day_hour, inclusion: { in: 17..22 }
   validates :satisfaction_target, inclusion: { in: 50..100 }
@@ -145,7 +153,35 @@ class User < ApplicationRecord
     update!(banned_at: nil)
   end
 
+  def enabled_widgets
+    profile_widgets.where(enabled: true).order(:position)
+  end
+
+  def widget_enabled?(key)
+    profile_widgets.exists?(widget_key: key.to_s, enabled: true)
+  end
+
   private
+
+  def generate_handle
+    return if handle.present?
+
+    parts = name.to_s.strip.split
+    base = if parts.length > 1
+      "#{parts.first}-#{parts.last[0]}".downcase.gsub(/[^a-z0-9-]/, "")
+    else
+      parts.first.to_s.downcase.gsub(/[^a-z0-9-]/, "")
+    end
+    base = "user" if base.blank?
+
+    candidate = base
+    n = 2
+    while User.where(handle: candidate).where.not(id: id).exists?
+      candidate = "#{base}#{n}"
+      n += 1
+    end
+    self.handle = candidate
+  end
 
   def email_domain_not_blocked
     domain = email_address.to_s.split("@").last&.downcase

@@ -18,6 +18,11 @@ Rails.application.routes.draw do
   get "/privacy", to: "pages#privacy", as: :privacy
   get "/terms", to: "pages#terms", as: :terms
 
+  # Profiles
+  get "/whois/:handle", to: "profiles#show", as: :whois
+  get "/profile/edit", to: "profiles#edit", as: :edit_profile
+  patch "/profile", to: "profiles#update", as: :profile
+
   # Modules
   resources :modules, only: %i[index create] do
     collection do

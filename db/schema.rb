@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_01_201743) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_01_210505) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -262,6 +262,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_201743) do
     t.index ["user_id"], name: "index_participants_on_user_id"
   end
 
+  create_table "profile_widgets", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.boolean "enabled", default: true, null: false
+    t.integer "position"
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.string "widget_key"
+    t.index ["user_id", "widget_key"], name: "index_profile_widgets_on_user_id_and_widget_key", unique: true
+    t.index ["user_id"], name: "index_profile_widgets_on_user_id"
+  end
+
   create_table "promise_versions", force: :cascade do |t|
     t.string "action", null: false
     t.integer "actor_id", null: false
@@ -350,6 +361,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_201743) do
     t.string "email_address", null: false
     t.integer "end_of_day_hour", default: 18, null: false
     t.integer "estimated_promise_keeping_rate"
+    t.string "handle"
     t.string "name", null: false
     t.boolean "onboarding_completed", default: false, null: false
     t.string "onboarding_phase"
@@ -363,6 +375,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_201743) do
     t.datetime "updated_at", null: false
     t.index ["coach_id"], name: "index_users_on_coach_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.index ["handle"], name: "index_users_on_handle", unique: true
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
 
@@ -430,6 +443,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_201743) do
   add_foreign_key "notifications", "promises"
   add_foreign_key "notifications", "users"
   add_foreign_key "participants", "users"
+  add_foreign_key "profile_widgets", "users"
   add_foreign_key "promise_versions", "promises"
   add_foreign_key "promise_versions", "users", column: "actor_id"
   add_foreign_key "promises", "users", column: "customer_id"
