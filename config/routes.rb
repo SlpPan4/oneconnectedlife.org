@@ -89,6 +89,9 @@ Rails.application.routes.draw do
     resources :event_sessions, only: %i[new create edit update]
   end
 
+  # ── CoBALT ───────────────────────────────────────────────────────
+  get "/cobalt/initiation", to: "cobalt#initiation", as: :cobalt_initiation
+
   # ── Education ────────────────────────────────────────────────────
   get "/education", to: "education#show", as: :education_root
   get "/education/philosophy", to: "education#philosophy"
