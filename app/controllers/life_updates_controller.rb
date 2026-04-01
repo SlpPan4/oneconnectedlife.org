@@ -7,10 +7,11 @@ class LifeUpdatesController < ApplicationController
 
   def create
     @life_update = Current.user.life_updates.build(life_update_params)
-    @life_update.published_at = Time.current if params[:publish]
+    @life_update.status = "processing"
 
     if @life_update.save
-      redirect_to whois_path(handle: Current.user.handle), notice: "Life update created."
+      ProcessLifeUpdateJob.perform_later(@life_update)
+      redirect_to whois_path(handle: Current.user.handle), notice: "Processing your video..."
     else
       render :new, status: :unprocessable_content
     end
@@ -20,8 +21,6 @@ class LifeUpdatesController < ApplicationController
   end
 
   def update
-    @life_update.published_at = Time.current if params[:publish] && !@life_update.published?
-
     if @life_update.update(life_update_params)
       redirect_to whois_path(handle: Current.user.handle), notice: "Life update saved."
     else

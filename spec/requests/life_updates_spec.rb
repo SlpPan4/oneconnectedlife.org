@@ -23,46 +23,26 @@ RSpec.describe "Life Updates", type: :request do
   describe "POST /life_updates" do
     before { sign_in_as(user) }
 
-    it "creates a draft update" do
+    it "creates a processing update and enqueues job" do
       expect {
-        post life_updates_path, params: { life_update: { title: "Summer 2026", body: "Good times." } }
+        post life_updates_path, params: { life_update: { video_url: "https://www.youtube.com/watch?v=abc123" } }
       }.to change(LifeUpdate, :count).by(1)
+        .and have_enqueued_job(ProcessLifeUpdateJob)
 
       update = LifeUpdate.last
-      expect(update.title).to eq("Summer 2026")
-      expect(update.published_at).to be_nil
-    end
-
-    it "creates and publishes an update" do
-      post life_updates_path, params: { life_update: { title: "Summer 2026", body: "Good times." }, publish: "1" }
-
-      update = LifeUpdate.last
-      expect(update.published_at).to be_present
-    end
-
-    it "embeds YouTube videos" do
-      post life_updates_path, params: {
-        life_update: { title: "Video update", video_url: "https://www.youtube.com/watch?v=abc123" },
-        publish: "1"
-      }
-
-      update = LifeUpdate.last
-      expect(update.youtube_video_id).to eq("abc123")
+      expect(update.status).to eq("processing")
+      expect(update.video_url).to eq("https://www.youtube.com/watch?v=abc123")
+      expect(response).to redirect_to(whois_path(handle: "test-u"))
     end
   end
 
   describe "PATCH /life_updates/:id" do
     before { sign_in_as(user) }
-    let!(:life_update) { user.life_updates.create!(title: "Draft", body: "WIP") }
+    let!(:life_update) { user.life_updates.create!(video_url: "https://youtube.com/watch?v=x", title: "Old", status: "published", published_at: Time.current) }
 
     it "updates the life update" do
-      patch life_update_path(life_update), params: { life_update: { title: "Final" } }
-      expect(life_update.reload.title).to eq("Final")
-    end
-
-    it "publishes on update" do
-      patch life_update_path(life_update), params: { life_update: { title: "Final" }, publish: "1" }
-      expect(life_update.reload.published_at).to be_present
+      patch life_update_path(life_update), params: { life_update: { title: "New Title" } }
+      expect(life_update.reload.title).to eq("New Title")
     end
   end
 end

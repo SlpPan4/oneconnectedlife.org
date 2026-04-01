@@ -21,7 +21,8 @@ RSpec.describe "Profiles", type: :request do
 
       it "shows edit link" do
         get whois_path(handle: user.handle)
-        expect(response.body).to include("Edit profile")
+        expect(response.body).to include("Edit")
+        expect(response.body).to include(edit_profile_path)
       end
     end
 

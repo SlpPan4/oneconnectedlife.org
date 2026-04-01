@@ -1,13 +1,46 @@
+# == Schema Information
+#
+# Table name: life_updates
+#
+#  id           :integer          not null, primary key
+#  body         :text
+#  published_at :datetime
+#  status       :string           default("draft")
+#  title        :string
+#  video_url    :string
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  user_id      :integer          not null
+#
+# Indexes
+#
+#  index_life_updates_on_user_id  (user_id)
+#
+# Foreign Keys
+#
+#  user_id  (user_id => users.id)
+#
 class LifeUpdate < ApplicationRecord
+  STATUSES = %w[draft processing published].freeze
+
   belongs_to :user
 
-  validates :title, presence: true
+  validates :video_url, presence: true
+  validates :status, inclusion: { in: STATUSES }
 
-  scope :published, -> { where.not(published_at: nil).order(published_at: :desc) }
+  scope :published, -> { where(status: "published").order(published_at: :desc) }
+  scope :processing, -> { where(status: "processing") }
+  scope :visible, -> { where(status: %w[processing published]).order(created_at: :desc) }
   scope :recent, -> { order(created_at: :desc) }
 
+  after_update_commit -> { broadcast_replace_to "life_updates_#{user_id}" }
+
+  def processing?
+    status == "processing"
+  end
+
   def published?
-    published_at.present?
+    status == "published"
   end
 
   def youtube_video_id

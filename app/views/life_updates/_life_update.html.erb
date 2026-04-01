@@ -1,0 +1,29 @@
+<%= turbo_frame_tag life_update do %>
+  <div class="border-b border-gray-100 pb-6 last:border-0 last:pb-0">
+    <div class="flex justify-between items-start mb-2">
+      <h3 class="font-semibold text-gray-900"><%= life_update.title %></h3>
+      <span class="text-xs text-gray-400"><%= life_update.published_at&.strftime("%B %Y") %></span>
+    </div>
+
+    <% if life_update.youtube_video_id %>
+      <div class="aspect-video mb-3 rounded-lg overflow-hidden">
+        <iframe src="https://www.youtube.com/embed/<%= life_update.youtube_video_id %>"
+                class="w-full h-full" frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen></iframe>
+      </div>
+    <% elsif life_update.loom_video_id %>
+      <div class="aspect-video mb-3 rounded-lg overflow-hidden">
+        <iframe src="https://www.loom.com/embed/<%= life_update.loom_video_id %>"
+                class="w-full h-full" frameborder="0"
+                allowfullscreen></iframe>
+      </div>
+    <% end %>
+
+    <% if life_update.body.present? %>
+      <div class="text-gray-600 text-sm leading-relaxed prose prose-sm max-w-none">
+        <%= simple_format(life_update.body) %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
