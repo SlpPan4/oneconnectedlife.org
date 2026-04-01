@@ -3,107 +3,97 @@
 <div class="max-w-2xl mx-auto">
   <header class="text-center mb-8">
     <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">T-Group</h1>
-    <% if @event&.description.present? %>
-      <p class="text-lg text-gray-500 italic">"<%= @event.description %>"</p>
-    <% end %>
   </header>
 
-  <%# What is T-Group %>
+  <%# Description %>
   <section class="bg-white p-6 rounded-xl shadow-sm mb-6">
-    <h2 class="text-xl font-semibold text-blue-500 mb-3">What is T-Group?</h2>
-    <p class="text-gray-600 mb-4">
-      T-Group is a foundational Connection Game for practicing presence in a group setting.
-      Together, we practice staying with what's alive right now — feelings over thoughts,
-      the present moment over stories about the past or future.
+    <p class="text-gray-600 text-lg leading-relaxed">
+      Most conversations happen on autopilot — we tell stories, give opinions, stay safe.
+      T-Group strips all of that away. What's left is the present moment: what you're feeling,
+      what you're noticing, what's alive between you and the people in the room.
+      It's awkward, then liberating, then addictive.
     </p>
-
-    <blockquote class="italic pl-4 border-l-[3px] border-blue-400 text-gray-500 mb-4">
-      Practicing presence<br>
-      Now, over past and future<br>
-      Feelings, over thoughts
-    </blockquote>
-
-    <p class="text-gray-600">
-      No experience necessary. All you need is a willingness to show up and be present.
-      Sessions are held on Zoom and facilitated by experienced Connection Games practitioners.
+    <p class="text-gray-500 mt-4">
+      No experience necessary. 90 minutes on Zoom, facilitated by experienced practitioners.
     </p>
   </section>
 
-  <%# Next Session %>
+  <%# Upcoming Sessions %>
   <section class="bg-white p-6 rounded-xl shadow-sm mb-6">
-    <h2 class="text-xl font-semibold text-blue-500 mb-3">Next Session</h2>
+    <h2 class="text-xl font-semibold text-blue-500 mb-4">Upcoming Sessions</h2>
 
-    <% if @next_session %>
-      <div class="space-y-2 text-gray-700">
-        <p>
-          <span class="font-semibold">When:</span>
-          <%= @next_session.starts_at.in_time_zone("Europe/Amsterdam").strftime("%A, %B %-d, %Y") %>
-          <br>
-          <span class="ml-14">
-            <%= @next_session.starts_at.in_time_zone("Europe/Amsterdam").strftime("%-I:%M %p %Z") %>
-            (<%= @next_session.starts_at.in_time_zone("America/New_York").strftime("%-I:%M %p %Z") %>)
-          </span>
-        </p>
-        <p><span class="font-semibold">Duration:</span> 90 minutes</p>
-        <p><span class="font-semibold">Where:</span> Zoom (link provided after signup)</p>
-      </div>
-
-      <div class="mt-6">
-        <% if @signed_up %>
-          <div class="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-            <p class="text-green-800 font-semibold mb-2">You're signed up!</p>
-            <div class="flex justify-center gap-4">
-              <a href="<%= TGroupController::ZOOM_URL %>"
-                 target="_blank" rel="noopener"
-                 class="text-blue-500 underline">
-                Join on Zoom
-              </a>
-              <a href="<%= @gcal_url %>"
-                 target="_blank" rel="noopener"
-                 class="text-blue-500 underline">
-                Add to Google Calendar
-              </a>
+    <% if @upcoming_sessions.any? %>
+      <div class="flex flex-wrap gap-4 mb-6">
+        <% @upcoming_sessions.each_with_index do |session, i| %>
+          <% session_time = session.starts_at.in_time_zone("Europe/Amsterdam") %>
+          <div class="flex flex-col items-center w-24">
+            <div class="w-20 h-20 rounded-lg shadow-sm border border-gray-200 overflow-hidden text-center">
+              <div class="bg-blue-500 text-white text-xs font-bold uppercase py-1 tracking-wide">
+                <%= session_time.strftime("%b") %>
+              </div>
+              <div class="bg-white flex items-center justify-center h-14">
+                <span class="text-3xl font-bold text-gray-900"><%= session_time.strftime("%-d") %></span>
+              </div>
             </div>
+            <p class="text-xs text-gray-500 mt-1.5 text-center">
+              <%= session_time.strftime("%A") %><br>
+              <%= session_time.strftime("%-I:%M %p") %>
+            </p>
           </div>
-        <% else %>
-          <%= button_to "Sign Up for This Session",
-                t_group_signup_path,
-                method: :post,
-                class: "block w-full text-center bg-red-500 text-white font-bold text-lg px-8 py-4 rounded-lg shadow-md hover:bg-red-600 hover:shadow-lg hover:-translate-y-0.5 transition cursor-pointer" %>
         <% end %>
       </div>
+
+      <% if @signed_up %>
+        <div class="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+          <p class="text-green-800 font-semibold mb-2">You're signed up!</p>
+          <div class="flex justify-center gap-4">
+            <a href="<%= TGroupController::ZOOM_URL %>"
+               target="_blank" rel="noopener"
+               class="text-blue-500 underline">
+              Join on Zoom
+            </a>
+            <a href="<%= @gcal_url %>"
+               target="_blank" rel="noopener"
+               class="text-blue-500 underline">
+              Add to Google Calendar
+            </a>
+          </div>
+        </div>
+      <% else %>
+        <%= button_to "Sign Up for This Week",
+              t_group_signup_path,
+              method: :post,
+              class: "block w-full text-center bg-red-500 text-white font-bold text-lg px-8 py-4 rounded-lg shadow-md hover:bg-red-600 hover:shadow-lg hover:-translate-y-0.5 transition cursor-pointer" %>
+      <% end %>
     <% else %>
       <p class="text-gray-500">Nothing planned right now. Check back soon!</p>
     <% end %>
   </section>
 
-  <%# Donation %>
-  <section class="bg-white p-6 rounded-xl shadow-sm mb-6">
-    <h2 class="text-xl font-semibold text-blue-500 mb-3">Donation-Based</h2>
-    <p class="text-gray-600 mb-4">
-      T-Group is offered on a donation basis. We suggest a contribution of
+  <%# Donation — below the fold %>
+  <section class="bg-gray-50 p-6 rounded-xl mb-6">
+    <h2 class="text-lg font-semibold text-gray-700 mb-2">Donation-Based</h2>
+    <p class="text-gray-500 text-sm mb-3">
+      T-Group is offered freely. We suggest
       <span class="font-semibold">&euro;<%= TGroupController::SUGGESTED_DONATION %></span>
       per session, but any amount is welcome — including zero.
     </p>
     <div class="flex flex-wrap gap-3">
       <a href="<%= TGroupController::WISE_URL %>"
          target="_blank" rel="noopener"
-         class="inline-block bg-blue-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-600 transition">
+         class="inline-block bg-gray-700 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-gray-800 transition">
         Donate via Wise
       </a>
       <a href="<%= TGroupController::VENMO_URL %>"
          target="_blank" rel="noopener"
-         class="inline-block bg-blue-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-600 transition">
+         class="inline-block bg-gray-700 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-gray-800 transition">
         Donate via Venmo
       </a>
     </div>
   </section>
 
-  <%# About Connection Games %>
-  <section class="text-center mt-8 mb-4">
-    <p class="text-gray-500 text-sm">
-      T-Group is one of many
-      <%= link_to "Connection Games", connection_games_path, class: "text-blue-500 underline" %>.
-    </p>
-  </section>
+  <p class="text-center text-gray-400 text-sm mb-4">
+    T-Group is one of many
+    <%= link_to "Connection Games", connection_games_path, class: "text-blue-500 underline" %>.
+  </p>
 </div>

@@ -10,6 +10,8 @@ class TGroupController < ApplicationController
   SUGGESTED_DONATION = 10
 
   def show
+    @upcoming_sessions = @event&.next_sessions(3) || []
+
     if authenticated?
       @participant = Current.user.participant
       @signed_up = @participant && @next_session &&

@@ -29,12 +29,12 @@ RSpec.describe "T-Group", type: :request do
     it "shows the T-Group description" do
       get t_group_path
       expect(response.body).to include("T-Group")
-      expect(response.body).to include("practice of presence")
+      expect(response.body).to include("Most conversations happen on autopilot")
     end
 
-    it "shows the next session date" do
+    it "shows upcoming sessions" do
       get t_group_path
-      expect(response.body).to include("Next Session")
+      expect(response.body).to include("Upcoming Sessions")
     end
 
     it "shows donation info" do

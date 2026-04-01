@@ -41,6 +41,10 @@ class Event < ApplicationRecord
     event_sessions.where("starts_at > ?", Time.current).order(:starts_at).first
   end
 
+  def next_sessions(limit = 3)
+    event_sessions.where("starts_at > ?", Time.current).order(:starts_at).limit(limit)
+  end
+
   def module_name
     ModuleDefinition.find(module_key).name rescue module_key.titleize
   end
