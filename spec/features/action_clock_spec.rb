@@ -142,6 +142,76 @@ RSpec.describe "Action clock", type: :feature do
       expect(aktion.value_score).to eq(4)
     end
 
+    it "mutes ticking immediately when both review scores are selected (no race with setInterval)" do
+      visit actions_root_path
+      expect(page).to have_text(aktion.focus)
+
+      # Enable sound
+      within("#navbar-clock") do
+        find("button", match: :first).click
+      end
+      sleep 1
+
+      # Install play spy
+      page.execute_script(<<~JS)
+        (() => {
+          const el = document.getElementById('navbar-clock');
+          const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+          ctrl._playedSounds = [];
+          const originalPlay = ctrl.play.bind(ctrl);
+          ctrl.play = function(name, vol) {
+            ctrl._playedSounds.push(name);
+            originalPlay(name, vol);
+          };
+        })()
+      JS
+
+      # Jump to review phase
+      simulate_elapsed(23 * 60)
+      expect(page).to have_css("[data-action-clock-target='reviewForm']", visible: true)
+
+      # Block the autosave submit so review:saved can ONLY come from save()
+      page.execute_script(<<~JS)
+        (() => {
+          const form = document.querySelector('[data-controller="autosave"]');
+          const ctrl = window.Stimulus.getControllerForElementAndIdentifier(form, 'autosave');
+          ctrl.submit = () => {}; // no-op — blocks the async dispatch
+        })()
+      JS
+
+      # Fill both scores — save() fires synchronously but submit() is blocked
+      within("[data-action-clock-target='reviewForm']") do
+        select "4", from: "aktion[flow_score]"
+        select "4", from: "aktion[value_score]"
+      end
+
+      # Clear spy, then simulate a tick immediately
+      page.execute_script(<<~JS)
+        (() => {
+          const el = document.getElementById('navbar-clock');
+          const audioCtrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+          audioCtrl._playedSounds = [];
+
+          const clockCtrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-clock');
+          clockCtrl.secondsIn1800 = () => #{23 * 60 + 1};
+          clockCtrl.tick();
+        })()
+      JS
+
+      played = page.evaluate_script(<<~JS)
+        (() => {
+          const el = document.getElementById('navbar-clock');
+          const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+          return { sounds: ctrl._playedSounds, onBreak: ctrl.onBreakValue };
+        })()
+      JS
+
+      expect(played["onBreak"]).to be(true),
+        "onBreakValue should be true immediately after score selection, but was #{played['onBreak']}"
+      expect(played["sounds"]).not_to include("tick"),
+        "Tick sound played before submit() ran — race condition! onBreak=#{played['onBreak']}"
+    end
+
     it "mutes ticking after filling both review scores" do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)
@@ -152,6 +222,20 @@ RSpec.describe "Action clock", type: :feature do
       end
       sleep 1 # let audio buffers load
 
+      # Install a spy on the play method
+      page.execute_script(<<~JS)
+        (() => {
+          const el = document.getElementById('navbar-clock');
+          const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+          ctrl._playedSounds = [];
+          const originalPlay = ctrl.play.bind(ctrl);
+          ctrl.play = function(name, vol) {
+            ctrl._playedSounds.push(name);
+            originalPlay(name, vol);
+          };
+        })()
+      JS
+
       # Jump to review phase and fill both scores
       simulate_elapsed(22 * 60 + 30)
       expect(page).to have_text("Review")
@@ -161,18 +245,39 @@ RSpec.describe "Action clock", type: :feature do
         select "4", from: "aktion[value_score]"
       end
 
+      # Wait for autosave fetch + turbo stream processing to complete
       sleep 2
 
-      # onBreak should be true, soundMode unchanged (user's choice is separate)
-      state = page.evaluate_script(<<~JS)
+      # Verify autosave actually saved to DB (turbo stream was processed)
+      aktion.reload
+      expect(aktion.flow_score).to eq(4)
+
+      # Clear the spy to only track sounds AFTER review is complete
+      page.execute_script(<<~JS)
         (() => {
           const el = document.getElementById('navbar-clock');
           const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
-          return { onBreak: ctrl?.onBreakValue, soundMode: ctrl?.soundModeValue };
+          ctrl._playedSounds = [];
         })()
       JS
-      expect(state["onBreak"]).to be true
-      expect(state["soundMode"]).to eq("all")
+
+      # Simulate several ticks during review phase — should NOT produce tick sounds
+      simulate_elapsed(23 * 60 + 1)
+      simulate_elapsed(23 * 60 + 2)
+      simulate_elapsed(23 * 60 + 3)
+
+      played = page.evaluate_script(<<~JS)
+        (() => {
+          const el = document.getElementById('navbar-clock');
+          const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+          return { sounds: ctrl._playedSounds, onBreak: ctrl.onBreakValue, soundMode: ctrl.soundModeValue };
+        })()
+      JS
+
+      expect(played["onBreak"]).to be true
+      expect(played["soundMode"]).to eq("all")
+      expect(played["sounds"]).not_to include("tick"), "Expected no tick sounds after review, but got: #{played['sounds']}"
+      expect(played["sounds"]).not_to include("commit"), "Expected no commit ticks after review, but got: #{played['sounds']}"
     end
 
     it "keeps review form visible when user is filling it in and clock transitions to relax" do

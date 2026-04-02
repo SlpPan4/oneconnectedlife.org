@@ -23,25 +23,30 @@ export default class extends Controller {
       }
     }
 
+    // Check "complete" synchronously so listeners (e.g., mute ticking) fire
+    // before the next setInterval tick — no race with setTimeout(submit, 0).
+    this._checkComplete()
+
     const delay = event.target.matches("textarea") ? 500 : 0
     this.timeout = setTimeout(() => this.submit(), delay)
+  }
+
+  _checkComplete() {
+    if (!this.hasCompleteWhenValue) return
+    const form = this.element
+    const fields = this.completeWhenValue.split(",").map(f => f.trim())
+    const allFilled = fields.every(name => {
+      const el = form.querySelector(`[name="${name}"]`)
+      return el && el.value !== ""
+    })
+    if (allFilled) {
+      window.dispatchEvent(new CustomEvent("review:saved"))
+    }
   }
 
   submit() {
     const form = this.element
     const data = new FormData(form)
-
-    // Check if "complete" conditions are met (all named fields have values)
-    if (this.hasCompleteWhenValue) {
-      const fields = this.completeWhenValue.split(",").map(f => f.trim())
-      const allFilled = fields.every(name => {
-        const el = form.querySelector(`[name="${name}"]`)
-        return el && el.value !== ""
-      })
-      if (allFilled) {
-        window.dispatchEvent(new CustomEvent("review:saved"))
-      }
-    }
 
     fetch(form.action, {
       method: form.method === "get" ? "GET" : "POST",
