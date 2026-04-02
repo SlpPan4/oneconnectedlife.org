@@ -169,20 +169,7 @@
       </div>
       <div class="space-y-2">
         <% @today_aktions.each do |aktion| %>
-          <%= link_to aktion_path(aktion), class: "flex items-center text-sm border-b border-gray-50 pb-2 hover:bg-gray-50 -mx-1 px-1 rounded" do %>
-            <div>
-              <% if aktion.flow_score && aktion.value_score %>
-                <span class="text-xs font-mono text-gray-500 mr-1"><%= aktion.flow_score %>/<%= aktion.value_score %></span>
-              <% end %>
-              <span class="text-gray-900"><%= aktion.display_title(Current.user.timezone) %></span>
-              <% if aktion.verb %>
-                <span class="text-xs text-gray-400 ml-1">(<%= aktion.verb.display_name %>)</span>
-              <% end %>
-              <% unless aktion.completed %>
-                <span class="text-xs text-gray-400 ml-1">(stopped)</span>
-              <% end %>
-            </div>
-          <% end %>
+          <%= render "aktions/aktion_list_item", aktion: aktion %>
         <% end %>
       </div>
       <div class="mt-3 pt-2 border-t border-gray-100">

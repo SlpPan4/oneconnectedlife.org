@@ -42,7 +42,7 @@
 - The `tailwindcss-rails` gem is development-only
 - After changing Tailwind classes, rebuild before deploying: `bin/rails tailwindcss:build`
 
-## Rails 8 First
+## Rails 8 First — MANDATORY Turbo/Stimulus Rules
 - Always use Hotwire (Turbo Drive, Turbo Frames, Turbo Streams) for SPA-like behavior — no full page reloads
 - Use Turbo Frames to scope form submissions so surrounding UI (clocks, navbars) persists
 - Use `data-turbo-permanent` with stable IDs for elements that must survive page navigation (e.g., navbar clock)
@@ -50,6 +50,22 @@
 - Use Solid Queue for background jobs, Solid Cable for Action Cable — no Redis
 - Use importmap — no Node.js, no bundlers
 - Use Propshaft — no Sprockets
+
+### Controller response format rules
+- Every state-changing controller action (create/update/destroy) MUST `respond_to` both `turbo_stream` and `html` formats
+- The `turbo_stream` response must update the relevant DOM elements (use partials with `dom_id`)
+- The `html` fallback should redirect as usual
+- Never rely solely on `redirect_to` for actions that can be triggered via Turbo or fetch
+
+### JavaScript fetch rules
+- Never use raw `fetch()` without processing the turbo stream response
+- Always check `response.headers.get("content-type")?.includes("turbo-stream")` and call `Turbo.renderStreamMessage(html)` to apply the server's DOM updates
+- Never use `window.location.reload()` — use `Turbo.visit(url, { action: "replace" })` if a full navigation is truly needed
+- All JS behavior must live in Stimulus controllers, never inline
+
+### Turbo Stream partial conventions
+- Extractable UI fragments (list items, cards, status badges) should be partials so controllers can target them via `turbo_stream.replace`
+- Use `dom_id(model)` for wrapper element IDs so turbo streams can find them
 
 ## Conventions
 - Flat models, flat controllers — no Ruby namespacing

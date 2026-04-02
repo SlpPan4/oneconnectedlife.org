@@ -158,6 +158,12 @@ export default class extends Controller {
       method: "PATCH",
       body: formData,
       headers: { "X-CSRF-Token": token, "Accept": "text/vnd.turbo-stream.html" }
+    }).then(response => {
+      if (response.ok && response.headers.get("content-type")?.includes("turbo-stream")) {
+        return response.text()
+      }
+    }).then(html => {
+      if (html) Turbo.renderStreamMessage(html)
     })
   }
 

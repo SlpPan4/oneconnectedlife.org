@@ -50,6 +50,12 @@ export default class extends Controller {
         "Accept": "text/vnd.turbo-stream.html",
         "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content
       }
+    }).then(response => {
+      if (response.ok && response.headers.get("content-type")?.includes("turbo-stream")) {
+        return response.text()
+      }
+    }).then(html => {
+      if (html) Turbo.renderStreamMessage(html)
     })
   }
 }

@@ -32,7 +32,12 @@ class AktionsController < ApplicationController
   def update
     @aktion = Current.user.aktions.find(params[:id])
     if @aktion.update(aktion_params)
-      redirect_to actions_root_path, notice: "Saved."
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace(@aktion, partial: "aktions/aktion_list_item", locals: { aktion: @aktion })
+        end
+        format.html { redirect_to actions_root_path, notice: "Saved." }
+      end
     else
       redirect_to actions_root_path, alert: "Could not save."
     end

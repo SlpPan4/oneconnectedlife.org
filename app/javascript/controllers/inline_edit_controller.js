@@ -131,6 +131,9 @@ export default class extends Controller {
     }).then(response => {
       if (response.ok) {
         this._cleanup(newValue)
+        if (response.headers.get("content-type")?.includes("turbo-stream")) {
+          return response.text().then(html => Turbo.renderStreamMessage(html))
+        }
       } else {
         this._cleanup(this.originalValue)
         // Brief red flash on error
