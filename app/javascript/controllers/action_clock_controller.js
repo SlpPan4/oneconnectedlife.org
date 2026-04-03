@@ -80,7 +80,8 @@ export default class extends Controller {
     const actionSecDown = totalSecDown - 300 // time until review starts
 
     let minDown
-    if (phase === "relax") {
+    if (phase === "relax" || (phase === "commit" && elapsed >= 1770)) {
+      // Relax: countdown to cycle end. Early commit: countdown to new cycle start.
       minDown = Math.floor(totalSecDown / 60)
     } else {
       minDown = Math.floor(actionSecDown / 60)

@@ -89,6 +89,22 @@ RSpec.describe "Action clock", type: :feature do
       aktion = user.aktions.last
       expect(aktion.timeslot).to eq(Aktion.next_timeslot)
     end
+
+    it "shows a sensible countdown during early commit window, not negative minutes" do
+      visit actions_root_path
+
+      # Simulate being at 29:45 into the cycle (15 seconds left)
+      simulate_elapsed(29 * 60 + 45)
+
+      within("#navbar-clock") do
+        expect(page).to have_css("[data-action-clock-target='phase']", text: "COMMIT")
+
+        time_text = find("[data-action-clock-target='time']").text
+        # Should show "00:15" (15 seconds until new cycle), NOT "0-5:15"
+        expect(time_text).not_to match(/-/), "Countdown shows negative minutes: #{time_text}"
+        expect(time_text).to eq("00:15")
+      end
+    end
   end
 
   context "full action cycle (commit → focus → review → relax)" do
