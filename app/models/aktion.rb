@@ -38,6 +38,7 @@ class Aktion < ApplicationRecord
   after_update_commit :broadcast_dashboard_refresh, unless: :skip_broadcast?
 
   validates :timeslot, presence: true, uniqueness: { scope: :user_id }
+  validates :choice_confirmed, acceptance: { accept: true, message: "You must freely choose to play." }
   validates :flow_score, inclusion: { in: 1..6 }, allow_nil: true
   validates :value_score, inclusion: { in: 1..6 }, allow_nil: true
 

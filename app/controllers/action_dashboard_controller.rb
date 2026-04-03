@@ -14,7 +14,12 @@ class ActionDashboardController < ApplicationController
     @has_night_actions = @day_map.keys.any? { |ts| ts.in_time_zone(timezone).hour < 6 }
 
     if params[:timeslot].present? && @profile.expert?
-      @past_timeslot = Time.zone.parse(params[:timeslot])
+      ts = Time.zone.parse(params[:timeslot])
+      existing = Current.user.aktions.find_by(timeslot: ts)
+      if existing
+        redirect_to aktion_path(existing) and return
+      end
+      @past_timeslot = ts
     end
 
     @last_aktion = Current.user.aktions.by_timeslot.first

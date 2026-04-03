@@ -21,6 +21,13 @@ class AktionsController < ApplicationController
                  Aktion.committable_timeslot
                end
 
+    # If an action already exists at this timeslot, go to it instead
+    existing = Current.user.aktions.find_by(timeslot: timeslot)
+    if existing
+      redirect_to aktion_path(existing), notice: "Action already exists for this slot."
+      return
+    end
+
     @aktion = Current.user.aktions.build(
       timeslot: timeslot,
       focus: params[:aktion][:focus],
