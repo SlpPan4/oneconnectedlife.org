@@ -3,8 +3,11 @@ module YoutubeCredentials
     Google::Auth::UserRefreshCredentials.new(
       client_id: ENV.fetch("GOOGLE_CLIENT_ID"),
       client_secret: ENV.fetch("GOOGLE_CLIENT_SECRET"),
-      refresh_token: ENV.fetch("GOOGLE_CALENDAR_REFRESH_TOKEN"),
-      scope: "https://www.googleapis.com/auth/youtube.force-ssl"
+      refresh_token: ENV.fetch("GOOGLE_REFRESH_TOKEN"),
+      scope: [
+        "https://www.googleapis.com/auth/youtube.force-ssl",
+        "https://www.googleapis.com/auth/youtube.upload"
+      ].join(" ")
     )
   end
 

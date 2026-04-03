@@ -60,7 +60,7 @@ class GoogleCalendarService
     Google::Auth::UserRefreshCredentials.new(
       client_id: ENV["GOOGLE_CLIENT_ID"],
       client_secret: ENV["GOOGLE_CLIENT_SECRET"],
-      refresh_token: ENV["GOOGLE_CALENDAR_REFRESH_TOKEN"],
+      refresh_token: ENV["GOOGLE_REFRESH_TOKEN"],
       scope: "https://www.googleapis.com/auth/calendar"
     )
   end
