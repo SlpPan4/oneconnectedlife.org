@@ -26,6 +26,7 @@ RSpec.describe ZoomToYoutubeJob do
     allow(YoutubeUploadService).to receive_message_chain(:new, :call).and_return("yt_new_123")
     allow(SummarizeVideoJob).to receive(:perform_now)
     allow(YoutubeChaptersService).to receive_message_chain(:new, :call)
+    allow(ZoomClient).to receive(:new).and_return(instance_double(ZoomClient, delete_meeting_recordings: true))
   end
 
   after do
@@ -133,6 +134,42 @@ RSpec.describe ZoomToYoutubeJob do
       end
 
       described_class.perform_now(meeting_id: "workshop_123")
+    end
+  end
+
+  describe "Zoom recording deletion" do
+    let(:mock_zoom_client) { instance_double(ZoomClient, delete_meeting_recordings: true) }
+
+    before do
+      allow(ZoomClient).to receive(:new).and_return(mock_zoom_client)
+    end
+
+    it "deletes Zoom recording after all videos succeed" do
+      described_class.perform_now(meeting_id: "meeting_abc")
+
+      expect(mock_zoom_client).to have_received(:delete_meeting_recordings).with("meeting_abc")
+    end
+
+    it "does not delete if any video fails" do
+      multi_result = ZoomRecordingDownloaderService::Result.new(
+        videos: [video_path, "/nonexistent/bad.mp4"],
+        transcripts: [], chat_files: [],
+        meeting_topic: "Partial Fail",
+        start_time: "2026-04-01T20:00:00Z",
+        participants: []
+      )
+      allow(ZoomRecordingDownloaderService).to receive(:new).and_return(double(call: multi_result))
+
+      call_count = 0
+      allow(YoutubeUploadService).to receive(:new) do |_path, **_opts|
+        call_count += 1
+        raise YoutubeUploadService::Error, "fail" if call_count > 1
+        double(call: "yt_ok")
+      end
+
+      described_class.perform_now(meeting_id: "partial_fail")
+
+      expect(mock_zoom_client).not_to have_received(:delete_meeting_recordings)
     end
   end
 

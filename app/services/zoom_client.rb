@@ -38,6 +38,10 @@ class ZoomClient
     end
   end
 
+  def delete_meeting_recordings(meeting_id)
+    delete("/meetings/#{meeting_id}/recordings")
+  end
+
   def access_token
     return @token if @token && @token_expires_at && Time.current < @token_expires_at
 
@@ -82,5 +86,22 @@ class ZoomClient
     end
 
     JSON.parse(response.body)
+  end
+
+  def delete(path)
+    uri = URI("#{BASE_URL}#{path}")
+
+    request = Net::HTTP::Delete.new(uri)
+    request["Authorization"] = "Bearer #{access_token}"
+
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
+      http.request(request)
+    end
+
+    unless response.is_a?(Net::HTTPSuccess) || response.is_a?(Net::HTTPNoContent)
+      raise Error, "Zoom API delete error: #{response.code} #{response.body}"
+    end
+
+    true
   end
 end

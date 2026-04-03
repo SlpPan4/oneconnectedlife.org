@@ -23,6 +23,7 @@ class ZoomToYoutubeJob < ApplicationJob
     chat_transcript = result.chat_files.map { |path| File.read(path) }.join("\n").presence
 
     # Step 2: Process each video
+    success_count = 0
     result.videos.each_with_index do |video_path, index|
       process_video(
         video_path: video_path,
@@ -35,9 +36,17 @@ class ZoomToYoutubeJob < ApplicationJob
         index: index,
         total: result.videos.size
       )
+      success_count += 1
     rescue => e
       Rails.logger.error("[ZoomToYoutubeJob] Failed to process video #{video_path}: #{e.message}")
       next
+    end
+
+    # Step 3: Delete Zoom cloud recording only if ALL videos uploaded successfully
+    if meeting_id.present? && success_count == result.videos.size
+      delete_zoom_recording(meeting_id)
+    elsif success_count < result.videos.size
+      Rails.logger.warn("[ZoomToYoutubeJob] Skipping Zoom recording deletion — #{result.videos.size - success_count} video(s) failed")
     end
   ensure
     cleanup_temp_files
@@ -117,6 +126,13 @@ class ZoomToYoutubeJob < ApplicationJob
       participant = Participant.find_or_create_by!(name: name)
       VideoParticipant.find_or_create_by!(video: video, participant: participant)
     end
+  end
+
+  def delete_zoom_recording(meeting_id)
+    ZoomClient.new.delete_meeting_recordings(meeting_id)
+    Rails.logger.info("[ZoomToYoutubeJob] Deleted Zoom recording for meeting #{meeting_id}")
+  rescue ZoomClient::Error => e
+    Rails.logger.warn("[ZoomToYoutubeJob] Failed to delete Zoom recording: #{e.message}")
   end
 
   def cleanup_temp_files
