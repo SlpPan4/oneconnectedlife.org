@@ -154,6 +154,9 @@ Rails.application.routes.draw do
     resources :participants
   end
 
+  # Webhooks
+  post "/webhooks/zoom", to: "zoom_webhooks#create"
+
   # Health check
   get "up" => "rails/health#show", as: :rails_health_check
 end
