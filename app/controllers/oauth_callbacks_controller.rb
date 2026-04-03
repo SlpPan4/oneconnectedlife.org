@@ -1,5 +1,5 @@
 class OauthCallbacksController < ApplicationController
-  allow_unauthenticated_access only: :create
+  allow_unauthenticated_access only: %i[create failure]
 
   def create
     auth = request.env["omniauth.auth"]

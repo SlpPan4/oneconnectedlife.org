@@ -72,9 +72,10 @@ RSpec.describe "OAuth Callbacks", type: :request do
         OmniAuth.config.mock_auth[:google_oauth2] = :invalid_credentials
       end
 
-      it "redirects to login with an error" do
+      it "redirects to login with the failure alert message" do
         get "/auth/failure"
         expect(response).to redirect_to(new_session_path)
+        expect(flash[:alert]).to eq("Authentication failed. Please try again.")
       end
     end
   end
