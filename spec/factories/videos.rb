@@ -17,6 +17,7 @@
 #  updated_at       :datetime         not null
 #  uploader_id      :integer
 #  youtube_id       :string           not null
+#  zoom_meeting_id  :string
 #
 # Indexes
 #

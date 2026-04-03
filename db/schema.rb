@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_03_070205) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_03_073124) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -439,6 +439,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_070205) do
     t.datetime "updated_at", null: false
     t.integer "uploader_id"
     t.string "youtube_id", null: false
+    t.string "zoom_meeting_id"
     t.index ["recorded_on"], name: "index_videos_on_recorded_on"
     t.index ["uploader_id"], name: "index_videos_on_uploader_id"
     t.index ["youtube_id"], name: "index_videos_on_youtube_id", unique: true
