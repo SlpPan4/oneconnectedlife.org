@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static values = { completeWhen: String, lockTab: String }
+  static values = { completeWhen: String, lockTab: String, completeEvent: String }
 
   connect() {
     this.timeout = null
@@ -42,6 +42,14 @@ export default class extends Controller {
     if (allFilled) {
       window.dispatchEvent(new CustomEvent("review:saved"))
     }
+  }
+
+  saveAndComplete(event) {
+    event.preventDefault()
+    if (this.hasCompleteEventValue) {
+      window.dispatchEvent(new CustomEvent(this.completeEventValue))
+    }
+    this.submit()
   }
 
   submit() {

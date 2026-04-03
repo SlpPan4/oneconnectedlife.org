@@ -418,7 +418,7 @@ RSpec.describe "Action clock", type: :feature do
       expect(played).to include("warning")
     end
 
-    it "shows relax form at 25:00 with break activities" do
+    it "shows relax form at 25:00 with break activities and Save button" do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)
 
@@ -430,6 +430,7 @@ RSpec.describe "Action clock", type: :feature do
         check "aktion[break_activities][water]"
         check "aktion[break_activities][stretch]"
         check "aktion[break_activities][breaths]"
+        click_button "Save"
       end
 
       sleep 2
