@@ -5,9 +5,10 @@ class ZoomRecordingDownloaderService
 
   Result = Data.define(:videos, :transcripts, :chat_files, :meeting_topic, :start_time, :participants)
 
-  def initialize(meeting_id: nil, recording_data: nil, client: ZoomClient.new)
+  def initialize(meeting_id: nil, recording_data: nil, download_token: nil, client: ZoomClient.new)
     @meeting_id = meeting_id
     @recording_data = recording_data
+    @download_token = download_token
     @client = client
   end
 
@@ -65,10 +66,38 @@ class ZoomRecordingDownloaderService
     filename = "#{file['id'] || SecureRandom.hex(8)}#{ext}"
     path = DOWNLOAD_DIR.join(filename)
 
-    content = @client.download_file(file["download_url"])
+    download_url = file["download_url"]
+    content = if @download_token.present?
+      download_with_token(download_url, @download_token)
+    else
+      @client.download_file(download_url)
+    end
     File.binwrite(path, content)
 
     path.to_s
+  end
+
+  def download_with_token(url, token)
+    uri = URI(url)
+    uri.query = [uri.query, "access_token=#{token}"].compact.join("&")
+
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
+      http.request(Net::HTTP::Get.new(uri))
+    end
+
+    if response.is_a?(Net::HTTPRedirection)
+      # Follow redirect (Zoom often redirects to CDN)
+      redirect_uri = URI(response["Location"])
+      redirect_response = Net::HTTP.start(redirect_uri.host, redirect_uri.port, use_ssl: true) do |http|
+        http.request(Net::HTTP::Get.new(redirect_uri))
+      end
+      raise "Download failed: #{redirect_response.code}" unless redirect_response.is_a?(Net::HTTPSuccess)
+      redirect_response.body
+    elsif response.is_a?(Net::HTTPSuccess)
+      response.body
+    else
+      raise "Download failed: #{response.code} #{response.message}"
+    end
   end
 
   def zip_file?(path)

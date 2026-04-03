@@ -1,13 +1,14 @@
 class ZoomToYoutubeJob < ApplicationJob
   queue_as :default
 
-  def perform(meeting_id: nil, recording_data: nil)
+  def perform(meeting_id: nil, recording_data: nil, download_token: nil)
     Rails.logger.info("[ZoomToYoutubeJob] Starting pipeline for meeting #{meeting_id || 'from webhook data'}")
 
     # Step 1: Download recordings from Zoom
     downloader = ZoomRecordingDownloaderService.new(
       meeting_id: meeting_id,
-      recording_data: recording_data
+      recording_data: recording_data,
+      download_token: download_token
     )
     result = downloader.call
 

@@ -21,9 +21,11 @@ class ZoomWebhooksController < ApplicationController
 
       if recording_data.present?
         meeting_id = recording_data[:id]&.to_s
+        download_token = params[:download_token]
         ZoomToYoutubeJob.perform_later(
           meeting_id: meeting_id,
-          recording_data: recording_data.to_unsafe_h
+          recording_data: recording_data.to_unsafe_h,
+          download_token: download_token
         )
         Rails.logger.info("[ZoomWebhook] Enqueued pipeline for meeting #{meeting_id}")
       end
