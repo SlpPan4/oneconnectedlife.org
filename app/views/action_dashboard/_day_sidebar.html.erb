@@ -1,0 +1,89 @@
+<%# Day sidebar: 48 half-hour slots grouped by time of day %>
+<% timezone = Current.user.timezone %>
+<% now_slot = Aktion.current_timeslot %>
+<% parts = [
+  { label: "N", slots: @day_grid[0..11], show: @has_night_actions },
+  { label: "M", slots: @day_grid[12..23], show: true },
+  { label: "A", slots: @day_grid[24..35], show: true },
+  { label: "E", slots: @day_grid[36..47], show: true }
+] %>
+<% max_score = @profile.max_score * 2 %>
+
+<nav id="day-sidebar" data-turbo-permanent
+     data-controller="day-sidebar"
+     class="flex md:flex-col gap-2 md:gap-3 px-2 py-3 md:py-4">
+  <% parts.each do |part| %>
+    <% next unless part[:show] %>
+    <div class="flex items-center gap-1">
+      <span class="text-[10px] text-gray-400 w-3 text-center font-medium"><%= part[:label] %></span>
+      <div class="grid grid-cols-12 gap-px">
+        <% part[:slots].each do |slot| %>
+          <% aktion = @day_map[slot] %>
+          <% is_now = slot == now_slot %>
+          <% is_past = slot < now_slot %>
+          <% score = aktion&.combined_score %>
+          <% scored = score.present? %>
+          <%
+            # Color: gray if unscored, gradient from blue to amber/orange based on combined score
+            if aktion && scored
+              pct = (score - 2).to_f / (max_score - 2) # normalize 2..max to 0..1
+              bg_class = case
+                         when pct >= 0.8 then "bg-amber-400"
+                         when pct >= 0.6 then "bg-amber-300"
+                         when pct >= 0.4 then "bg-yellow-300"
+                         when pct >= 0.2 then "bg-sky-300"
+                         else "bg-sky-200"
+                         end
+              text_class = "text-[9px] font-bold text-gray-800"
+              opacity = aktion.completed? ? "" : "opacity-50"
+            elsif aktion
+              bg_class = "bg-gray-300"
+              text_class = ""
+              opacity = aktion.completed? ? "" : "opacity-50"
+            elsif is_past
+              bg_class = "bg-gray-100"
+              text_class = ""
+              opacity = ""
+            else
+              bg_class = "bg-gray-50"
+              text_class = ""
+              opacity = ""
+            end
+
+            border = is_now ? "ring-2 ring-red-500 ring-offset-1" : ""
+
+            tooltip_time = slot.in_time_zone(timezone).strftime("%-l:%M %p")
+            if aktion
+              tooltip = "#{tooltip_time} — #{aktion.focus}"
+              tooltip += " (#{aktion.verb.display_name})" if aktion.verb
+              tooltip += "\nFlow #{aktion.flow_score} / Value #{aktion.value_score} (#{score}/#{max_score})" if scored
+              tooltip += "\n(stopped)" unless aktion.completed?
+            elsif is_past
+              tooltip = "#{tooltip_time} — no action"
+            else
+              tooltip = "#{tooltip_time}"
+            end
+          %>
+          <% if aktion %>
+            <%= link_to aktion_path(aktion),
+                  class: "w-4 h-4 flex items-center justify-center rounded-sm #{bg_class} #{opacity} #{border} hover:ring-2 hover:ring-gray-400 transition-shadow",
+                  title: tooltip,
+                  data: { day_sidebar_target: "slot" } do %>
+              <% if scored %>
+                <span class="<%= text_class %> leading-none"><%= score %></span>
+              <% end %>
+            <% end %>
+          <% elsif is_now %>
+            <div class="w-4 h-4 flex items-center justify-center rounded-sm <%= bg_class %> <%= border %> animate-pulse"
+                 title="<%= tooltip %>"
+                 data-day-sidebar-target="slot"></div>
+          <% else %>
+            <div class="w-4 h-4 rounded-sm <%= bg_class %> <%= opacity %>"
+                 title="<%= tooltip %>"
+                 data-day-sidebar-target="slot"></div>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</nav>

@@ -7,5 +7,10 @@ class ActionDashboardController < ApplicationController
     @current_aktion = Aktion.for_active_slot(Current.user)
     @profile = Current.user.action_game_profile!
     @today_aktions = Current.user.aktions.today.by_timeslot
+
+    timezone = Current.user.timezone
+    @day_grid = Aktion.todays_grid(timezone)
+    @day_map = Aktion.day_map(Current.user, timezone)
+    @has_night_actions = @day_map.keys.any? { |ts| ts.in_time_zone(timezone).hour < 6 }
   end
 end

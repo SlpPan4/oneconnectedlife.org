@@ -85,6 +85,24 @@ class Aktion < ApplicationRecord
     find_by(user: user, timeslot: next_timeslot(t))
   end
 
+  # Returns 48 timeslot DateTimes for a given date (one per 30-min slot)
+  def self.todays_grid(timezone, date = nil)
+    date ||= Time.current.in_time_zone(timezone).to_date
+    midnight = date.in_time_zone(timezone).beginning_of_day
+    (0..47).map { |i| midnight + (i * 30).minutes }
+  end
+
+  # Returns { timeslot => aktion } hash for a user's day (single query)
+  def self.day_map(user, timezone, date = nil)
+    grid = todays_grid(timezone, date)
+    user.aktions.where(timeslot: grid.first..grid.last + 29.minutes).index_by(&:timeslot)
+  end
+
+  def combined_score
+    return nil unless flow_score && value_score
+    flow_score + value_score
+  end
+
   def display_title(timezone)
     time = timeslot.in_time_zone(timezone).strftime("%-l:%M%P")
     "#{time} #{focus}"

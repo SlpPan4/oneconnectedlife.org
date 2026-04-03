@@ -103,4 +103,62 @@ RSpec.describe Aktion, type: :model do
       end
     end
   end
+
+  describe ".todays_grid" do
+    it "returns 48 timeslots for a day" do
+      grid = Aktion.todays_grid("America/New_York")
+      expect(grid.length).to eq(48)
+    end
+
+    it "starts at midnight and ends at 23:30 in the given timezone" do
+      grid = Aktion.todays_grid("America/New_York", Date.new(2026, 4, 1))
+      expect(grid.first.in_time_zone("America/New_York").strftime("%H:%M")).to eq("00:00")
+      expect(grid.last.in_time_zone("America/New_York").strftime("%H:%M")).to eq("23:30")
+    end
+
+    it "has 30-minute intervals" do
+      grid = Aktion.todays_grid("America/New_York")
+      grid.each_cons(2) do |a, b|
+        expect(b - a).to eq(30.minutes)
+      end
+    end
+  end
+
+  describe ".day_map" do
+    let(:user) { create(:user) }
+
+    it "returns a hash of timeslot => aktion for the day" do
+      travel_to Time.zone.parse("2026-04-01 10:15:00") do
+        aktion = create(:aktion, user: user, timeslot: Aktion.current_timeslot)
+        map = Aktion.day_map(user, "UTC")
+        expect(map[aktion.timeslot]).to eq(aktion)
+      end
+    end
+
+    it "does not include aktions from other days" do
+      travel_to Time.zone.parse("2026-04-01 10:15:00") do
+        yesterday_slot = Aktion.current_timeslot - 1.day
+        create(:aktion, user: user, timeslot: yesterday_slot)
+        map = Aktion.day_map(user, "UTC")
+        expect(map).to be_empty
+      end
+    end
+  end
+
+  describe "#combined_score" do
+    it "returns sum of flow and value scores" do
+      aktion = build(:aktion, flow_score: 4, value_score: 5)
+      expect(aktion.combined_score).to eq(9)
+    end
+
+    it "returns nil when flow_score is missing" do
+      aktion = build(:aktion, flow_score: nil, value_score: 5)
+      expect(aktion.combined_score).to be_nil
+    end
+
+    it "returns nil when value_score is missing" do
+      aktion = build(:aktion, flow_score: 4, value_score: nil)
+      expect(aktion.combined_score).to be_nil
+    end
+  end
 end
