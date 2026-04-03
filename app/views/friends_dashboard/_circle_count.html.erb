@@ -1,0 +1,12 @@
+<div id="circle-count">
+  <% if count >= 3 %>
+    <span class="inline-flex items-center gap-1 text-sm text-green-600 font-medium">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+      </svg>
+      <%= count %> friends
+    </span>
+  <% elsif count > 0 %>
+    <span class="text-sm text-amber-600 font-medium"><%= count %>/3 minimum</span>
+  <% end %>
+</div>

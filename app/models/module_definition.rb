@@ -31,10 +31,11 @@ class ModuleDefinition
       name: "Friends On Call",
       description: "Peer-to-peer support. Declare your availability, reach out when you need someone.",
       path: "/friends",
-      visibility: :hidden,
+      visibility: :public,
       access_type: :join,
       icon: "phone",
-      color: "pink-500"
+      color: "pink-500",
+      always_display: true
     },
     missing_manual: {
       name: "Missing Manual",
@@ -222,6 +223,10 @@ class ModuleDefinition
 
   def available?
     access_type.present?
+  end
+
+  def always_display?
+    @defaults[:always_display] == true
   end
 
   def has_route?

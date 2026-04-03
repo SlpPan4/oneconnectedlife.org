@@ -6,6 +6,7 @@
 #  enabled_at :datetime         not null
 #  module_key :string           not null
 #  status     :string           default("active"), not null
+#  visible    :boolean          default(TRUE), not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  user_id    :integer          not null
@@ -30,6 +31,7 @@ class ModuleRegistration < ApplicationRecord
 
   scope :active, -> { where(status: "active") }
   scope :pending, -> { where(status: "pending") }
+  scope :visible, -> { where(visible: true) }
 
   before_validation :set_defaults, on: :create
 

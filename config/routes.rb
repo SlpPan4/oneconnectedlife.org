@@ -98,6 +98,10 @@ Rails.application.routes.draw do
     resources :event_sessions, only: %i[new create edit update]
   end
 
+  # ── Friends on Call ────────────────────────────────────────────────
+  get "/friends", to: "friends_dashboard#show", as: :friends_root
+  resources :friendships, only: %i[create destroy]
+
   # ── CoBALT ───────────────────────────────────────────────────────
   get "/cobalt/initiation", to: "cobalt#initiation", as: :cobalt_initiation
 

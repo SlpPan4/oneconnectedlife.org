@@ -1,0 +1,34 @@
+<% content_for(:title) { "Friends On Call — One Connected Life" } %>
+
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">My Circle</h1>
+      <p class="text-sm text-gray-500 mt-1">People who've said yes to being there when you need them.</p>
+    </div>
+    <%= render "friends_dashboard/circle_count", count: @friendships.size %>
+  </div>
+
+  <%# ── Friends list ── %>
+  <div id="friendships-list" class="space-y-2">
+    <% @friendships.each do |friendship| %>
+      <%= render "friendships/friendship", friendship: friendship %>
+    <% end %>
+  </div>
+
+  <% if @friendships.empty? %>
+    <div id="empty-state" class="text-center py-12 bg-white rounded-lg border border-gray-200">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-pink-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+      <p class="text-gray-600 mb-2">You haven't added any Friends on Call yet.</p>
+      <p class="text-sm text-gray-400 max-w-md mx-auto">Invite 3-7 friends who have explicitly said "yes, I want to be there when you're hurting." Start with people you trust.</p>
+    </div>
+  <% end %>
+
+  <%# ── Add friend form ── %>
+  <div class="bg-white rounded-lg border border-gray-200 p-4">
+    <h2 class="text-lg font-semibold text-gray-900 mb-3">Add a Friend on Call</h2>
+    <%= render "friendships/form", friendship: @friendship %>
+  </div>
+</div>

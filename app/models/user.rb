@@ -68,6 +68,8 @@ class User < ApplicationRecord
   has_many :profile_widgets, dependent: :destroy
   has_many :life_updates, dependent: :destroy
   has_many :videos, foreign_key: :uploader_id, dependent: :nullify
+  has_many :friendships, dependent: :destroy
+  has_many :friends_reflections, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :phone_number, with: ->(p) { p&.gsub(/\s/, "")&.presence }
@@ -136,6 +138,10 @@ class User < ApplicationRecord
 
   def enabled_modules
     module_registrations.active.map(&:definition)
+  end
+
+  def visible_modules
+    module_registrations.active.visible.map(&:definition)
   end
 
   def active_customers

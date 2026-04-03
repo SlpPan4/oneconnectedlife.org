@@ -8,7 +8,9 @@
         <% end %>
         <% if authenticated? %>
           <div class="hidden md:flex items-center gap-4">
-            <%= link_to "Promises", promises_root_path, class: "text-sm text-gray-600 hover:text-gray-900" %>
+            <% Current.user.visible_modules.select(&:has_route?).each do |mod| %>
+              <%= link_to mod.name, mod.path, class: "text-sm text-gray-600 hover:text-gray-900" %>
+            <% end %>
             <%= link_to "Modules", modules_path, class: "text-sm text-gray-600 hover:text-gray-900" %>
           </div>
         <% end %>
@@ -188,7 +190,9 @@
     <%# Mobile menu %>
     <% if authenticated? %>
       <div class="hidden md:hidden border-t border-gray-200 py-3 space-y-2" data-toggle-target="content">
-        <%= link_to "Promises", promises_root_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
+        <% Current.user.visible_modules.select(&:has_route?).each do |mod| %>
+          <%= link_to mod.name, mod.path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
+        <% end %>
         <%= link_to "Modules", modules_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
         <%= link_to "Notifications", notifications_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
         <%= link_to "Settings", settings_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>

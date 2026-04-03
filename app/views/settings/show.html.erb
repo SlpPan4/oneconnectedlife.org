@@ -43,6 +43,35 @@
     <%= f.submit "Save", class: "bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
   <% end %>
 
+  <% if @module_registrations.any? %>
+    <div class="mt-8 pt-6 border-t border-gray-200">
+      <h2 class="text-lg font-semibold text-gray-900 mb-1">My Modules</h2>
+      <p class="text-xs text-gray-500 mb-3">Toggle which modules appear in your navigation.</p>
+      <div class="space-y-2">
+        <% @module_registrations.each do |reg| %>
+          <% definition = reg.definition %>
+          <div class="flex items-center justify-between py-2 px-3 rounded-lg border border-gray-100">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full bg-<%= definition.color %>"></div>
+              <span class="text-sm text-gray-900"><%= definition.name %></span>
+            </div>
+            <% if definition.always_display? %>
+              <span class="text-xs text-gray-400">Always shown</span>
+            <% else %>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="hidden" name="module_visibility[<%= reg.module_key %>]" value="0">
+                <input type="checkbox" name="module_visibility[<%= reg.module_key %>]" value="1"
+                       <%= "checked" if reg.visible? %>
+                       class="sr-only peer" onchange="this.form.requestSubmit()">
+                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+              </label>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
   <div class="mt-8 pt-6 border-t border-gray-200">
     <h2 class="text-lg font-semibold text-gray-900 mb-3">Promises Tutorial</h2>
     <p class="text-sm text-gray-600 mb-3">Restart the guided promises tutorial with Fernando. This will delete all practice promises and start over.</p>

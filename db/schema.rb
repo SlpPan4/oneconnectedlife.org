@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_03_074022) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_03_111907) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -182,6 +182,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_074022) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "friends_reflections", force: :cascade do |t|
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.integer "week_number"
+    t.index ["user_id"], name: "index_friends_reflections_on_user_id"
+  end
+
+  create_table "friendships", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "friend_name", null: false
+    t.string "friend_phone", null: false
+    t.datetime "last_check_in_at"
+    t.string "status", default: "pending", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_friendships_on_user_id"
+  end
+
   create_table "game_plays", force: :cascade do |t|
     t.integer "connection_game_id", null: false
     t.datetime "created_at", null: false
@@ -229,6 +249,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_074022) do
     t.string "status", default: "active", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.boolean "visible", default: true, null: false
     t.index ["user_id", "module_key"], name: "index_module_registrations_on_user_id_and_module_key", unique: true
     t.index ["user_id"], name: "index_module_registrations_on_user_id"
   end
@@ -458,6 +479,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_074022) do
   add_foreign_key "customer_relationships", "users", column: "customer_id"
   add_foreign_key "customer_relationships", "users", column: "performer_id"
   add_foreign_key "event_sessions", "events"
+  add_foreign_key "friends_reflections", "users"
+  add_foreign_key "friendships", "users"
   add_foreign_key "game_plays", "connection_games"
   add_foreign_key "game_plays", "event_sessions"
   add_foreign_key "game_plays", "participants"
