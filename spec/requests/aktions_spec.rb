@@ -37,7 +37,7 @@ RSpec.describe "Aktions", type: :request do
     end
   end
 
-  describe "GET /aktions/:id" do
+  describe "GET /actions/:id" do
     context "when the aktion is in the current slot" do
       let!(:aktion) { create(:aktion, user: user, focus: "Current work") }
 
@@ -76,10 +76,94 @@ RSpec.describe "Aktions", type: :request do
     end
   end
 
-  describe "POST /aktions" do
+  describe "GET /actions/history" do
+    it "shows the actions history table" do
+      create(:aktion, user: user, focus: "Morning coding", timeslot: Aktion.current_timeslot - 1.hour)
+      create(:aktion, user: user, focus: "Afternoon writing", timeslot: Aktion.current_timeslot - 30.minutes)
+
+      get actions_history_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Action History")
+      expect(response.body).to include("Morning coding")
+      expect(response.body).to include("Afternoon writing")
+    end
+
+    it "sorts by timeslot descending by default" do
+      create(:aktion, user: user, focus: "Older", timeslot: Aktion.current_timeslot - 2.hours)
+      create(:aktion, user: user, focus: "Newer", timeslot: Aktion.current_timeslot - 1.hour)
+
+      get actions_history_path
+      expect(response.body.index("Newer")).to be < response.body.index("Older")
+    end
+
+    it "sorts by focus ascending" do
+      create(:aktion, user: user, focus: "Zebra task", timeslot: Aktion.current_timeslot - 2.hours)
+      create(:aktion, user: user, focus: "Alpha task", timeslot: Aktion.current_timeslot - 1.hour)
+
+      get actions_history_path(sort: "focus", direction: "asc")
+      expect(response.body.index("Alpha task")).to be < response.body.index("Zebra task")
+    end
+
+    it "sorts by flow_score descending" do
+      create(:aktion, user: user, focus: "Low flow", flow_score: 1, timeslot: Aktion.current_timeslot - 2.hours)
+      create(:aktion, user: user, focus: "High flow", flow_score: 5, timeslot: Aktion.current_timeslot - 1.hour)
+
+      get actions_history_path(sort: "flow_score", direction: "desc")
+      expect(response.body.index("High flow")).to be < response.body.index("Low flow")
+    end
+
+    it "filters by date" do
+      today = Date.current
+      today_timeslot = today.in_time_zone("UTC").beginning_of_day + 12.hours
+      yesterday_timeslot = (today - 1.day).in_time_zone("UTC").beginning_of_day + 12.hours
+
+      create(:aktion, user: user, focus: "Today work", timeslot: today_timeslot)
+      create(:aktion, user: user, focus: "Yesterday work", timeslot: yesterday_timeslot)
+
+      get actions_history_path(date: today.to_s)
+      expect(response.body).to include("Today work")
+      expect(response.body).not_to include("Yesterday work")
+    end
+
+    it "filters by status completed" do
+      create(:aktion, user: user, focus: "Completed one", completed: true, timeslot: Aktion.current_timeslot - 1.hour)
+      create(:aktion, user: user, focus: "Stopped one", completed: false, timeslot: Aktion.current_timeslot - 30.minutes)
+
+      get actions_history_path(status: "completed")
+      expect(response.body).to include("Completed one")
+      expect(response.body).not_to include("Stopped one")
+    end
+
+    it "filters by status stopped" do
+      create(:aktion, user: user, focus: "Completed one", completed: true, timeslot: Aktion.current_timeslot - 1.hour)
+      create(:aktion, user: user, focus: "Stopped one", completed: false, timeslot: Aktion.current_timeslot - 30.minutes)
+
+      get actions_history_path(status: "stopped")
+      expect(response.body).not_to include("Completed one")
+      expect(response.body).to include("Stopped one")
+    end
+
+    it "filters by verb" do
+      programming = Verb.create!(name: "Programming")
+      writing = Verb.create!(name: "Writing")
+      create(:aktion, user: user, focus: "Code stuff", verb: programming, timeslot: Aktion.current_timeslot - 1.hour)
+      create(:aktion, user: user, focus: "Write stuff", verb: writing, timeslot: Aktion.current_timeslot - 30.minutes)
+
+      get actions_history_path(verb: "Programming")
+      expect(response.body).to include("Code stuff")
+      expect(response.body).not_to include("Write stuff")
+    end
+
+    it "shows empty state when no actions" do
+      get actions_history_path
+      expect(response.body).to include("No actions found")
+    end
+  end
+
+  describe "POST /actions" do
     it "creates an aktion for the current timeslot" do
       expect {
-        post aktions_path, params: { aktion: { focus: "Build the action clock" } }
+        post aktions_path, params: { aktion: { focus: "Build the action clock", choice_confirmed: "1" } }
       }.to change(Aktion, :count).by(1)
 
       aktion = Aktion.last
@@ -89,18 +173,18 @@ RSpec.describe "Aktions", type: :request do
       expect(response).to redirect_to(actions_root_path)
     end
 
-    it "prevents duplicate aktions for the same timeslot" do
-      create(:aktion, user: user, timeslot: Aktion.current_timeslot)
+    it "redirects to existing aktion for the same timeslot" do
+      existing = create(:aktion, user: user, timeslot: Aktion.current_timeslot)
 
       expect {
-        post aktions_path, params: { aktion: { focus: "Another focus" } }
+        post aktions_path, params: { aktion: { focus: "Another focus", choice_confirmed: "1" } }
       }.not_to change(Aktion, :count)
 
-      expect(response).to redirect_to(actions_root_path)
+      expect(response).to redirect_to(aktion_path(existing))
     end
   end
 
-  describe "PATCH /aktions/:id" do
+  describe "PATCH /actions/:id" do
     let!(:aktion) { create(:aktion, user: user) }
 
     it "updates flow and value scores" do
@@ -120,7 +204,7 @@ RSpec.describe "Aktions", type: :request do
     end
   end
 
-  describe "PATCH /aktions/:id/stop" do
+  describe "PATCH /actions/:id/stop" do
     let!(:aktion) { create(:aktion, user: user) }
 
     it "marks the aktion as stopped early" do
@@ -151,23 +235,23 @@ RSpec.describe "Aktions", type: :request do
     end
   end
 
-  describe "POST /aktions with verb" do
+  describe "POST /actions with verb" do
     it "creates an aktion with an existing verb" do
-      post aktions_path, params: { aktion: { focus: "Fix the bug", verb_name: "Programming" } }
+      post aktions_path, params: { aktion: { focus: "Fix the bug", verb_name: "Programming", choice_confirmed: "1" } }
       aktion = Aktion.last
       expect(aktion.verb).to be_present
       expect(aktion.verb.name).to eq("Programming")
     end
 
     it "creates an aktion with a new user verb" do
-      post aktions_path, params: { aktion: { focus: "Do taxes", verb_name: "Accounting" } }
+      post aktions_path, params: { aktion: { focus: "Do taxes", verb_name: "Accounting", choice_confirmed: "1" } }
       aktion = Aktion.last
       expect(aktion.verb.name).to eq("Accounting")
       expect(aktion.verb.user).to eq(user)
     end
 
     it "creates an aktion with a parent/child verb" do
-      post aktions_path, params: { aktion: { focus: "Fix the crash", verb_name: "Programming/Debugging" } }
+      post aktions_path, params: { aktion: { focus: "Fix the crash", verb_name: "Programming/Debugging", choice_confirmed: "1" } }
       aktion = Aktion.last
       expect(aktion.verb.name).to eq("Debugging")
       expect(aktion.verb.parent.name).to eq("Programming")
@@ -175,7 +259,7 @@ RSpec.describe "Aktions", type: :request do
     end
 
     it "creates an aktion without a verb" do
-      post aktions_path, params: { aktion: { focus: "Quick thing" } }
+      post aktions_path, params: { aktion: { focus: "Quick thing", choice_confirmed: "1" } }
       aktion = Aktion.last
       expect(aktion.verb).to be_nil
     end

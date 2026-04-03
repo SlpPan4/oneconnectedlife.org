@@ -117,7 +117,8 @@ Rails.application.routes.draw do
 
   # ── Action Game ───────────────────────────────────────────────────
   get "/actions", to: "action_dashboard#show", as: :actions_root
-  resources :aktions, only: %i[index show create update] do
+  get "/actions/history", to: "aktions#index", as: :actions_history
+  resources :aktions, path: "actions", only: %i[show create update] do
     member do
       patch :stop
     end
@@ -150,6 +151,7 @@ Rails.application.routes.draw do
       patch :update_setting, on: :member
     end
     resources :module_registrations, only: %i[index update]
+    resources :aktions, only: %i[index show]
     resources :videos, only: %i[index show edit update destroy]
     resources :participants
   end

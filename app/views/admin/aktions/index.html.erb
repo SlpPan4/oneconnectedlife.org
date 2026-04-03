@@ -1,0 +1,106 @@
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold text-gray-900">Actions</h1>
+
+  <%# ── Filters ── %>
+  <div class="flex gap-2 flex-wrap items-center">
+    <%# User filter %>
+    <% if @users.any? %>
+      <%= form_with url: admin_aktions_path, method: :get, class: "flex items-center", data: { turbo_frame: "_top" } do %>
+        <%= select_tag :user_id, options_for_select(@users.map { |u| [u.name, u.id] }, params[:user_id]), include_blank: "All users", class: "text-xs px-3 py-1.5 rounded-lg border border-gray-300 text-gray-700", onchange: "this.form.requestSubmit()" %>
+        <%= hidden_field_tag :date, params[:date] if params[:date].present? %>
+        <%= hidden_field_tag :verb, params[:verb] if params[:verb].present? %>
+        <%= hidden_field_tag :status, params[:status] if params[:status].present? %>
+        <%= hidden_field_tag :sort, params[:sort] if params[:sort].present? %>
+        <%= hidden_field_tag :direction, params[:direction] if params[:direction].present? %>
+      <% end %>
+    <% end %>
+
+    <%# Date filter %>
+    <%= form_with url: admin_aktions_path, method: :get, class: "flex items-center", data: { turbo_frame: "_top" } do %>
+      <%= date_field_tag :date, params[:date], class: "text-xs px-3 py-1.5 rounded-lg border border-gray-300 text-gray-700", onchange: "this.form.requestSubmit()" %>
+      <%= hidden_field_tag :user_id, params[:user_id] if params[:user_id].present? %>
+      <%= hidden_field_tag :verb, params[:verb] if params[:verb].present? %>
+      <%= hidden_field_tag :status, params[:status] if params[:status].present? %>
+      <%= hidden_field_tag :sort, params[:sort] if params[:sort].present? %>
+      <%= hidden_field_tag :direction, params[:direction] if params[:direction].present? %>
+    <% end %>
+
+    <%# Status filter %>
+    <%= link_to "All", admin_aktions_path(user_id: params[:user_id], date: params[:date], verb: params[:verb], sort: params[:sort], direction: params[:direction]),
+          class: "text-xs px-3 py-1.5 rounded-lg #{params[:status].blank? ? 'bg-blue-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'}" %>
+    <% %w[completed stopped].each do |status| %>
+      <%= link_to status.capitalize, admin_aktions_path(user_id: params[:user_id], date: params[:date], verb: params[:verb], status: status, sort: params[:sort], direction: params[:direction]),
+            class: "text-xs px-3 py-1.5 rounded-lg #{params[:status] == status ? 'bg-blue-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'}" %>
+    <% end %>
+
+    <%# Verb filter %>
+    <% if @verbs.any? %>
+      <%= form_with url: admin_aktions_path, method: :get, class: "flex items-center", data: { turbo_frame: "_top" } do %>
+        <%= select_tag :verb, options_for_select(@verbs.map { |v| [v.display_name, v.name] }, params[:verb]), include_blank: "All verbs", class: "text-xs px-3 py-1.5 rounded-lg border border-gray-300 text-gray-700", onchange: "this.form.requestSubmit()" %>
+        <%= hidden_field_tag :user_id, params[:user_id] if params[:user_id].present? %>
+        <%= hidden_field_tag :date, params[:date] if params[:date].present? %>
+        <%= hidden_field_tag :status, params[:status] if params[:status].present? %>
+        <%= hidden_field_tag :sort, params[:sort] if params[:sort].present? %>
+        <%= hidden_field_tag :direction, params[:direction] if params[:direction].present? %>
+      <% end %>
+    <% end %>
+
+    <% if params[:user_id].present? || params[:date].present? || params[:verb].present? || params[:status].present? %>
+      <%= link_to "Clear filters", admin_aktions_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
+    <% end %>
+  </div>
+
+  <%# ── Table ── %>
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 border-b border-gray-200">
+        <tr>
+          <% [
+            ["User", "user"],
+            ["Time", "timeslot"],
+            ["Focus", "focus"],
+            ["Verb", "verb"],
+            ["Flow", "flow_score"],
+            ["Value", "value_score"],
+            ["Status", "completed"],
+          ].each do |label, column| %>
+            <% next_direction = (@sort_column == column && @sort_direction == "asc") ? "desc" : "asc" %>
+            <th class="text-left px-4 py-3 font-medium text-gray-600">
+              <%= link_to admin_aktions_path(sort: column, direction: next_direction, user_id: params[:user_id], date: params[:date], status: params[:status], verb: params[:verb]), class: "hover:text-gray-900 inline-flex items-center gap-1" do %>
+                <%= label %>
+                <% if @sort_column == column %>
+                  <span class="text-blue-600"><%= @sort_direction == "asc" ? "\u2191" : "\u2193" %></span>
+                <% end %>
+              <% end %>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @aktions.each do |aktion| %>
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3">
+              <%= link_to aktion.user.name, admin_user_path(aktion.user), class: "text-gray-900 hover:text-blue-600" %>
+            </td>
+            <td class="px-4 py-3 text-gray-600 whitespace-nowrap">
+              <%= link_to aktion.timeslot.in_time_zone("UTC").strftime("%b %d %-l:%M%P"), admin_aktion_path(aktion), class: "hover:text-blue-600" %>
+            </td>
+            <td class="px-4 py-3">
+              <%= link_to aktion.focus, admin_aktion_path(aktion), class: "font-medium text-gray-900 hover:text-blue-600" %>
+            </td>
+            <td class="px-4 py-3 text-gray-600"><%= aktion.verb&.display_name %></td>
+            <td class="px-4 py-3 text-gray-600"><%= aktion.flow_score %></td>
+            <td class="px-4 py-3 text-gray-600"><%= aktion.value_score %></td>
+            <td class="px-4 py-3">
+              <% if aktion.completed %>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700">Done</span>
+              <% else %>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Stopped</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

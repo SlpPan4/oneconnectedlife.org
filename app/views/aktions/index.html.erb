@@ -1,49 +1,103 @@
-<% content_for(:title) { "Actions — #{@date.strftime('%b %d, %Y')}" } %>
+<% content_for(:title) { "Action History — One Connected Life" } %>
 
-<div class="max-w-2xl mx-auto space-y-6">
+<div class="max-w-4xl mx-auto space-y-4">
   <div class="flex items-center justify-between">
+    <h1 class="text-xl font-bold text-gray-900">Action History</h1>
     <div class="flex items-center gap-3">
       <%= link_to "Back to Actions", actions_root_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
       <%= link_to "Import", new_action_import_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
       <%= link_to "Export", new_action_export_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
     </div>
-    <div class="flex items-center gap-3">
-      <%= link_to aktions_path(date: @date - 1.day), class: "text-gray-400 hover:text-gray-600" do %>
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
-      <% end %>
-      <span class="text-sm font-medium text-gray-700"><%= @date.strftime("%A, %b %d") %></span>
-      <% if @date < Date.current %>
-        <%= link_to aktions_path(date: @date + 1.day), class: "text-gray-400 hover:text-gray-600" do %>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
-        <% end %>
-      <% end %>
-    </div>
   </div>
 
+  <%# ── Filters ── %>
+  <div class="flex gap-2 flex-wrap items-center">
+    <%# Date filter %>
+    <%= form_with url: actions_history_path, method: :get, class: "flex items-center gap-2", data: { turbo_frame: "_top" } do %>
+      <%= date_field_tag :date, @date, class: "text-xs px-3 py-1.5 rounded-lg border border-gray-300 text-gray-700", onchange: "this.form.requestSubmit()" %>
+      <% if params[:sort].present? %>
+        <%= hidden_field_tag :sort, params[:sort] %>
+        <%= hidden_field_tag :direction, params[:direction] %>
+      <% end %>
+    <% end %>
+
+    <%# Status filter %>
+    <%= link_to "All", actions_history_path(date: params[:date], verb: params[:verb], sort: params[:sort], direction: params[:direction]),
+          class: "text-xs px-3 py-1.5 rounded-lg #{params[:status].blank? ? 'bg-blue-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'}" %>
+    <% %w[completed stopped].each do |status| %>
+      <%= link_to status.capitalize, actions_history_path(date: params[:date], verb: params[:verb], status: status, sort: params[:sort], direction: params[:direction]),
+            class: "text-xs px-3 py-1.5 rounded-lg #{params[:status] == status ? 'bg-blue-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'}" %>
+    <% end %>
+
+    <%# Verb filter %>
+    <% if @verbs.any? %>
+      <%= form_with url: actions_history_path, method: :get, class: "flex items-center", data: { turbo_frame: "_top" } do %>
+        <%= select_tag :verb, options_for_select(@verbs.map { |v| [v.display_name, v.name] }, params[:verb]), include_blank: "All verbs", class: "text-xs px-3 py-1.5 rounded-lg border border-gray-300 text-gray-700", onchange: "this.form.requestSubmit()" %>
+        <%= hidden_field_tag :date, params[:date] if params[:date].present? %>
+        <%= hidden_field_tag :status, params[:status] if params[:status].present? %>
+        <%= hidden_field_tag :sort, params[:sort] if params[:sort].present? %>
+        <%= hidden_field_tag :direction, params[:direction] if params[:direction].present? %>
+      <% end %>
+    <% end %>
+
+    <% if params[:date].present? || params[:verb].present? || params[:status].present? %>
+      <%= link_to "Clear filters", actions_history_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
+    <% end %>
+  </div>
+
+  <%# ── Table ── %>
   <% if @aktions.any? %>
-    <div class="bg-white rounded-lg border border-gray-200 p-4">
-      <div class="space-y-2">
-        <% @aktions.each do |aktion| %>
-          <%= link_to aktion_path(aktion), class: "flex items-center text-sm border-b border-gray-50 pb-2 hover:bg-gray-50 -mx-1 px-1 rounded" do %>
-            <div>
-              <% if aktion.flow_score && aktion.value_score %>
-                <span class="text-xs font-mono text-gray-500 mr-1"><%= aktion.flow_score %>/<%= aktion.value_score %></span>
-              <% end %>
-              <span class="text-gray-900"><%= aktion.display_title(Current.user.timezone) %></span>
-              <% if aktion.verb %>
-                <span class="text-xs text-gray-400 ml-1">(<%= aktion.verb.display_name %>)</span>
-              <% end %>
-              <% unless aktion.completed %>
-                <span class="text-xs text-gray-400 ml-1">(stopped)</span>
-              <% end %>
-            </div>
+    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <% [
+              ["Time", "timeslot"],
+              ["Focus", "focus"],
+              ["Verb", "verb"],
+              ["Flow", "flow_score"],
+              ["Value", "value_score"],
+              ["Status", "completed"],
+            ].each do |label, column| %>
+              <% next_direction = (@sort_column == column && @sort_direction == "asc") ? "desc" : "asc" %>
+              <th class="text-left px-4 py-3 font-medium text-gray-600">
+                <%= link_to actions_history_path(sort: column, direction: next_direction, date: params[:date], status: params[:status], verb: params[:verb]), class: "hover:text-gray-900 inline-flex items-center gap-1" do %>
+                  <%= label %>
+                  <% if @sort_column == column %>
+                    <span class="text-blue-600"><%= @sort_direction == "asc" ? "\u2191" : "\u2193" %></span>
+                  <% end %>
+                <% end %>
+              </th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% @aktions.each do |aktion| %>
+            <tr class="border-b border-gray-100 hover:bg-gray-50">
+              <td class="px-4 py-3 text-gray-600 whitespace-nowrap">
+                <%= link_to aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%b %d %-l:%M%P"), aktion_path(aktion), class: "hover:text-blue-600" %>
+              </td>
+              <td class="px-4 py-3">
+                <%= link_to aktion.focus, aktion_path(aktion), class: "font-medium text-gray-900 hover:text-blue-600" %>
+              </td>
+              <td class="px-4 py-3 text-gray-600"><%= aktion.verb&.display_name %></td>
+              <td class="px-4 py-3 text-gray-600"><%= aktion.flow_score %></td>
+              <td class="px-4 py-3 text-gray-600"><%= aktion.value_score %></td>
+              <td class="px-4 py-3">
+                <% if aktion.completed %>
+                  <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700">Done</span>
+                <% else %>
+                  <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Stopped</span>
+                <% end %>
+              </td>
+            </tr>
           <% end %>
-        <% end %>
-      </div>
+        </tbody>
+      </table>
     </div>
   <% else %>
-    <div class="bg-white rounded-lg border border-gray-200 p-4">
-      <p class="text-sm text-gray-400 text-center">No actions on this day.</p>
+    <div class="bg-white rounded-lg border border-gray-200 p-8">
+      <p class="text-sm text-gray-400 text-center">No actions found.</p>
     </div>
   <% end %>
 </div>

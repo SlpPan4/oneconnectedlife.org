@@ -1,0 +1,64 @@
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <%= link_to "Back to Actions", admin_aktions_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <div class="space-y-4">
+      <div>
+        <span class="text-sm font-medium text-gray-500">User</span>
+        <p class="text-gray-900"><%= link_to @aktion.user.name, admin_user_path(@aktion.user), class: "hover:text-blue-600" %></p>
+      </div>
+      <div>
+        <span class="text-sm font-medium text-gray-500">Time</span>
+        <p class="text-gray-900"><%= @aktion.timeslot.in_time_zone("UTC").strftime("%b %d, %Y %-l:%M%P %Z") %></p>
+      </div>
+      <div>
+        <span class="text-sm font-medium text-gray-500">Focus</span>
+        <p class="text-lg font-semibold text-gray-900"><%= @aktion.focus %></p>
+      </div>
+      <% if @aktion.verb %>
+        <div>
+          <span class="text-sm font-medium text-gray-500">Verb</span>
+          <p class="text-gray-900"><%= @aktion.verb.display_name %></p>
+        </div>
+      <% end %>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <span class="text-sm font-medium text-gray-500">Flow Score</span>
+          <p class="text-gray-900"><%= @aktion.flow_score || "—" %></p>
+          <% if @aktion.flow_notes.present? %>
+            <p class="text-sm text-gray-600 mt-1"><%= @aktion.flow_notes %></p>
+          <% end %>
+        </div>
+        <div>
+          <span class="text-sm font-medium text-gray-500">Value Score</span>
+          <p class="text-gray-900"><%= @aktion.value_score || "—" %></p>
+          <% if @aktion.value_notes.present? %>
+            <p class="text-sm text-gray-600 mt-1"><%= @aktion.value_notes %></p>
+          <% end %>
+        </div>
+      </div>
+      <div>
+        <span class="text-sm font-medium text-gray-500">Status</span>
+        <p>
+          <% if @aktion.completed %>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700">Done</span>
+          <% else %>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Stopped</span>
+          <% end %>
+        </p>
+      </div>
+      <% if @aktion.break_activities.present? %>
+        <div>
+          <span class="text-sm font-medium text-gray-500">Break Activities</span>
+          <div class="flex flex-wrap gap-2 mt-1">
+            <% @aktion.break_activities.select { |_, v| v == "true" }.each do |activity, _| %>
+              <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded"><%= activity.tr("_", " ").capitalize %></span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
