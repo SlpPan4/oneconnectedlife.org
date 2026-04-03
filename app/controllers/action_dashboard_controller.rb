@@ -16,5 +16,8 @@ class ActionDashboardController < ApplicationController
     if params[:timeslot].present? && @profile.expert?
       @past_timeslot = Time.zone.parse(params[:timeslot])
     end
+
+    @last_aktion = Current.user.aktions.by_timeslot.first
+    @continue = params[:continue].present? && @last_aktion.present?
   end
 end

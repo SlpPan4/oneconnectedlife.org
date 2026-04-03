@@ -90,7 +90,7 @@
         <%= form_with url: aktions_path, method: :post, class: "space-y-3", data: { turbo_frame: "_top" } do |f| %>
           <%= hidden_field_tag "aktion[timeslot]", @past_timeslot.iso8601 %>
           <div>
-            <%= f.text_field :verb_name, name: "aktion[verb_name]", placeholder: "What were you doing? (e.g., Programming, Writing...)", class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500", autofocus: true, list: "verb-list" %>
+            <%= f.text_field :verb_name, name: "aktion[verb_name]", value: @last_aktion&.verb&.display_name, placeholder: "What were you doing? (e.g., Programming, Writing...)", class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500", autofocus: true, list: "verb-list" %>
             <datalist id="verb-list">
               <% Verb.for_user(Current.user).order(:name).each do |verb| %>
                 <option value="<%= verb.display_name %>">
@@ -98,9 +98,13 @@
             </datalist>
           </div>
           <div class="flex gap-3">
-            <%= f.text_field :focus, name: "aktion[focus]", placeholder: "What were you focused on?", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300", required: true %>
+            <%= f.text_field :focus, name: "aktion[focus]", value: @last_aktion&.focus, placeholder: "What were you focused on?", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300", required: true %>
             <%= f.submit "Add", class: "bg-red-600 text-white px-8 py-2 rounded-lg hover:bg-red-700 cursor-pointer font-bold text-lg" %>
           </div>
+          <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+            <%= check_box_tag "aktion[choice_confirmed]", "1", false, required: true, class: "rounded" %>
+            <span>I freely choose to play. <span class="text-xs text-gray-400 italic">One cannot play who must play.</span></span>
+          </label>
         <% end %>
       </div>
     <% else %>
@@ -111,7 +115,7 @@
         <% end %>
         <%= form_with url: aktions_path, method: :post, class: "space-y-3", data: { turbo_frame: "_top" } do |f| %>
           <div>
-            <%= f.text_field :verb_name, name: "aktion[verb_name]", placeholder: "What should I be doing? (e.g., Programming, Writing...)", class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500", autofocus: true, list: "verb-list" %>
+            <%= f.text_field :verb_name, name: "aktion[verb_name]", value: @continue ? @last_aktion.verb&.display_name : nil, placeholder: "What should I be doing? (e.g., Programming, Writing...)", class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500", autofocus: true, list: "verb-list" %>
             <datalist id="verb-list">
               <% Verb.for_user(Current.user).order(:name).each do |verb| %>
                 <option value="<%= verb.display_name %>">
@@ -119,8 +123,17 @@
             </datalist>
           </div>
           <div class="flex gap-3">
-            <%= f.text_field :focus, name: "aktion[focus]", placeholder: "Specific focus (e.g., Fix the auth crash)", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300", required: true %>
+            <%= f.text_field :focus, name: "aktion[focus]", value: @continue ? @last_aktion.focus : nil, placeholder: "Specific focus (e.g., Fix the auth crash)", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300", required: true %>
             <%= f.submit "Commit", class: "bg-red-600 text-white px-8 py-2 rounded-lg hover:bg-red-700 cursor-pointer font-bold text-lg" %>
+          </div>
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+              <%= check_box_tag "aktion[choice_confirmed]", "1", false, required: true, class: "rounded" %>
+              <span>I freely choose to play. <span class="text-xs text-gray-400 italic">One cannot play who must play.</span></span>
+            </label>
+            <% if @last_aktion %>
+              <%= link_to "Continue: #{@last_aktion.focus}", actions_root_path(continue: 1), class: "text-xs text-gray-400 hover:text-gray-600 ml-2 shrink-0" %>
+            <% end %>
           </div>
         <% end %>
       </div>
