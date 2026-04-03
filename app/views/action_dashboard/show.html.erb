@@ -106,6 +106,9 @@
     <% else %>
       <%# Commit form (no aktion yet) %>
       <div class="bg-white rounded-lg border border-gray-200 p-6">
+        <% if @profile.expert? %>
+          <p class="text-sm text-gray-500 mb-3">Committing for <strong><%= @current_timeslot.in_time_zone(Current.user.timezone).strftime("%-l:%M %p") %></strong></p>
+        <% end %>
         <%= form_with url: aktions_path, method: :post, class: "space-y-3", data: { turbo_frame: "_top" } do |f| %>
           <div>
             <%= f.text_field :verb_name, name: "aktion[verb_name]", placeholder: "What should I be doing? (e.g., Programming, Writing...)", class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500", autofocus: true, list: "verb-list" %>
