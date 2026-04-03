@@ -30,13 +30,12 @@ class VideoSummarizerService
   private
 
   def fetch_transcript
-    fetch_via_youtube_api || fetch_via_python
+    return @video.transcript if @video.transcript.present?
+
+    fetch_via_youtube_api
   end
 
   def fetch_via_youtube_api
-    require "net/http"
-    require "json"
-
     api_key = ENV["GOOGLE_API_KEY"]
     return nil unless api_key.present?
 
@@ -52,14 +51,9 @@ class VideoSummarizerService
     caption = captions.find { |c| c.dig("snippet", "language")&.start_with?("en") } || captions.first
     caption_id = caption["id"]
 
-    # Step 2: Download caption track (requires OAuth for third-party videos)
-    # For videos we own, use the Google Calendar OAuth credentials
-    service = Google::Apis::YoutubeV3::YouTubeService.new
-    service.authorization = build_youtube_credentials
-
+    # Download caption track via OAuth
+    service = YoutubeCredentials.youtube_service
     srt = service.download_caption(caption_id, tfmt: "srt")
-
-    # Parse SRT to timestamped lines
     parse_srt(srt)
   rescue Google::Apis::Error => e
     Rails.logger.warn("YouTube API transcript fetch failed: #{e.message}")
@@ -67,37 +61,6 @@ class VideoSummarizerService
   rescue => e
     Rails.logger.warn("YouTube API transcript fetch failed: #{e.message}")
     nil
-  end
-
-  def fetch_via_python
-    venv = "/Users/mihai/coding/ocl/youtube-chapters/.venv/bin/python3"
-    python = File.exist?(venv) ? venv : "python3"
-
-    script = <<~PYTHON
-      from youtube_transcript_api import YouTubeTranscriptApi
-      api = YouTubeTranscriptApi()
-      transcript = api.fetch('#{@video.youtube_id}')
-      for snippet in transcript:
-          m, s = divmod(int(snippet.start), 60)
-          h, m = divmod(m, 60)
-          ts = f'{h}:{m:02d}:{s:02d}' if h else f'{m}:{s:02d}'
-          print(f'[{ts}] {snippet.text}')
-    PYTHON
-
-    output = `#{python} -c #{Shellwords.escape(script)} 2>/dev/null`
-    output.presence
-  rescue => e
-    Rails.logger.warn("Python transcript fetch failed: #{e.message}")
-    nil
-  end
-
-  def build_youtube_credentials
-    Google::Auth::UserRefreshCredentials.new(
-      client_id: ENV["GOOGLE_CLIENT_ID"],
-      client_secret: ENV["GOOGLE_CLIENT_SECRET"],
-      refresh_token: ENV["GOOGLE_CALENDAR_REFRESH_TOKEN"],
-      scope: "https://www.googleapis.com/auth/youtube.force-ssl"
-    )
   end
 
   def parse_srt(srt)
