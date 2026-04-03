@@ -37,6 +37,7 @@ FactoryBot.define do
       target_count { 15 }
       success_threshold { 13 }
       duration_days { 7 }
+      initialize_with { Challenge.find_or_initialize_by(verification_key: "fifteen_in_seven") }
     end
 
     trait :first_customer do
@@ -45,6 +46,7 @@ FactoryBot.define do
       target_count { 1 }
       success_threshold { 1 }
       duration_days { 10 }
+      initialize_with { Challenge.find_or_initialize_by(verification_key: "first_customer") }
     end
   end
 end
