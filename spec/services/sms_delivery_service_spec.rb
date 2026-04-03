@@ -12,6 +12,7 @@ RSpec.describe SmsDeliveryService do
     ENV["TWILIO_ACCOUNT_SID"] = "test_sid"
     ENV["TWILIO_AUTH_TOKEN"] = "test_token"
     ENV["TWILIO_PHONE_NUMBER"] = "+15551234567"
+    ENV["TWILIO_WHATSAPP_NUMBER"] = "+15551234567"
   end
 
   describe "#deliver" do
