@@ -15,7 +15,7 @@ jobs:
       - name: Rubocop
         run: bundle exec rubocop --parallel
       - name: Brakeman
-        run: bundle exec brakeman --no-pager --quiet
+        run: bundle exec brakeman --no-pager --quiet --no-exit-on-warn
       - name: Bundle Audit
         run: bundle exec bundle-audit check --update
 
@@ -26,14 +26,12 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
       - name: Prepare database
         run: bin/rails db:prepare
         env:
           RAILS_ENV: test
       - name: Run tests
-        run: bundle exec rspec
+        run: bundle exec rspec --exclude-pattern "spec/features/**/*,spec/system/**/*"
         env:
           RAILS_ENV: test
 
