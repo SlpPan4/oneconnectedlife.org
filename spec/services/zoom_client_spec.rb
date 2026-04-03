@@ -8,6 +8,10 @@ RSpec.describe ZoomClient do
   end
 
   before do
+    ENV["ZOOM_ACCOUNT_ID"] ||= "test_account"
+    ENV["ZOOM_CLIENT_ID"] ||= "test_client"
+    ENV["ZOOM_CLIENT_SECRET"] ||= "test_secret"
+
     stub_request(:post, "https://zoom.us/oauth/token")
       .to_return(status: 200, body: token_response, headers: { "Content-Type" => "application/json" })
   end
