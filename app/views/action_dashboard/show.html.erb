@@ -12,7 +12,8 @@
      data-action="review:saved@window->action-clock#reviewDone"
      data-action-clock-commit-length-value="<%= @profile.commit_length %>"
      data-action-clock-has-aktion-value="<%= @current_aktion.present? %>"
-     data-action-clock-allow-late-commit-value="<%= @profile.allow_late_commit %>">
+     data-action-clock-allow-late-commit-value="<%= @profile.allow_late_commit %>"
+     data-action-clock-review-completed-value="<%= @current_aktion&.flow_score.present? && @current_aktion&.value_score.present? %>">
 
   <%# ── Active aktion header + Stop button (always visible when aktion exists) ── %>
   <% if @current_aktion %>

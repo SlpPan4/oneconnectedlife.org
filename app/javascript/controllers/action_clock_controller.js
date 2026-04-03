@@ -5,6 +5,7 @@ export default class extends Controller {
     commitLength: { type: Number, default: 1 },
     hasAktion: { type: Boolean, default: false },
     allowLateCommit: { type: Boolean, default: false },
+    reviewCompleted: { type: Boolean, default: false },
     aktionId: Number,
     selectedTab: { type: String, default: "" }  // empty = auto (clock-driven)
   }
@@ -17,6 +18,16 @@ export default class extends Controller {
 
   connect() {
     this.lastSlot = this._currentSlot()
+
+    // If review is already completed and we're in review phase, jump to relax
+    if (this.reviewCompletedValue && this.hasAktionValue) {
+      const elapsed = this.secondsIn1800()
+      const phase = this.currentPhase(elapsed)
+      if (phase === "review") {
+        this.selectedTabValue = "relax"
+      }
+    }
+
     this.tick()
     this.timer = setInterval(() => this.tick(), 1000)
   }
