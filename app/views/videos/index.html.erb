@@ -1,7 +1,19 @@
 <% content_for(:title, "Videos — One Connected Life") %>
 
-<div class="max-w-5xl mx-auto">
-  <h1 class="text-3xl font-bold text-gray-900 mb-6">Videos</h1>
+<div class="max-w-5xl mx-auto" data-controller="view-toggle">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Videos</h1>
+    <div class="flex rounded-lg border border-gray-300 overflow-hidden text-sm">
+      <button data-action="click->view-toggle#showGrid" data-view-toggle-target="gridBtn"
+              class="px-3 py-1.5 cursor-pointer bg-gray-200 text-gray-900">
+        Cards
+      </button>
+      <button data-action="click->view-toggle#showList" data-view-toggle-target="listBtn"
+              class="px-3 py-1.5 cursor-pointer text-gray-500">
+        List
+      </button>
+    </div>
+  </div>
 
   <div class="flex flex-wrap items-center gap-4 mb-6">
     <%= form_with url: videos_path, method: :get, class: "flex-1 min-w-[200px]" do |f| %>
@@ -17,13 +29,23 @@
     <% end %>
   </div>
 
-  <p class="text-sm text-gray-500 mb-6"><%= @videos.size %> <%= "video".pluralize(@videos.size) %></p>
+  <p class="text-sm text-gray-500 mb-4"><%= @videos.size %> <%= "video".pluralize(@videos.size) %></p>
 
   <% if @videos.any? %>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <% @videos.each do |video| %>
-        <%= render "videos/video_card", video: video %>
-      <% end %>
+    <div data-view-toggle-target="grid">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <% @videos.each do |video| %>
+          <%= render "videos/video_card", video: video %>
+        <% end %>
+      </div>
+    </div>
+
+    <div data-view-toggle-target="list" class="hidden">
+      <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
+        <% @videos.each do |video| %>
+          <%= render "videos/video_row", video: video %>
+        <% end %>
+      </div>
     </div>
   <% else %>
     <p class="text-gray-500 text-sm">No videos found.</p>
