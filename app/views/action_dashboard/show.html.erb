@@ -101,9 +101,9 @@
             <%= f.text_field :focus, name: "aktion[focus]", value: @last_aktion&.focus, placeholder: "What were you focused on?", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300", required: true %>
             <%= f.submit "Add", class: "bg-red-600 text-white px-8 py-2 rounded-lg hover:bg-red-700 cursor-pointer font-bold text-lg" %>
           </div>
-          <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+          <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer bg-amber-50 rounded-lg px-3 py-2">
             <%= check_box_tag "aktion[choice_confirmed]", "1", false, required: true, class: "rounded" %>
-            <span>I freely choose to play. <span class="text-xs text-gray-400 italic">One cannot play who must play.</span></span>
+            <span>I freely choose to play TAG. <span class="text-xs text-gray-400 italic">One cannot play who must play.</span></span>
           </label>
         <% end %>
       </div>
@@ -127,9 +127,9 @@
             <%= f.submit "Commit", class: "bg-red-600 text-white px-8 py-2 rounded-lg hover:bg-red-700 cursor-pointer font-bold text-lg" %>
           </div>
           <div class="flex items-center justify-between">
-            <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+            <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer bg-amber-50 rounded-lg px-3 py-2">
               <%= check_box_tag "aktion[choice_confirmed]", "1", false, required: true, class: "rounded" %>
-              <span>I freely choose to play. <span class="text-xs text-gray-400 italic">One cannot play who must play.</span></span>
+              <span>I freely choose to play TAG. <span class="text-xs text-gray-400 italic">One cannot play who must play.</span></span>
             </label>
             <% if @last_aktion %>
               <%= link_to "Continue: #{@last_aktion.focus}", actions_root_path(continue: 1), class: "text-xs text-gray-400 hover:text-gray-600 ml-2 shrink-0" %>
