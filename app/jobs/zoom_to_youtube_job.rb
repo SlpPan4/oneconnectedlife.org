@@ -19,6 +19,9 @@ class ZoomToYoutubeJob < ApplicationJob
     # Read Zoom transcripts (VTT files) if available
     zoom_transcript = result.transcripts.map { |path| parse_vtt(File.read(path)) }.join("\n")
 
+    # Read Zoom chat transcript if available
+    chat_transcript = result.chat_files.map { |path| File.read(path) }.join("\n").presence
+
     # Step 2: Process each video
     result.videos.each_with_index do |video_path, index|
       process_video(
@@ -27,6 +30,7 @@ class ZoomToYoutubeJob < ApplicationJob
         start_time: result.start_time,
         meeting_id: meeting_id,
         transcript: zoom_transcript.presence,
+        chat_transcript: chat_transcript,
         participants: result.participants,
         index: index,
         total: result.videos.size
@@ -41,7 +45,7 @@ class ZoomToYoutubeJob < ApplicationJob
 
   private
 
-  def process_video(video_path:, topic:, start_time:, meeting_id:, transcript:, participants:, index:, total:)
+  def process_video(video_path:, topic:, start_time:, meeting_id:, transcript:, chat_transcript:, participants:, index:, total:)
     title = build_title(topic, start_time, index, total)
 
     # Step 2a: Upload to YouTube
@@ -60,6 +64,7 @@ class ZoomToYoutubeJob < ApplicationJob
     video.assign_attributes(
       title: title,
       transcript: transcript,
+      chat_transcript: chat_transcript,
       zoom_meeting_id: meeting_id,
       recorded_on: parse_date(start_time),
       status: "draft"

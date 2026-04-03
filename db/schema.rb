@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_03_073124) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_03_074022) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -426,6 +426,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_073124) do
 
   create_table "videos", force: :cascade do |t|
     t.text "chapters"
+    t.text "chat_transcript"
     t.datetime "created_at", null: false
     t.text "description"
     t.integer "duration_seconds"

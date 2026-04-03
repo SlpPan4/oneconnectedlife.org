@@ -3,7 +3,7 @@ require "zip"
 class ZoomRecordingDownloaderService
   DOWNLOAD_DIR = Rails.root.join("tmp", "zoom_recordings")
 
-  Result = Data.define(:videos, :transcripts, :meeting_topic, :start_time, :participants)
+  Result = Data.define(:videos, :transcripts, :chat_files, :meeting_topic, :start_time, :participants)
 
   def initialize(meeting_id: nil, recording_data: nil, client: ZoomClient.new)
     @meeting_id = meeting_id
@@ -22,6 +22,7 @@ class ZoomRecordingDownloaderService
 
     videos = []
     transcripts = []
+    chat_files = []
 
     files.each do |file|
       next unless file["status"] == "completed"
@@ -41,12 +42,16 @@ class ZoomRecordingDownloaderService
       when "TRANSCRIPT"
         path = download(file, extension: ".vtt")
         transcripts << path
+      when "CHAT"
+        path = download(file, extension: ".txt")
+        chat_files << path
       end
     end
 
     Result.new(
       videos: videos,
       transcripts: transcripts,
+      chat_files: chat_files,
       meeting_topic: topic,
       start_time: start_time,
       participants: participant_names

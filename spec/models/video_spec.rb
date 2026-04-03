@@ -4,6 +4,7 @@
 #
 #  id               :integer          not null, primary key
 #  chapters         :text
+#  chat_transcript  :text
 #  description      :text
 #  duration_seconds :integer
 #  published_at     :datetime

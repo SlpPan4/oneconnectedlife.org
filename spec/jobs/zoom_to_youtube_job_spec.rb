@@ -3,11 +3,13 @@ require "rails_helper"
 RSpec.describe ZoomToYoutubeJob do
   let(:video_path) { Rails.root.join("tmp", "zoom_recordings", "test.mp4").to_s }
   let(:transcript_path) { Rails.root.join("tmp", "zoom_recordings", "test.vtt").to_s }
+  let(:chat_path) { Rails.root.join("tmp", "zoom_recordings", "chat.txt").to_s }
 
   let(:download_result) do
     ZoomRecordingDownloaderService::Result.new(
       videos: [video_path],
       transcripts: [transcript_path],
+      chat_files: [chat_path],
       meeting_topic: "CG Weekly",
       start_time: "2026-04-01T20:00:00Z",
       participants: ["Mihai", "Sierra"]
@@ -18,6 +20,7 @@ RSpec.describe ZoomToYoutubeJob do
     FileUtils.mkdir_p(Rails.root.join("tmp", "zoom_recordings"))
     File.write(video_path, "fake video")
     File.write(transcript_path, "WEBVTT\n\n00:00:00.000 --> 00:00:05.000\nHello everyone\n\n00:00:05.000 --> 00:00:10.000\nWelcome to the meeting")
+    File.write(chat_path, "20:05:30 From Mihai: --- Game: Noticing ---\n20:15:00 From Mihai: --- Game: Appreciation ---")
 
     allow(ZoomRecordingDownloaderService).to receive(:new).and_return(double(call: download_result))
     allow(YoutubeUploadService).to receive_message_chain(:new, :call).and_return("yt_new_123")
@@ -50,6 +53,14 @@ RSpec.describe ZoomToYoutubeJob do
       expect(video.transcript).to include("Welcome to the meeting")
     end
 
+    it "stores the Zoom chat transcript on the video" do
+      described_class.perform_now(meeting_id: "meeting_abc")
+
+      video = Video.last
+      expect(video.chat_transcript).to include("Game: Noticing")
+      expect(video.chat_transcript).to include("Game: Appreciation")
+    end
+
     it "triggers summarization" do
       described_class.perform_now(meeting_id: "meeting_abc")
 
@@ -78,6 +89,7 @@ RSpec.describe ZoomToYoutubeJob do
       multi_result = ZoomRecordingDownloaderService::Result.new(
         videos: [video_path, "/nonexistent/bad.mp4"],
         transcripts: [],
+        chat_files: [],
         meeting_topic: "Multi Session",
         start_time: "2026-04-01T20:00:00Z",
         participants: []
@@ -106,6 +118,7 @@ RSpec.describe ZoomToYoutubeJob do
       multi_result = ZoomRecordingDownloaderService::Result.new(
         videos: [video_path, video_path],
         transcripts: [],
+        chat_files: [],
         meeting_topic: "Workshop",
         start_time: "2026-04-01T20:00:00Z",
         participants: []
@@ -126,7 +139,7 @@ RSpec.describe ZoomToYoutubeJob do
   describe "with no videos" do
     it "logs a warning and returns" do
       empty_result = ZoomRecordingDownloaderService::Result.new(
-        videos: [], transcripts: [], meeting_topic: "Empty", start_time: nil, participants: []
+        videos: [], transcripts: [], chat_files: [], meeting_topic: "Empty", start_time: nil, participants: []
       )
       allow(ZoomRecordingDownloaderService).to receive(:new).and_return(double(call: empty_result))
 

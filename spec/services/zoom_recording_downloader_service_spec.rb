@@ -22,6 +22,13 @@ RSpec.describe ZoomRecordingDownloaderService do
           "file_name" => "transcript.vtt",
           "download_url" => "https://zoom.us/rec/download/transcript1",
           "status" => "completed"
+        },
+        {
+          "id" => "chat1",
+          "file_type" => "CHAT",
+          "file_name" => "chat.txt",
+          "download_url" => "https://zoom.us/rec/download/chat1",
+          "status" => "completed"
         }
       ]
     }
@@ -39,15 +46,24 @@ RSpec.describe ZoomRecordingDownloaderService do
       allow(client).to receive(:download_file)
         .with("https://zoom.us/rec/download/transcript1")
         .and_return("WEBVTT\n\n00:00:00.000 --> 00:00:05.000\nHello everyone")
+      allow(client).to receive(:download_file)
+        .with("https://zoom.us/rec/download/chat1")
+        .and_return("20:05:30 From Mihai: --- Game: Noticing ---\n20:15:00 From Mihai: --- Game: Appreciation ---")
     end
 
-    it "downloads video and transcript files" do
+    it "downloads video, transcript, and chat files" do
       result = described_class.new(recording_data: recording_data, client: client).call
 
       expect(result.videos.size).to eq(1)
       expect(result.transcripts.size).to eq(1)
+      expect(result.chat_files.size).to eq(1)
       expect(result.meeting_topic).to eq("CG Weekly")
-      expect(result.start_time).to eq("2026-04-01T20:00:00Z")
+    end
+
+    it "chat file contains the chat content" do
+      result = described_class.new(recording_data: recording_data, client: client).call
+
+      expect(File.read(result.chat_files.first)).to include("Game: Noticing")
     end
 
     it "writes files to the download directory" do

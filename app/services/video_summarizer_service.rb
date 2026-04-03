@@ -99,6 +99,19 @@ class VideoSummarizerService
       #{transcript.truncate(100_000)}
     PROMPT
 
+    if @video.chat_transcript.present?
+      prompt += <<~CHAT
+
+        The host also typed markers in the Zoom chat during the meeting. Use these timestamps
+        to create more accurate chapter boundaries. Lines like "--- Game: X ---" or "--- Break ---"
+        indicate section transitions.
+
+        Chat transcript:
+
+        #{@video.chat_transcript.truncate(10_000)}
+      CHAT
+    end
+
     response = client.messages.create(
       model: MODEL,
       max_tokens: 4096,
