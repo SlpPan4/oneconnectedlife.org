@@ -2,7 +2,11 @@
 
 <div class="max-w-2xl mx-auto space-y-6">
   <div class="flex items-center justify-between">
-    <%= link_to "Back to Actions", actions_root_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+    <div class="flex items-center gap-3">
+      <%= link_to "Back to Actions", actions_root_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+      <%= link_to "Import", new_action_import_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
+      <%= link_to "Export", new_action_export_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
+    </div>
     <div class="flex items-center gap-3">
       <%= link_to aktions_path(date: @date - 1.day), class: "text-gray-400 hover:text-gray-600" do %>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
