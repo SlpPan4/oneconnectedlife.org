@@ -92,3 +92,7 @@ end
 gem "rubocop-rspec", "~> 3.9", groups: [:development, :test]
 
 gem "twilio-ruby", "~> 7.10"
+
+gem "rubyzip", "~> 3.2"
+
+gem "webmock", "~> 3.26", groups: [:development, :test]
