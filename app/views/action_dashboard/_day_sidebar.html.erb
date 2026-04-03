@@ -12,8 +12,8 @@
 <nav id="day-sidebar"
      data-controller="day-sidebar"
      class="flex md:flex-col gap-3 md:w-[88px] shrink-0">
-  <%= link_to aktions_path(date: Date.current), class: "text-[10px] font-semibold text-gray-500 hover:text-gray-800 uppercase tracking-wider text-center" do %>
-    My Day
+  <%= link_to aktions_path(date: Date.current), class: "text-[10px] font-semibold text-gray-500 hover:text-gray-800 uppercase tracking-wider text-center leading-tight" do %>
+    My Day of<br>Actions
   <% end %>
   <% parts.each do |part| %>
     <% next unless part[:show] %>
