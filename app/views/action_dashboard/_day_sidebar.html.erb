@@ -69,6 +69,8 @@
                   data: { day_sidebar_target: "slot" } do %>
               <% if scored %>
                 <span class="<%= text_class %> leading-none"><%= score %></span>
+              <% else %>
+                <span class="text-[9px] font-bold text-yellow-400 leading-none">?</span>
               <% end %>
             <% end %>
           <% elsif is_now %>
@@ -79,7 +81,7 @@
             <%= link_to actions_root_path(timeslot: slot.iso8601),
                   class: "w-[20px] h-[20px] flex items-center justify-center #{bg_class} #{border} hover:brightness-125 transition-all",
                   title: tooltip,
-                  data: { day_sidebar_target: "slot" } do %>
+                  data: { day_sidebar_target: "slot", turbo_frame: "_top" } do %>
               <span class="text-[9px] font-bold text-yellow-400 leading-none">+</span>
             <% end %>
           <% elsif is_past %>
