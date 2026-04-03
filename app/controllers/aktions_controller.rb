@@ -25,7 +25,7 @@ class AktionsController < ApplicationController
       timeslot: timeslot,
       focus: params[:aktion][:focus],
       verb: find_or_create_verb,
-      choice_confirmed: true
+      choice_confirmed: params[:aktion][:choice_confirmed] == "1"
     )
 
     if @aktion.save
