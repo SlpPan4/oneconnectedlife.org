@@ -78,12 +78,13 @@
                  title="<%= tooltip %>"
                  data-day-sidebar-target="slot"></div>
           <% elsif is_past && @profile.expert? %>
-            <%= link_to actions_root_path(timeslot: slot.iso8601),
-                  class: "w-[20px] h-[20px] flex items-center justify-center #{bg_class} #{border} hover:brightness-125 transition-all",
-                  title: tooltip,
-                  data: { day_sidebar_target: "slot", turbo: false } do %>
+            <a href="<%= actions_root_path(timeslot: slot.iso8601) %>"
+               class="w-[20px] h-[20px] flex items-center justify-center <%= bg_class %> <%= border %> hover:brightness-125 transition-all"
+               title="<%= tooltip %>"
+               data-turbo="false"
+               data-day-sidebar-target="slot">
               <span class="text-[9px] font-bold text-yellow-400 leading-none">+</span>
-            <% end %>
+            </a>
           <% elsif is_past %>
             <div class="w-[20px] h-[20px] <%= bg_class %> <%= border %>"
                  title="<%= tooltip %>"

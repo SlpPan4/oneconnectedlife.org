@@ -190,9 +190,9 @@ export default class extends Controller {
     else if (this._crossed(prev, elapsed, 29 * 60 + 30)) this.play("whistle", this.alertsVolumeValue)
     // Ticking sounds — only in "all" mode and not on break
     else if (this.soundModeValue === "all" && !this.onBreakValue && freq > 0 && elapsed % freq === 0) {
-      if (phase === "commit" || phase === "toolate") {
+      if (phase === "commit" || phase === "toolate" || phase === "review") {
         this.play("commit", this.tickVolumeValue)
-      } else if (phase === "focus" || phase === "review") {
+      } else if (phase === "focus") {
         this.play("tick", this.tickVolumeValue)
       }
     }

@@ -144,9 +144,9 @@
       <div data-action-clock-target="reviewForm" class="hidden bg-white rounded-lg border border-gray-200 p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Review</h2>
         <%= form_with model: @current_aktion, url: aktion_path(@current_aktion), method: :patch,
-              data: { controller: "autosave", action: "change->autosave#save input->autosave#save",
-                      autosave_complete_when_value: "aktion[flow_score],aktion[value_score]",
-                      autosave_lock_tab_value: "review" } do |f| %>
+              data: { controller: "autosave", action: "change->autosave#save input->autosave#save submit->autosave#saveAndComplete",
+                      autosave_lock_tab_value: "review",
+                      autosave_complete_event_value: "review:saved" } do |f| %>
           <% max = @profile.max_score %>
           <div class="mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-2">Flow</label>
@@ -157,6 +157,9 @@
             <label class="block text-sm font-medium text-gray-700 mb-2">Value</label>
             <%= f.select :value_score, (1..max).map { |n| [n, n] }, { include_blank: "—", selected: @current_aktion.value_score }, class: "min-w-20 py-2 rounded-lg border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500 text-sm text-gray-900" %>
             <%= f.text_area :value_notes, rows: 2, placeholder: "What did you accomplish?", class: "mt-2 w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-500" %>
+          </div>
+          <div class="text-center">
+            <%= f.submit "Done", class: "bg-yellow-500 text-white px-6 py-2 rounded-lg hover:bg-yellow-600 cursor-pointer text-sm font-medium" %>
           </div>
         <% end %>
       </div>
@@ -193,7 +196,7 @@
             <% end %>
           </div>
           <div class="mt-4 text-center">
-            <%= f.submit "Save", class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 cursor-pointer text-sm font-medium" %>
+            <%= f.submit "Start Next", class: "bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 cursor-pointer text-sm font-medium" %>
           </div>
         <% end %>
       </div>
