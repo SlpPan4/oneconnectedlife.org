@@ -4,9 +4,7 @@
 
 <div class="flex flex-col md:flex-row gap-4 max-w-3xl mx-auto">
   <%# ── Day Sidebar ── %>
-  <%= turbo_frame_tag "day_sidebar" do %>
-    <%= render "action_dashboard/day_sidebar" %>
-  <% end %>
+  <%= render "action_dashboard/day_sidebar" %>
 
   <%# ── Main Content ── %>
   <div class="flex-1 space-y-6"

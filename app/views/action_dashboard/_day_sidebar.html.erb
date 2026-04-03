@@ -84,7 +84,7 @@
             <%= link_to actions_root_path(timeslot: slot.iso8601),
                   class: "w-[20px] h-[20px] flex items-center justify-center #{bg_class} #{border} hover:brightness-125 transition-all",
                   title: tooltip,
-                  data: { day_sidebar_target: "slot", turbo: false } do %>
+                  data: { day_sidebar_target: "slot" } do %>
               <span class="text-[9px] font-bold text-yellow-400 leading-none">+</span>
             <% end %>
           <% elsif is_past %>
