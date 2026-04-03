@@ -11,6 +11,8 @@ class VideoSummarizerService
     transcript = fetch_transcript
     raise "Could not fetch transcript for #{@video.youtube_id}" if transcript.blank?
 
+    @video.update!(transcript: transcript)
+
     result = summarize(transcript)
 
     @video.update!(

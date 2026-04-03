@@ -10,7 +10,7 @@ class VideosController < ApplicationController
     @videos = Video.includes(:participants, :video_modules)
     @videos = @videos.for_module(params[:module_key]) if params[:module_key].present?
     @videos = @videos.joins(:video_participants).where(video_participants: { participant_id: params[:participant_id] }) if params[:participant_id].present?
-    @videos = @videos.where("videos.title LIKE ?", "%#{params[:q]}%") if params[:q].present?
+    @videos = @videos.where("videos.title LIKE :q OR videos.transcript LIKE :q", q: "%#{params[:q]}%") if params[:q].present?
     @videos = @videos.ordered
     @module_keys = VideoModule.distinct.pluck(:module_key)
     @all_participants = Participant.joins(:video_participants).distinct.ordered

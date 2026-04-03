@@ -45,6 +45,13 @@ RSpec.describe VideoSummarizerService do
       expect(video.chapters).to include("0:00 Intro")
     end
 
+    it "saves the transcript to the video" do
+      described_class.new(video).call
+      video.reload
+
+      expect(video.transcript).to eq(transcript)
+    end
+
     context "when transcript fetch fails" do
       before do
         allow_any_instance_of(described_class).to receive(:fetch_transcript).and_return(nil)

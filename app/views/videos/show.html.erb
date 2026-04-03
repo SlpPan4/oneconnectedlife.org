@@ -51,6 +51,27 @@
     <%= render "videos/summary", video: @video %>
   </div>
 
+  <% if @video.transcript.present? %>
+    <div class="mb-6" data-controller="toggle">
+      <button data-action="click->toggle#toggle" class="flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-gray-900 cursor-pointer mb-2">
+        <span data-toggle-target="trigger">&#9654;</span>
+        <span data-toggle-target="trigger" class="hidden">&#9660;</span>
+        Transcript
+        <span class="font-normal text-gray-400">(<%= @video.transcript.lines.count %> lines)</span>
+      </button>
+      <div data-toggle-target="content" class="hidden">
+        <div class="flex justify-end mb-1" data-controller="clipboard">
+          <button data-action="click->clipboard#copy" data-clipboard-target="button"
+                  class="text-xs text-blue-600 hover:text-blue-800 cursor-pointer">
+            Copy transcript
+          </button>
+          <pre data-clipboard-target="source" class="hidden"><%= @video.transcript %></pre>
+        </div>
+        <pre class="bg-gray-50 rounded-lg border border-gray-200 p-4 text-sm text-gray-700 whitespace-pre-wrap font-mono max-h-96 overflow-y-auto"><%= @video.transcript %></pre>
+      </div>
+    </div>
+  <% end %>
+
   <% if @video.description.present? %>
     <div class="prose prose-gray prose-sm max-w-none mt-6">
       <%= simple_format(@video.description) %>

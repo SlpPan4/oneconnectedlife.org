@@ -12,6 +12,7 @@
 #  summary          :text
 #  title            :string           not null
 #  tldr             :string
+#  transcript       :text
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #  uploader_id      :integer

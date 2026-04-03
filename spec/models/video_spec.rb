@@ -12,6 +12,7 @@
 #  summary          :text
 #  title            :string           not null
 #  tldr             :string
+#  transcript       :text
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #  uploader_id      :integer
@@ -54,6 +55,20 @@ RSpec.describe Video do
       expect(video.tldr).to eq("A short summary")
       expect(video.summary).to include("longer, more detailed")
       expect(video.chapters).to include("0:00 Intro")
+    end
+  end
+
+  describe "transcript" do
+    it "persists transcript text" do
+      video = create(:video, :with_transcript)
+      video.reload
+
+      expect(video.transcript).to include("T-group facilitation")
+    end
+
+    it "is nil by default" do
+      video = create(:video)
+      expect(video.transcript).to be_nil
     end
   end
 end

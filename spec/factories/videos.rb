@@ -12,6 +12,7 @@
 #  summary          :text
 #  title            :string           not null
 #  tldr             :string
+#  transcript       :text
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #  uploader_id      :integer
@@ -40,6 +41,10 @@ FactoryBot.define do
       tldr { "A short summary" }
       summary { "A longer, more detailed summary of the video content." }
       chapters { "0:00 Intro\n5:00 Main topic\n10:00 Conclusion" }
+    end
+
+    trait :with_transcript do
+      transcript { "[0:00] Hello everyone, welcome to the meeting.\n[0:15] Today we'll discuss T-group facilitation.\n[1:30] Let's get started." }
     end
   end
 end
