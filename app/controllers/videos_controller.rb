@@ -74,13 +74,21 @@ class VideosController < ApplicationController
 
   def authorize_video
     return if Current.user&.admin?
+    return if @video.uploader == Current.user
     return if Current.user&.participant && @video.video_participants.exists?(participant: Current.user.participant)
 
     raise ActiveRecord::RecordNotFound
   end
 
   def accessible_videos
-    Current.user&.admin? ? Video : Video.accessible_by(Current.user)
+    return Video if Current.user&.admin?
+
+    participant_id = Current.user&.participant&.id
+    Video.where(
+      "videos.uploader_id = :uid OR videos.id IN (SELECT video_id FROM video_participants WHERE participant_id = :pid)",
+      uid: Current.user.id,
+      pid: participant_id
+    )
   end
 
   def video_params

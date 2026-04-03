@@ -41,6 +41,16 @@ RSpec.describe "Videos", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("No videos found")
     end
+
+    it "shows videos uploaded by the current user" do
+      uploader = create(:user)
+      uploaded_video = create(:video, title: "My Upload", uploader: uploader)
+      sign_in_as(uploader)
+
+      get videos_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("My Upload")
+    end
   end
 
   describe "GET /videos (search)" do
@@ -93,6 +103,15 @@ RSpec.describe "Videos", type: :request do
     it "allows admins to view any video" do
       sign_in_as(admin)
       get video_path(video)
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "allows uploaders to view their video" do
+      uploader = create(:user)
+      uploaded_video = create(:video, uploader: uploader)
+      sign_in_as(uploader)
+
+      get video_path(uploaded_video)
       expect(response).to have_http_status(:ok)
     end
 
