@@ -229,6 +229,10 @@ export default class extends Controller {
     window.dispatchEvent(new CustomEvent("review:saved"))
   }
 
+  reviewDone() {
+    this.selectedTabValue = "relax"
+  }
+
   // Returns which 30-min slot we're in (0 or 1 within the hour)
   _currentSlot() {
     return new Date().getMinutes() < 30 ? 0 : 1

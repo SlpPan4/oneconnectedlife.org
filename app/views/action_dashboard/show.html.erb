@@ -9,6 +9,7 @@
   <%# ── Main Content ── %>
   <div class="flex-1 space-y-6"
      data-controller="action-clock"
+     data-action="review:saved@window->action-clock#reviewDone"
      data-action-clock-commit-length-value="<%= @profile.commit_length %>"
      data-action-clock-has-aktion-value="<%= @current_aktion.present? %>"
      data-action-clock-allow-late-commit-value="<%= @profile.allow_late_commit %>">
