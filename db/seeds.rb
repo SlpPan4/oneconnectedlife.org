@@ -116,8 +116,8 @@ Challenge.find_or_create_by!(verification_key: "first_customer") do |c|
   c.available = true
 end
 
-puts "Seeding dev users..." if Rails.env.development?
-if Rails.env.development?
+puts "Seeding dev/staging users..." unless Rails.env.production?
+unless Rails.env.production?
   User.find_or_create_by!(email_address: "admin@promisetracker.dev") do |u|
     u.name = "Joe Admin"
     u.password = "password123"
@@ -204,6 +204,32 @@ ModuleDefinition.keys.each do |key|
     s.visibility = visibility
     s.access_type = defaults[:access_type]&.to_s
   end
+end
+
+unless Rails.env.production?
+  puts "Seeding sample video and participants..."
+
+  participant = Participant.find_or_create_by!(name: "Mihai Banulescu")
+  guest = Participant.find_or_create_by!(name: "Test Participant")
+
+  video = Video.find_or_create_by!(youtube_id: "dQw4w9WgXcQ") do |v|
+    v.title = "Sample CG Session — Seed Data"
+    v.description = "A sample video for testing the video pipeline and display."
+    v.status = "published"
+    v.recorded_on = Date.current
+    v.tldr = "A sample Connection Games session used for staging/development testing."
+    v.summary = "This is a seeded video record for testing. It uses a well-known YouTube ID so the embed works."
+    v.chapters = "0:00 Intro\n0:30 Noticing Game\n1:00 Wrap-up"
+    v.transcript = "[0:00] Hello everyone, welcome to this test session.\n[0:15] Let's start with the Noticing Game.\n[0:30] I notice I'm feeling calm right now."
+  end
+
+  VideoParticipant.find_or_create_by!(video: video, participant: participant) do |vp|
+    vp.role = "host"
+  end
+  VideoParticipant.find_or_create_by!(video: video, participant: guest) do |vp|
+    vp.role = "participant"
+  end
+  VideoModule.find_or_create_by!(video: video, module_key: "connection_games")
 end
 
 puts "Done!"

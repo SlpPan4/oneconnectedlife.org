@@ -37,6 +37,14 @@
 - SQLite DB persisted via Docker volume `oneconnectedlife_storage:/rails/storage`
 - Domain: oneconnectedlife.org (DNS via Cloudflare)
 
+## Deploy safety
+- Auto-deploy mode: check for `/tmp/ocl_autodeploy_off`. If it exists, do NOT deploy after pushing — tell the user the push succeeded but auto-deploy is off. If absent, deploy automatically after push (default behavior).
+- User toggles this by saying "auto-deploy off" or "auto-deploy on". To turn off: `touch /tmp/ocl_autodeploy_off`. To turn on: `rm -f /tmp/ocl_autodeploy_off`.
+- Only one deploy (production or staging) may run at a time — deploy lock enforced by rake task.
+- If a deploy fails with a lock error, do NOT force it — ask the user.
+- Use `rake deploy` for production, `rake deploy:staging` for staging.
+- Use `rake setup:staging` for first-time staging bootstrap.
+
 ## Deploy notes
 - Tailwind CSS is pre-built locally (`bin/rails tailwindcss:build`) and committed
 - The `tailwindcss-rails` gem is development-only

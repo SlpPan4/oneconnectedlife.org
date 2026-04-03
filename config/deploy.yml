@@ -12,6 +12,8 @@ servers:
 proxy:
   ssl: true
   host: oneconnectedlife.org
+  buffering:
+    requests: true
 
 # Container registry.
 registry:
