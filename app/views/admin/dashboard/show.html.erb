@@ -22,12 +22,17 @@
       <p class="text-sm text-gray-500">Lapsed</p>
       <p class="text-2xl font-bold text-gray-900"><%= @lapsed_count %></p>
     </div>
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <p class="text-sm text-gray-500">Actions</p>
+      <p class="text-2xl font-bold text-gray-900"><%= @aktion_count %></p>
+    </div>
   </div>
 
   <div class="flex gap-4">
     <%= link_to "Promises", admin_promises_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm" %>
     <%= link_to "Users", admin_users_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm" %>
     <%= link_to "Modules", admin_modules_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm" %>
+    <%= link_to "Actions", admin_aktions_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm" %>
     <%= link_to "Module Registrations", admin_module_registrations_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm" %>
   </div>
 
