@@ -51,7 +51,7 @@ FactoryBot.define do
 
     trait :bot do
       name { "Fernando Flores" }
-      email_address { "fernando@promisetracker.bot" }
+      sequence(:email_address) { |n| "fernando+#{n}@promisetracker.bot" }
       bot { true }
       onboarding_completed { true }
     end
