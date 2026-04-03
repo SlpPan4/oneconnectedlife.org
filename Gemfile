@@ -58,7 +58,7 @@ gem "thruster", require: false
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 1.2"
 
-gem "dotenv-rails", groups: [:development, :test]
+gem "dotenv-rails", groups: [ :development, :test ]
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
@@ -89,10 +89,10 @@ group :development do
   gem "annotaterb"
 end
 
-gem "rubocop-rspec", "~> 3.9", groups: [:development, :test]
+gem "rubocop-rspec", "~> 3.9", groups: [ :development, :test ]
 
 gem "twilio-ruby", "~> 7.10"
 
 gem "rubyzip", "~> 3.2"
 
-gem "webmock", "~> 3.26", groups: [:development, :test]
+gem "webmock", "~> 3.26", groups: [ :development, :test ]

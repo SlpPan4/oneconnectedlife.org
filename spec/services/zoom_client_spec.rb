@@ -1,5 +1,4 @@
 require "rails_helper"
-require "webmock/rspec"
 
 RSpec.describe ZoomClient do
   let(:client) { described_class.new }
@@ -38,7 +37,7 @@ RSpec.describe ZoomClient do
 
   describe "#list_recordings" do
     let(:recordings_response) do
-      { meetings: [{ id: "123", topic: "Team Meeting" }] }.to_json
+      { meetings: [ { id: "123", topic: "Team Meeting" } ] }.to_json
     end
 
     before do

@@ -79,7 +79,7 @@ class ZoomRecordingDownloaderService
 
   def download_with_token(url, token)
     uri = URI(url)
-    uri.query = [uri.query, "access_token=#{token}"].compact.join("&")
+    uri.query = [ uri.query, "access_token=#{token}" ].compact.join("&")
 
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
       http.request(Net::HTTP::Get.new(uri))

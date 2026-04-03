@@ -7,12 +7,12 @@ RSpec.describe ZoomToYoutubeJob do
 
   let(:download_result) do
     ZoomRecordingDownloaderService::Result.new(
-      videos: [video_path],
-      transcripts: [transcript_path],
-      chat_files: [chat_path],
+      videos: [ video_path ],
+      transcripts: [ transcript_path ],
+      chat_files: [ chat_path ],
       meeting_topic: "CG Weekly",
       start_time: "2026-04-01T20:00:00Z",
-      participants: ["Mihai", "Sierra"]
+      participants: [ "Mihai", "Sierra" ]
     )
   end
 
@@ -88,7 +88,7 @@ RSpec.describe ZoomToYoutubeJob do
 
     it "continues processing other videos if one fails" do
       multi_result = ZoomRecordingDownloaderService::Result.new(
-        videos: [video_path, "/nonexistent/bad.mp4"],
+        videos: [ video_path, "/nonexistent/bad.mp4" ],
         transcripts: [],
         chat_files: [],
         meeting_topic: "Multi Session",
@@ -117,7 +117,7 @@ RSpec.describe ZoomToYoutubeJob do
   describe "multi-session title" do
     it "adds part numbers for multiple videos" do
       multi_result = ZoomRecordingDownloaderService::Result.new(
-        videos: [video_path, video_path],
+        videos: [ video_path, video_path ],
         transcripts: [],
         chat_files: [],
         meeting_topic: "Workshop",
@@ -152,7 +152,7 @@ RSpec.describe ZoomToYoutubeJob do
 
     it "does not delete if any video fails" do
       multi_result = ZoomRecordingDownloaderService::Result.new(
-        videos: [video_path, "/nonexistent/bad.mp4"],
+        videos: [ video_path, "/nonexistent/bad.mp4" ],
         transcripts: [], chat_files: [],
         meeting_topic: "Partial Fail",
         start_time: "2026-04-01T20:00:00Z",

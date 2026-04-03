@@ -18,11 +18,11 @@ RSpec.describe CodaService do
 
   describe "#list_docs" do
     it "parses API response items" do
-      response = { "items" => [{ "id" => "abc", "name" => "Test Doc" }] }
+      response = { "items" => [ { "id" => "abc", "name" => "Test Doc" } ] }
       allow(service).to receive(:get).with("/docs").and_return(response)
 
       docs = service.list_docs
-      expect(docs).to eq([{ "id" => "abc", "name" => "Test Doc" }])
+      expect(docs).to eq([ { "id" => "abc", "name" => "Test Doc" } ])
     end
 
     it "returns empty array when items is nil" do
@@ -33,7 +33,7 @@ RSpec.describe CodaService do
 
   describe "#list_tables" do
     it "fetches tables for a doc" do
-      response = { "items" => [{ "id" => "tbl1", "name" => "Games" }] }
+      response = { "items" => [ { "id" => "tbl1", "name" => "Games" } ] }
       allow(service).to receive(:get).with("/docs/abc/tables").and_return(response)
 
       tables = service.list_tables(doc_id: "abc")
@@ -43,8 +43,8 @@ RSpec.describe CodaService do
 
   describe "#list_rows" do
     it "fetches rows and handles pagination" do
-      page1 = { "items" => [{ "id" => "r1", "name" => "Row 1", "values" => {} }], "nextPageToken" => "tok2" }
-      page2 = { "items" => [{ "id" => "r2", "name" => "Row 2", "values" => {} }], "nextPageToken" => nil }
+      page1 = { "items" => [ { "id" => "r1", "name" => "Row 1", "values" => {} } ], "nextPageToken" => "tok2" }
+      page2 = { "items" => [ { "id" => "r2", "name" => "Row 2", "values" => {} } ], "nextPageToken" => nil }
 
       call_count = 0
       allow(service).to receive(:get) do |_path, params|
@@ -54,7 +54,7 @@ RSpec.describe CodaService do
 
       rows = service.list_rows(doc_id: "abc", table_id: "tbl1")
       expect(rows.size).to eq(2)
-      expect(rows.map { |r| r["name"] }).to eq(["Row 1", "Row 2"])
+      expect(rows.map { |r| r["name"] }).to eq([ "Row 1", "Row 2" ])
     end
   end
 end

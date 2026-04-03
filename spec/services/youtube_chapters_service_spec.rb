@@ -6,7 +6,7 @@ RSpec.describe YoutubeChaptersService do
 
   let(:yt_snippet) { Google::Apis::YoutubeV3::VideoSnippet.new(title: video.title, description: "Original description") }
   let(:yt_video) { Google::Apis::YoutubeV3::Video.new(snippet: yt_snippet) }
-  let(:list_result) { double("ListResult", items: [yt_video]) }
+  let(:list_result) { double("ListResult", items: [ yt_video ]) }
 
   before do
     allow(YoutubeCredentials).to receive(:youtube_service).and_return(mock_service)

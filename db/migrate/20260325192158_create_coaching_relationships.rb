@@ -12,6 +12,6 @@ class CreateCoachingRelationships < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :customer_relationships, [:customer_id, :performer_id], unique: true
+    add_index :customer_relationships, [ :customer_id, :performer_id ], unique: true
   end
 end

@@ -28,7 +28,7 @@ class NotificationService
         promise: promise,
         type: "decline",
         title: "#{promise.customer.display_name} declined your promise",
-        body: [promise.conditions_of_satisfaction, promise.decline_note].compact.join(" - ")
+        body: [ promise.conditions_of_satisfaction, promise.decline_note ].compact.join(" - ")
       )
     end
 
@@ -60,7 +60,7 @@ class NotificationService
         promise: promise,
         type: "not_satisfied",
         title: "#{promise.customer.display_name} was not satisfied",
-        body: [promise.conditions_of_satisfaction, promise.confirmation_note].compact.join(" - ")
+        body: [ promise.conditions_of_satisfaction, promise.confirmation_note ].compact.join(" - ")
       )
     end
 
@@ -101,7 +101,7 @@ class NotificationService
     end
 
     def promise_cancelled(promise)
-      [promise.performer, promise.customer].reject(&:bot?).each do |user|
+      [ promise.performer, promise.customer ].reject(&:bot?).each do |user|
         create(
           user: user,
           promise: promise,
@@ -123,7 +123,7 @@ class NotificationService
     end
 
     def promise_lapsed(promise)
-      [promise.performer, promise.customer].reject(&:bot?).each do |user|
+      [ promise.performer, promise.customer ].reject(&:bot?).each do |user|
         create(
           user: user,
           promise: promise,
@@ -147,7 +147,7 @@ class NotificationService
     end
 
     def customer_probation(relationship)
-      [relationship.customer, relationship.performer].each do |user|
+      [ relationship.customer, relationship.performer ].each do |user|
         create(
           user: user,
           type: "probation",
@@ -158,7 +158,7 @@ class NotificationService
     end
 
     def customer_suspended(relationship)
-      [relationship.customer, relationship.performer].each do |user|
+      [ relationship.customer, relationship.performer ].each do |user|
         create(
           user: user,
           type: "suspension",

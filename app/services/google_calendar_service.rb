@@ -68,9 +68,9 @@ class GoogleCalendarService
   def build_event(aktion, timezone)
     title = if aktion.flow_score && aktion.value_score
               "#{aktion.flow_score}/#{aktion.value_score} #{aktion.focus}"
-            else
+    else
               "/ #{aktion.focus}"
-            end
+    end
 
     description_parts = []
     description_parts << "FLOW #{aktion.flow_score}: #{aktion.flow_notes}" if aktion.flow_notes.present?

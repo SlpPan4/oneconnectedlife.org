@@ -27,7 +27,7 @@ class ActionGameProfile < ApplicationRecord
   INTEGRITY_LEVELS = %w[learner practitioner expert].freeze
 
   validates :commit_length, inclusion: { in: 1..5 }
-  validates :ticking_frequency, inclusion: { in: [0, 1, 2, 5, 10, 15, 30] }
+  validates :ticking_frequency, inclusion: { in: [ 0, 1, 2, 5, 10, 15, 30 ] }
   validates :alerts_volume, :tick_volume, inclusion: { in: 0..100 }
   validates :integrity_level, inclusion: { in: INTEGRITY_LEVELS }
 

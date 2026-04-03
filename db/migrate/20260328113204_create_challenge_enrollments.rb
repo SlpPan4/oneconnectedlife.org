@@ -11,6 +11,6 @@ class CreateChallengeEnrollments < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :challenge_enrollments, [:user_id, :challenge_id, :status], name: "idx_enrollments_user_challenge_status"
+    add_index :challenge_enrollments, [ :user_id, :challenge_id, :status ], name: "idx_enrollments_user_challenge_status"
   end
 end

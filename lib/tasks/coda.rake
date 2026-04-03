@@ -21,7 +21,7 @@ namespace :coda do
   end
 
   desc "Show rows from a specific Coda table"
-  task :rows, [:doc_id, :table_id] => :environment do |_t, args|
+  task :rows, [ :doc_id, :table_id ] => :environment do |_t, args|
     abort "Usage: rails coda:rows[DOC_ID,TABLE_ID]" unless args[:doc_id] && args[:table_id]
 
     service = CodaService.new
@@ -44,7 +44,7 @@ namespace :coda do
 
     service = CodaService.new
     cols = service.list_columns(doc_id: doc_id, table_id: table_id)
-    col_map = cols.to_h { |c| [c["id"], c["name"]] }
+    col_map = cols.to_h { |c| [ c["id"], c["name"] ] }
 
     rows = service.list_rows(doc_id: doc_id, table_id: table_id)
     puts "Found #{rows.size} games in Coda"

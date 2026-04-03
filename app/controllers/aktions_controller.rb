@@ -47,9 +47,9 @@ class AktionsController < ApplicationController
   def create
     timeslot = if params[:aktion][:timeslot].present?
                  Time.zone.parse(params[:aktion][:timeslot])
-               else
+    else
                  Aktion.committable_timeslot
-               end
+    end
 
     # If an action already exists at this timeslot, go to it instead
     existing = Current.user.aktions.find_by(timeslot: timeslot)

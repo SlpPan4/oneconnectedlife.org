@@ -28,6 +28,7 @@ RSpec.describe "Profiles", type: :request do
 
     context "when viewing another user's profile" do
       let(:other_user) { create(:user, name: "Other Person", handle: "other-p") }
+
       before { sign_in_as(other_user) }
 
       it "does not show edit link" do
@@ -67,6 +68,7 @@ RSpec.describe "Profiles", type: :request do
 
     context "when authenticated" do
       let(:user) { create(:user, handle: "test-u") }
+
       before { sign_in_as(user) }
 
       it "shows widget toggles" do
@@ -79,6 +81,7 @@ RSpec.describe "Profiles", type: :request do
 
   describe "PATCH /profile" do
     let(:user) { create(:user, handle: "test-u") }
+
     before { sign_in_as(user) }
 
     it "enables a widget" do

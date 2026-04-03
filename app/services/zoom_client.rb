@@ -23,7 +23,7 @@ class ZoomClient
 
   def download_file(download_url)
     uri = URI(download_url)
-    uri.query = [uri.query, "access_token=#{access_token}"].compact.join("&")
+    uri.query = [ uri.query, "access_token=#{access_token}" ].compact.join("&")
 
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
       http.request(Net::HTTP::Get.new(uri))

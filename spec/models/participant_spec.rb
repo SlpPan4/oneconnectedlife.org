@@ -29,6 +29,7 @@ require "rails_helper"
 RSpec.describe Participant, type: :model do
   describe "validations" do
     subject { build(:participant) }
+
     it { is_expected.to validate_presence_of(:name) }
     it { is_expected.to validate_uniqueness_of(:name) }
   end

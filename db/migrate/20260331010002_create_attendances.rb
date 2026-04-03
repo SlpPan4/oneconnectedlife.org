@@ -9,6 +9,6 @@ class CreateAttendances < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :attendances, [:participant_id, :event_session_id], unique: true
+    add_index :attendances, [ :participant_id, :event_session_id ], unique: true
   end
 end

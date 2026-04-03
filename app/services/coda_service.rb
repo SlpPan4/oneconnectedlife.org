@@ -26,7 +26,7 @@ class CodaService
     page_token = nil
 
     loop do
-      params = { limit: [limit - rows.size, 500].min, valueFormat: "simple" }
+      params = { limit: [ limit - rows.size, 500 ].min, valueFormat: "simple" }
       params[:pageToken] = page_token if page_token
 
       result = get("/docs/#{doc_id}/tables/#{table_id}/rows", params)

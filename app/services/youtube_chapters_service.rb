@@ -22,7 +22,7 @@ class YoutubeChaptersService
     new_description = if existing_description.match?(/^0:00\s/m)
       existing_description.sub(/^0:00\s.*\z/m, @video.chapters)
     else
-      [existing_description.strip, "\n\nChapters:\n#{@video.chapters}"].join.strip
+      [ existing_description.strip, "\n\nChapters:\n#{@video.chapters}" ].join.strip
     end
 
     yt_video.snippet.description = new_description

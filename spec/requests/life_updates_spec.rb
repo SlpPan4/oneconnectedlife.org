@@ -38,6 +38,7 @@ RSpec.describe "Life Updates", type: :request do
 
   describe "PATCH /life_updates/:id" do
     before { sign_in_as(user) }
+
     let!(:life_update) { user.life_updates.create!(video_url: "https://youtube.com/watch?v=x", title: "Old", status: "published", published_at: Time.current) }
 
     it "updates the life update" do

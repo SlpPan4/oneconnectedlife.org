@@ -41,7 +41,7 @@ Rails.application.configure do
 
   config.hosts = [
     "staging.oneconnectedlife.org",
-    IPAddr.new("0.0.0.0/0"),       # allow any IP during early staging
+    IPAddr.new("0.0.0.0/0")       # allow any IP during early staging
   ]
 
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }

@@ -8,7 +8,7 @@ class CreateGamePlays < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :game_plays, [:participant_id, :connection_game_id, :event_session_id],
+    add_index :game_plays, [ :participant_id, :connection_game_id, :event_session_id ],
               unique: true, name: "index_game_plays_uniqueness"
   end
 end

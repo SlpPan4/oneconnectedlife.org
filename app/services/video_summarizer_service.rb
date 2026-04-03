@@ -120,7 +120,7 @@ class VideoSummarizerService
     response = client.messages.create(
       model: MODEL,
       max_tokens: 4096,
-      messages: [{ role: "user", content: prompt }]
+      messages: [ { role: "user", content: prompt } ]
     )
 
     text = response.content.first.text

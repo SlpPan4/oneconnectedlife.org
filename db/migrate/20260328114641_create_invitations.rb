@@ -12,6 +12,6 @@ class CreateInvitations < ActiveRecord::Migration[8.1]
     end
 
     add_index :invitations, :token, unique: true
-    add_index :invitations, [:inviter_id, :email]
+    add_index :invitations, [ :inviter_id, :email ]
   end
 end

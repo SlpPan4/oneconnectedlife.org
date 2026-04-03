@@ -18,9 +18,9 @@ class CreatePromises < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :promises, [:performer_id, :status]
-    add_index :promises, [:customer_id, :status]
-    add_index :promises, [:status, :deadline]
+    add_index :promises, [ :performer_id, :status ]
+    add_index :promises, [ :customer_id, :status ]
+    add_index :promises, [ :status, :deadline ]
 
     create_table :promise_versions do |t|
       t.references :promise, null: false, foreign_key: true
@@ -35,6 +35,6 @@ class CreatePromises < ActiveRecord::Migration[8.1]
       t.datetime :created_at, null: false
     end
 
-    add_index :promise_versions, [:promise_id, :version_number], unique: true
+    add_index :promise_versions, [ :promise_id, :version_number ], unique: true
   end
 end

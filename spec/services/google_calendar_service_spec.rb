@@ -46,9 +46,8 @@ RSpec.describe GoogleCalendarService do
     end
 
     it "auto-creates an 'Actions' calendar when none exists" do
-      allow(google_service).to receive(:list_calendar_lists).and_return(calendar_list)
       created_cal = double("Calendar", id: "new-cal-id")
-      allow(google_service).to receive(:insert_calendar).and_return(created_cal)
+      allow(google_service).to receive_messages(list_calendar_lists: calendar_list, insert_calendar: created_cal)
 
       result = service.send(:find_or_create_actions_calendar_id)
 
@@ -66,11 +65,9 @@ RSpec.describe GoogleCalendarService do
     end
 
     it "auto-creates calendar if needed then creates the event" do
-      allow(google_service).to receive(:list_calendar_lists).and_return(calendar_list)
       created_cal = double("Calendar", id: "new-cal-id")
-      allow(google_service).to receive(:insert_calendar).and_return(created_cal)
       created_event = double("Event", id: "event-id")
-      allow(google_service).to receive(:insert_event).and_return(created_event)
+      allow(google_service).to receive_messages(list_calendar_lists: calendar_list, insert_calendar: created_cal, insert_event: created_event)
 
       result = service.create_event(aktion, timezone: "Europe/Amsterdam")
 

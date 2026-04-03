@@ -149,7 +149,7 @@ puts "Seeding verbs..."
 verbs = {
   "Programming" => %w[Debugging Refactoring Planning Testing Reviewing Deploying],
   "Writing" => %w[Drafting Editing Research Outlining],
-  "Organizing" => ["Inboxes", "Filing", "Tidying", "Planning"],
+  "Organizing" => [ "Inboxes", "Filing", "Tidying", "Planning" ],
   "Communication" => %w[Email Calls Meetings Messaging],
   "Learning" => %w[Reading Courses Practice Notes],
   "Design" => %w[Wireframing Prototyping Sketching],
@@ -158,7 +158,7 @@ verbs = {
   "Creating" => %w[Recording Filming Editing Composing],
   "Exercise" => %w[Running Yoga Weights Walking Dancing],
   "Self-care" => %w[Meditating Journaling Resting Cooking],
-  "Building" => %w[Assembling Repairing Crafting],
+  "Building" => %w[Assembling Repairing Crafting]
 }
 
 verbs.each do |parent_name, children|

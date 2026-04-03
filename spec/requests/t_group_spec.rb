@@ -66,6 +66,7 @@ RSpec.describe "T-Group", type: :request do
 
     context "when authenticated" do
       let(:user) { create(:user) }
+
       before { sign_in_as(user) }
 
       it "creates attendance with yes RSVP" do

@@ -24,7 +24,7 @@ RSpec.describe VideoSummarizerService do
       allow_any_instance_of(described_class).to receive(:fetch_transcript).and_return(transcript)
 
       mock_content = double("Content", text: ai_response_text)
-      mock_response = double("Response", content: [mock_content])
+      mock_response = double("Response", content: [ mock_content ])
       mock_messages = double("Messages")
       allow(mock_messages).to receive(:create).and_return(mock_response)
       mock_client = double("Anthropic::Client", messages: mock_messages)

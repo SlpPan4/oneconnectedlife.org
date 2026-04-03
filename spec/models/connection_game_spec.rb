@@ -39,31 +39,31 @@ RSpec.describe ConnectionGame do
     it { is_expected.to validate_uniqueness_of(:name) }
 
     it {
-      is_expected.to validate_inclusion_of(:connection_level)
+      expect(subject).to validate_inclusion_of(:connection_level)
         .in_array(ConnectionGame::CONNECTION_LEVELS)
         .allow_nil
     }
 
     it {
-      is_expected.to validate_inclusion_of(:intensity)
+      expect(subject).to validate_inclusion_of(:intensity)
         .in_array(ConnectionGame::INTENSITIES)
         .allow_nil
     }
 
     it {
-      is_expected.to validate_inclusion_of(:domain)
+      expect(subject).to validate_inclusion_of(:domain)
         .in_array(ConnectionGame::DOMAINS)
         .allow_nil
     }
 
     it {
-      is_expected.to validate_inclusion_of(:complexity)
+      expect(subject).to validate_inclusion_of(:complexity)
         .in_array(ConnectionGame::COMPLEXITIES)
         .allow_nil
     }
 
     it {
-      is_expected.to validate_inclusion_of(:importance)
+      expect(subject).to validate_inclusion_of(:importance)
         .in_array(ConnectionGame::IMPORTANCES)
         .allow_nil
     }

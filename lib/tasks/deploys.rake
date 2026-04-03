@@ -56,7 +56,7 @@ task :deploys do
   # Extract issue numbers between consecutive deploy SHAs
   shas = deploys.map { |d| d[:boot][:sha] }
 
-  puts "%-4s %-8s %-8s %-20s %-12s %-40s %s" % ["#", "Status", "Time", "Deployed at", "Commit", "Message", "Issues"]
+  puts "%-4s %-8s %-8s %-20s %-12s %-40s %s" % [ "#", "Status", "Time", "Deployed at", "Commit", "Message", "Issues" ]
   puts "-" * 120
 
   deploys.reverse.each_with_index do |d, i|
@@ -72,7 +72,7 @@ task :deploys do
     issues = issues_between_deploys(deploys, deploy_index)
     issues_str = issues.empty? ? "" : issues.map { |n| "##{n}" }.join(", ")
 
-    puts "%-4d %-8s %-8s %-20s %-12s %-40s %s" % [i + 1, status, d[:duration], time, short_sha, message.slice(0, 38), issues_str]
+    puts "%-4d %-8s %-8s %-20s %-12s %-40s %s" % [ i + 1, status, d[:duration], time, short_sha, message.slice(0, 38), issues_str ]
   end
 end
 
