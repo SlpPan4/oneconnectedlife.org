@@ -1,6 +1,4 @@
 class VideoSummarizerService
-  VENV_PYTHON = "/Users/mihai/coding/ocl/youtube-chapters/.venv/bin/python3"
-  PYTHON = File.exist?(VENV_PYTHON) ? VENV_PYTHON : "python3"
   MODEL = "claude-sonnet-4-6"
 
   def initialize(video)
@@ -30,6 +28,49 @@ class VideoSummarizerService
   private
 
   def fetch_transcript
+    fetch_via_youtube_api || fetch_via_python
+  end
+
+  def fetch_via_youtube_api
+    require "net/http"
+    require "json"
+
+    api_key = ENV["GOOGLE_API_KEY"]
+    return nil unless api_key.present?
+
+    # Step 1: List caption tracks
+    list_url = "https://www.googleapis.com/youtube/v3/captions?videoId=#{@video.youtube_id}&part=snippet&key=#{api_key}"
+    list_response = Net::HTTP.get_response(URI(list_url))
+    return nil unless list_response.is_a?(Net::HTTPSuccess)
+
+    captions = JSON.parse(list_response.body)["items"]
+    return nil if captions.blank?
+
+    # Prefer English, fall back to first available
+    caption = captions.find { |c| c.dig("snippet", "language")&.start_with?("en") } || captions.first
+    caption_id = caption["id"]
+
+    # Step 2: Download caption track (requires OAuth for third-party videos)
+    # For videos we own, use the Google Calendar OAuth credentials
+    service = Google::Apis::YoutubeV3::YouTubeService.new
+    service.authorization = build_youtube_credentials
+
+    srt = service.download_caption(caption_id, tfmt: "srt")
+
+    # Parse SRT to timestamped lines
+    parse_srt(srt)
+  rescue Google::Apis::Error => e
+    Rails.logger.warn("YouTube API transcript fetch failed: #{e.message}")
+    nil
+  rescue => e
+    Rails.logger.warn("YouTube API transcript fetch failed: #{e.message}")
+    nil
+  end
+
+  def fetch_via_python
+    venv = "/Users/mihai/coding/ocl/youtube-chapters/.venv/bin/python3"
+    python = File.exist?(venv) ? venv : "python3"
+
     script = <<~PYTHON
       from youtube_transcript_api import YouTubeTranscriptApi
       api = YouTubeTranscriptApi()
@@ -41,8 +82,31 @@ class VideoSummarizerService
           print(f'[{ts}] {snippet.text}')
     PYTHON
 
-    output = `#{PYTHON} -c #{Shellwords.escape(script)} 2>/dev/null`
+    output = `#{python} -c #{Shellwords.escape(script)} 2>/dev/null`
     output.presence
+  rescue => e
+    Rails.logger.warn("Python transcript fetch failed: #{e.message}")
+    nil
+  end
+
+  def build_youtube_credentials
+    Google::Auth::UserRefreshCredentials.new(
+      client_id: ENV["GOOGLE_CLIENT_ID"],
+      client_secret: ENV["GOOGLE_CLIENT_SECRET"],
+      refresh_token: ENV["GOOGLE_CALENDAR_REFRESH_TOKEN"],
+      scope: "https://www.googleapis.com/auth/youtube.force-ssl"
+    )
+  end
+
+  def parse_srt(srt)
+    lines = []
+    srt.scan(/(\d{2}):(\d{2}):(\d{2}),\d{3} --> .*?\n(.*?)(?:\n\n|\z)/m).each do |h, m, s, text|
+      h, m, s = h.to_i, m.to_i, s.to_i
+      ts = h > 0 ? "#{h}:#{format('%02d', m)}:#{format('%02d', s)}" : "#{m}:#{format('%02d', s)}"
+      clean = text.strip.gsub("\n", " ")
+      lines << "[#{ts}] #{clean}" if clean.present?
+    end
+    lines.any? ? lines.join("\n") : nil
   end
 
   def summarize(transcript)

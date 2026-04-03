@@ -43,6 +43,9 @@ gem "solid_cable"
 # AI summarization via Claude API
 gem "anthropic"
 
+# YouTube Data API for transcript fetching
+gem "google-apis-youtube_v3"
+
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
