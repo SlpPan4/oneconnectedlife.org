@@ -116,6 +116,8 @@ Rails.application.routes.draw do
   resources :videos, only: %i[index show new create edit update]
 
   # ── Action Game ───────────────────────────────────────────────────
+  get "/aktions/:id", to: redirect("/actions/%{id}"), as: nil
+  get "/aktions", to: redirect { |_, req| "/actions/history?#{req.query_string}" }, as: nil
   get "/actions", to: "action_dashboard#show", as: :actions_root
   get "/actions/history", to: "aktions#index", as: :actions_history
   resources :aktions, path: "actions", only: %i[show create update] do
