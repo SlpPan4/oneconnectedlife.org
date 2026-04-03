@@ -15,8 +15,7 @@
   <% parts.each do |part| %>
     <% next unless part[:show] %>
     <div class="mb-3 last:mb-0">
-      <span class="text-[9px] text-yellow-400 font-bold uppercase tracking-wider"><%= part[:label] %></span>
-      <div class="grid grid-cols-4 gap-px mt-0.5">
+      <div class="grid grid-cols-4 gap-px">
         <% part[:slots].each do |slot| %>
           <% aktion = @day_map[slot] %>
           <% is_now = slot == now_slot %>
