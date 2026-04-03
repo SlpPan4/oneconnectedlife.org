@@ -52,14 +52,18 @@ RSpec.describe VideoSummarizerService do
       expect(video.transcript).to eq(transcript)
     end
 
-    context "when transcript fetch fails" do
+    context "when no transcript is available" do
       before do
         allow_any_instance_of(described_class).to receive(:fetch_transcript).and_return(nil)
       end
 
-      it "sets status to error" do
-        expect { described_class.new(video).call }.to raise_error(RuntimeError)
-        expect(video.reload.status).to eq("error")
+      it "sets status to published without summary" do
+        described_class.new(video).call
+
+        video.reload
+        expect(video.status).to eq("published")
+        expect(video.tldr).to be_nil
+        expect(video.summary).to be_nil
       end
     end
   end

@@ -9,7 +9,12 @@ class VideoSummarizerService
     @video.update!(status: "processing")
 
     transcript = fetch_transcript
-    raise "Could not fetch transcript for #{@video.youtube_id}" if transcript.blank?
+
+    if transcript.blank?
+      Rails.logger.warn("VideoSummarizerService: No transcript available for Video##{@video.id} (#{@video.youtube_id}) — skipping summarization, can retry later")
+      @video.update!(status: "published")
+      return
+    end
 
     @video.update!(transcript: transcript)
 
