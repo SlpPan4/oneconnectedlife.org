@@ -9,7 +9,7 @@
 ] %>
 <% max_score = @profile.max_score * 2 %>
 
-<nav id="day-sidebar" data-turbo-permanent
+<nav id="day-sidebar"
      data-controller="day-sidebar"
      class="flex md:flex-col gap-3 md:w-[88px] shrink-0">
   <% parts.each do |part| %>
@@ -78,13 +78,12 @@
                  title="<%= tooltip %>"
                  data-day-sidebar-target="slot"></div>
           <% elsif is_past && @profile.expert? %>
-            <a href="<%= actions_root_path(timeslot: slot.iso8601) %>"
-               class="w-[20px] h-[20px] flex items-center justify-center <%= bg_class %> <%= border %> hover:brightness-125 transition-all"
-               title="<%= tooltip %>"
-               data-turbo="false"
-               data-day-sidebar-target="slot">
+            <%= link_to actions_root_path(timeslot: slot.iso8601),
+                  class: "w-[20px] h-[20px] flex items-center justify-center #{bg_class} #{border} hover:brightness-125 transition-all",
+                  title: tooltip,
+                  data: { day_sidebar_target: "slot", turbo_frame: "_top" } do %>
               <span class="text-[9px] font-bold text-yellow-400 leading-none">+</span>
-            </a>
+            <% end %>
           <% elsif is_past %>
             <div class="w-[20px] h-[20px] <%= bg_class %> <%= border %>"
                  title="<%= tooltip %>"
