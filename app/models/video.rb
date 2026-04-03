@@ -48,6 +48,9 @@ class Video < ApplicationRecord
 
   scope :ordered, -> { order(Arel.sql("COALESCE(recorded_on, DATE(published_at)) DESC")) }
   scope :for_module, ->(key) { joins(:video_modules).where(video_modules: { module_key: key.to_s }) }
+  scope :accessible_by, ->(user) {
+    joins(video_participants: :participant).where(participants: { user_id: user.id }).distinct
+  }
 
   def self.extract_youtube_id(url)
     return nil if url.blank?

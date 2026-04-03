@@ -60,6 +60,37 @@ RSpec.describe Video do
     end
   end
 
+  describe ".accessible_by" do
+    it "returns videos the user is a participant in" do
+      user = create(:user)
+      participant = create(:participant, user: user)
+      my_video = create(:video)
+      other_video = create(:video)
+      VideoParticipant.create!(video: my_video, participant: participant, role: "host")
+
+      result = Video.accessible_by(user)
+
+      expect(result).to include(my_video)
+      expect(result).not_to include(other_video)
+    end
+
+    it "returns empty for users with no participant record" do
+      user = create(:user)
+      create(:video)
+
+      expect(Video.accessible_by(user)).to be_empty
+    end
+
+    it "does not return duplicates when user has multiple roles" do
+      user = create(:user)
+      participant = create(:participant, user: user)
+      video = create(:video)
+      VideoParticipant.create!(video: video, participant: participant, role: "host")
+
+      expect(Video.accessible_by(user).count).to eq(1)
+    end
+  end
+
   describe "transcript" do
     it "persists transcript text" do
       video = create(:video, :with_transcript)

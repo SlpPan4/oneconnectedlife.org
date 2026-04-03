@@ -1,13 +1,13 @@
 class VideosController < ApplicationController
-  allow_unauthenticated_access only: %i[index show]
   before_action :set_video, only: %i[show edit update]
+  before_action :authorize_video, only: %i[show edit update]
 
   def mine
     @videos = Current.user.videos.ordered
   end
 
   def index
-    @videos = Video.includes(:participants, :video_modules)
+    @videos = accessible_videos.includes(:participants, :video_modules)
     @videos = @videos.for_module(params[:module_key]) if params[:module_key].present?
     @videos = @videos.joins(:video_participants).where(video_participants: { participant_id: params[:participant_id] }) if params[:participant_id].present?
     @videos = @videos.where("videos.title LIKE :q OR videos.transcript LIKE :q", q: "%#{params[:q]}%") if params[:q].present?
@@ -70,6 +70,17 @@ class VideosController < ApplicationController
 
   def set_video
     @video = Video.find(params[:id])
+  end
+
+  def authorize_video
+    return if Current.user&.admin?
+    return if Current.user&.participant && @video.video_participants.exists?(participant: Current.user.participant)
+
+    raise ActiveRecord::RecordNotFound
+  end
+
+  def accessible_videos
+    Current.user&.admin? ? Video : Video.accessible_by(Current.user)
   end
 
   def video_params
