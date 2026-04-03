@@ -15,8 +15,14 @@ class AktionsController < ApplicationController
   end
 
   def create
+    timeslot = if params[:aktion][:timeslot].present?
+                 Time.zone.parse(params[:aktion][:timeslot])
+               else
+                 Aktion.committable_timeslot
+               end
+
     @aktion = Current.user.aktions.build(
-      timeslot: Aktion.committable_timeslot,
+      timeslot: timeslot,
       focus: params[:aktion][:focus],
       verb: find_or_create_verb,
       choice_confirmed: true

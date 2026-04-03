@@ -80,6 +80,29 @@
       <div data-action-clock-target="focusPanel" class="hidden bg-white rounded-lg border border-gray-200 p-4 text-center">
         <p class="text-gray-500">Stay focused.</p>
       </div>
+    <% elsif @past_timeslot %>
+      <%# Past timeslot commit form (expert only) %>
+      <div class="bg-white rounded-lg border border-gray-200 p-6">
+        <div class="flex items-center justify-between mb-3">
+          <p class="text-sm text-gray-500">Adding action for <strong><%= @past_timeslot.in_time_zone(Current.user.timezone).strftime("%-l:%M %p") %></strong></p>
+          <%= link_to "Cancel", actions_root_path, class: "text-xs text-gray-400 hover:text-gray-600" %>
+        </div>
+        <%= form_with url: aktions_path, method: :post, class: "space-y-3", data: { turbo_frame: "_top" } do |f| %>
+          <%= hidden_field_tag "aktion[timeslot]", @past_timeslot.iso8601 %>
+          <div>
+            <%= f.text_field :verb_name, name: "aktion[verb_name]", placeholder: "What were you doing? (e.g., Programming, Writing...)", class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500", autofocus: true, list: "verb-list" %>
+            <datalist id="verb-list">
+              <% Verb.for_user(Current.user).order(:name).each do |verb| %>
+                <option value="<%= verb.display_name %>">
+              <% end %>
+            </datalist>
+          </div>
+          <div class="flex gap-3">
+            <%= f.text_field :focus, name: "aktion[focus]", placeholder: "What were you focused on?", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300", required: true %>
+            <%= f.submit "Add", class: "bg-red-600 text-white px-8 py-2 rounded-lg hover:bg-red-700 cursor-pointer font-bold text-lg" %>
+          </div>
+        <% end %>
+      </div>
     <% else %>
       <%# Commit form (no aktion yet) %>
       <div class="bg-white rounded-lg border border-gray-200 p-6">

@@ -11,10 +11,10 @@
 
 <nav id="day-sidebar" data-turbo-permanent
      data-controller="day-sidebar"
-     class="bg-gray-800 rounded-lg px-3 py-3 md:py-4 flex md:flex-col gap-3 md:gap-0 md:w-[88px] shrink-0">
+     class="flex md:flex-col gap-3 md:w-[88px] shrink-0">
   <% parts.each do |part| %>
     <% next unless part[:show] %>
-    <div class="mb-3 last:mb-0">
+    <div class="bg-gray-800 rounded-md p-1.5">
       <div class="grid grid-cols-4 gap-px">
         <% part[:slots].each do |slot| %>
           <% aktion = @day_map[slot] %>
@@ -40,10 +40,10 @@
               opacity = aktion.completed? ? "" : "opacity-50"
             elsif is_past
               bg_class = "bg-gray-600"
-              text_class = ""
+              text_class = "text-[9px] text-gray-400"
               opacity = ""
             else
-              bg_class = "bg-gray-700"
+              bg_class = "bg-gray-600"
               text_class = ""
               opacity = ""
             end
@@ -64,7 +64,7 @@
           %>
           <% if aktion %>
             <%= link_to aktion_path(aktion),
-                  class: "w-[18px] h-[18px] flex items-center justify-center #{bg_class} #{opacity} #{border} hover:brightness-125 transition-all",
+                  class: "w-[20px] h-[20px] flex items-center justify-center #{bg_class} #{opacity} #{border} hover:brightness-125 transition-all",
                   title: tooltip,
                   data: { day_sidebar_target: "slot" } do %>
               <% if scored %>
@@ -72,11 +72,22 @@
               <% end %>
             <% end %>
           <% elsif is_now %>
-            <div class="w-[18px] h-[18px] flex items-center justify-center <%= bg_class %> <%= border %> animate-pulse"
+            <div class="w-[20px] h-[20px] flex items-center justify-center <%= bg_class %> <%= border %> animate-pulse"
+                 title="<%= tooltip %>"
+                 data-day-sidebar-target="slot"></div>
+          <% elsif is_past && @profile.expert? %>
+            <%= link_to actions_root_path(timeslot: slot.iso8601),
+                  class: "w-[20px] h-[20px] flex items-center justify-center #{bg_class} #{border} hover:brightness-125 transition-all",
+                  title: tooltip,
+                  data: { day_sidebar_target: "slot" } do %>
+              <span class="text-[9px] font-bold text-yellow-400 leading-none">+</span>
+            <% end %>
+          <% elsif is_past %>
+            <div class="w-[20px] h-[20px] <%= bg_class %> <%= border %>"
                  title="<%= tooltip %>"
                  data-day-sidebar-target="slot"></div>
           <% else %>
-            <div class="w-[18px] h-[18px] <%= bg_class %> <%= opacity %> <%= border %>"
+            <div class="w-[20px] h-[20px] <%= bg_class %> <%= border %>"
                  title="<%= tooltip %>"
                  data-day-sidebar-target="slot"></div>
           <% end %>

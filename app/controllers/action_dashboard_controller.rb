@@ -12,5 +12,9 @@ class ActionDashboardController < ApplicationController
     @day_grid = Aktion.todays_grid(timezone)
     @day_map = Aktion.day_map(Current.user, timezone)
     @has_night_actions = @day_map.keys.any? { |ts| ts.in_time_zone(timezone).hour < 6 }
+
+    if params[:timeslot].present? && @profile.expert?
+      @past_timeslot = Time.zone.parse(params[:timeslot])
+    end
   end
 end
