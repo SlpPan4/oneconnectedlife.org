@@ -49,12 +49,13 @@ export default class extends Controller {
     if (this.hasCompleteEventValue) {
       window.dispatchEvent(new CustomEvent(this.completeEventValue))
     }
-    this.submit()
+    this.submit({ done: true })
   }
 
-  submit() {
+  submit(options = {}) {
     const form = this.element
     const data = new FormData(form)
+    if (options.done) data.append("done", "1")
 
     fetch(form.action, {
       method: form.method === "get" ? "GET" : "POST",

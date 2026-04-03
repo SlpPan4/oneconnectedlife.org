@@ -37,6 +37,7 @@ class AktionsController < ApplicationController
 
   def update
     @aktion = Current.user.aktions.find(params[:id])
+    @aktion.force_broadcast = params[:done].present?
     if @aktion.update(aktion_params)
       respond_to do |format|
         format.turbo_stream do

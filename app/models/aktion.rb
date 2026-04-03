@@ -32,8 +32,10 @@ class Aktion < ApplicationRecord
   belongs_to :user
   belongs_to :verb, optional: true
 
+  attr_accessor :force_broadcast
+
   after_create_commit :broadcast_dashboard_refresh
-  after_update_commit :broadcast_dashboard_refresh, unless: :only_autosave_fields_changed?
+  after_update_commit :broadcast_dashboard_refresh, unless: :skip_broadcast?
 
   validates :timeslot, presence: true, uniqueness: { scope: :user_id }
   validates :flow_score, inclusion: { in: 1..6 }, allow_nil: true
@@ -111,6 +113,10 @@ class Aktion < ApplicationRecord
   private
 
   AUTOSAVE_FIELDS = %w[flow_score flow_notes value_score value_notes break_activities].freeze
+
+  def skip_broadcast?
+    !force_broadcast && only_autosave_fields_changed?
+  end
 
   def only_autosave_fields_changed?
     (saved_changes.keys - %w[updated_at] - AUTOSAVE_FIELDS).empty?
