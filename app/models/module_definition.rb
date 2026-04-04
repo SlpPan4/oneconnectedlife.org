@@ -7,7 +7,8 @@ class ModuleDefinition
       visibility: :public,
       access_type: :join,
       icon: "clipboard-check",
-      color: "blue-500"
+      color: "blue-500",
+      category: :tool
     },
     action_game: {
       name: "The Action Game",
@@ -16,7 +17,8 @@ class ModuleDefinition
       visibility: :public,
       access_type: :join,
       icon: "play-circle",
-      color: "green-500"
+      color: "green-500",
+      category: :tool
     },
     connection_games: {
       name: "Connection Games",
@@ -25,7 +27,8 @@ class ModuleDefinition
       visibility: :public,
       access_type: :join,
       icon: "users",
-      color: "orange-500"
+      color: "orange-500",
+      category: :project
     },
     friends_on_call: {
       name: "Friends On Call",
@@ -35,7 +38,7 @@ class ModuleDefinition
       access_type: :join,
       icon: "phone",
       color: "pink-500",
-      always_display: true
+      category: :project
     },
     missing_manual: {
       name: "Missing Manual",
@@ -44,7 +47,8 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: :join,
       icon: "book-open",
-      color: "amber-500"
+      color: "amber-500",
+      category: :project
     },
     authentic_dating_club: {
       name: "Authentic Dating Club",
@@ -53,7 +57,8 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: :apply,
       icon: "heart",
-      color: "rose-500"
+      color: "rose-500",
+      category: :project
     },
     ocl_coaching: {
       name: "One Connected Life Coaching",
@@ -62,16 +67,18 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: :apply,
       icon: "compass",
-      color: "teal-500"
+      color: "teal-500",
+      category: :project
     },
     authentic_poetry: {
       name: "Authentic Poetry",
       description: "Poetry as duende practice. Read, write, and explore.",
       path: "/poetry",
-      visibility: :hidden,
-      access_type: :apply,
+      visibility: :public,
+      access_type: nil,
       icon: "feather",
-      color: "violet-500"
+      color: "violet-500",
+      category: :project
     },
     proflow: {
       name: "ProFlow",
@@ -80,7 +87,8 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: :accept,
       icon: "zap",
-      color: "lime-500"
+      color: "lime-500",
+      category: :project
     },
     authentic_embrace: {
       name: "Authentic Embrace",
@@ -89,7 +97,8 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: :accept,
       icon: "music",
-      color: "fuchsia-500"
+      color: "fuchsia-500",
+      category: :project
     },
     programmer_happiness: {
       name: "Programmer Happiness Project",
@@ -98,7 +107,8 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: :accept,
       icon: "code",
-      color: "cyan-500"
+      color: "cyan-500",
+      category: :project
     },
     cobalt: {
       name: "CoBALT",
@@ -107,7 +117,8 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: :accept,
       icon: "award",
-      color: "indigo-500"
+      color: "indigo-500",
+      category: :project
     },
     subtle_energy: {
       name: "Subtle Energy",
@@ -116,7 +127,8 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: :accept,
       icon: "wind",
-      color: "emerald-500"
+      color: "emerald-500",
+      category: :project
     },
     grey_list: {
       name: "The Grey List",
@@ -125,7 +137,8 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: :accept,
       icon: "shield",
-      color: "slate-500"
+      color: "slate-500",
+      category: :project
     },
     before_you_leave: {
       name: "Before You Leave",
@@ -134,7 +147,8 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: nil,
       icon: "sun",
-      color: "yellow-500"
+      color: "yellow-500",
+      category: :project
     },
     education: {
       name: "Education",
@@ -143,7 +157,8 @@ class ModuleDefinition
       visibility: :public,
       access_type: :join,
       icon: "book",
-      color: "purple-600"
+      color: "purple-600",
+      category: :project
     },
     integral: {
       name: "Integral Development",
@@ -152,7 +167,8 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: :accept,
       icon: "layers",
-      color: "sky-500"
+      color: "sky-500",
+      category: :project
     },
     anam_cara: {
       name: "Anam Cara",
@@ -161,7 +177,8 @@ class ModuleDefinition
       visibility: :hidden,
       access_type: :accept,
       icon: "flame",
-      color: "red-500"
+      color: "red-500",
+      category: :project
     }
   }.freeze
 
@@ -223,6 +240,18 @@ class ModuleDefinition
 
   def available?
     access_type.present?
+  end
+
+  def category
+    @defaults[:category] || :project
+  end
+
+  def project?
+    category == :project
+  end
+
+  def tool?
+    category == :tool
   end
 
   def always_display?

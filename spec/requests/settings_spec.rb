@@ -6,58 +6,170 @@ RSpec.describe "Settings", type: :request do
   before { sign_in_as(user) }
 
   describe "GET /settings" do
-    it "renders settings page" do
+    it "defaults to the general tab" do
       get settings_path
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Settings")
+      expect(response.body).to include("General")
+      expect(response.body).to include("Timezone")
     end
 
-    it "shows module toggles for active modules" do
+    it "renders the profile tab with name, handle, and widgets" do
+      get settings_path(tab: "profile")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(user.name)
+      expect(response.body).to include(user.handle)
+      expect(response.body).to include("Public Profile Widgets")
+    end
+
+    it "renders action game tab for active modules" do
+      enable_module_for(user, :action_game)
+      get settings_path(tab: "action_game")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Integrity level")
+      expect(response.body).to include("Action length")
+    end
+
+    it "renders promise tracker tab" do
       enable_module_for(user, :promise_tracker)
-      get settings_path
-      expect(response.body).to include("Promise Tracker")
-      expect(response.body).to include("My Modules")
+      get settings_path(tab: "promise_tracker")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Satisfaction target")
+      expect(response.body).to include("Promises Tutorial")
     end
 
-    it "shows always_display modules as non-toggleable" do
-      enable_module_for(user, :friends_on_call)
+    it "falls back to general for unknown tabs" do
+      get settings_path(tab: "nonexistent")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Timezone")
+    end
+
+    it "falls back to general for inactive module tabs" do
+      get settings_path(tab: "action_game")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include("Integrity level")
+    end
+
+    it "shows eye icon for module visibility toggle" do
+      enable_module_for(user, :action_game)
       get settings_path
-      expect(response.body).to include("Friends On Call")
-      expect(response.body).to include("Always shown")
+      expect(response.body).to include("Hide from navigation")
+    end
+
+    context "admin user" do
+      let(:user) { create(:user, admin: true) }
+
+      it "can access any module tab via URL regardless of enrollment" do
+        get settings_path(tab: "action_game")
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Integrity level")
+      end
+
+      it "sidebar only shows joined modules, not all" do
+        enable_module_for(user, :action_game)
+        get settings_path
+        expect(response.body).to include("The Action Game")
+        expect(response.body).not_to include("Missing Manual")
+      end
     end
   end
 
-  describe "PATCH /settings with module visibility" do
+  describe "PATCH /settings (general tab)" do
+    it "updates timezone" do
+      patch settings_path(tab: "general"), params: { user: { timezone: "America/New_York" } }
+      expect(response).to redirect_to(settings_path(tab: "general"))
+      expect(user.reload.timezone).to eq("America/New_York")
+    end
+  end
+
+  describe "PATCH /settings (profile tab)" do
+    it "updates name and handle" do
+      patch settings_path(tab: "profile"), params: { user: { name: "New Name", handle: "new-handle" } }
+      expect(response).to redirect_to(settings_path(tab: "profile"))
+      expect(user.reload.name).to eq("New Name")
+      expect(user.reload.handle).to eq("new-handle")
+    end
+
+    it "updates phone number" do
+      patch settings_path(tab: "profile"), params: { user: { phone_number: "+31612345678" } }
+      expect(response).to redirect_to(settings_path(tab: "profile"))
+      expect(user.reload.phone_number).to eq("+31612345678")
+    end
+
+    it "updates profile widgets" do
+      patch settings_path(tab: "profile"), params: {
+        user: { name: user.name },
+        widgets: { life_updates: "1" }
+      }
+      expect(user.profile_widgets.find_by(widget_key: "life_updates").enabled).to be true
+    end
+  end
+
+  describe "PATCH /settings (toggle_visibility)" do
+    it "toggles module visibility via eye icon" do
+      reg = enable_module_for(user, :action_game)
+      expect(reg.visible).to be true
+
+      patch settings_path(tab: "toggle_visibility"), params: { module_key: "action_game", return_tab: "general" }
+      expect(response).to redirect_to(settings_path(tab: "general"))
+      expect(reg.reload.visible).to be false
+    end
+
+    it "toggles hidden module back to visible" do
+      reg = enable_module_for(user, :action_game)
+      reg.update!(visible: false)
+
+      patch settings_path(tab: "toggle_visibility"), params: { module_key: "action_game", return_tab: "general" }
+      expect(reg.reload.visible).to be true
+    end
+
+    it "can toggle friends_on_call like any other module" do
+      reg = enable_module_for(user, :friends_on_call)
+      patch settings_path(tab: "toggle_visibility"), params: { module_key: "friends_on_call", return_tab: "general" }
+      expect(reg.reload.visible).to be false
+    end
+  end
+
+  describe "PATCH /settings (promise_tracker tab)" do
+    before { enable_module_for(user, :promise_tracker) }
+
+    it "updates satisfaction target" do
+      patch settings_path(tab: "promise_tracker"), params: { user: { satisfaction_target: 90 } }
+      expect(response).to redirect_to(settings_path(tab: "promise_tracker"))
+      expect(user.reload.satisfaction_target).to eq(90)
+    end
+
+    it "updates end of day hour" do
+      patch settings_path(tab: "promise_tracker"), params: { user: { end_of_day_hour: 20 } }
+      expect(response).to redirect_to(settings_path(tab: "promise_tracker"))
+      expect(user.reload.end_of_day_hour).to eq(20)
+    end
+  end
+
+  describe "PATCH /settings (action_game tab)" do
+    before { enable_module_for(user, :action_game) }
+
+    it "updates action game profile settings" do
+      patch settings_path(tab: "action_game"), params: {
+        action_game_profile: { commit_length: 3, ticking_frequency: 5, integrity_level: "expert" }
+      }
+      expect(response).to redirect_to(settings_path(tab: "action_game"))
+      profile = user.action_game_profile!.reload
+      expect(profile.commit_length).to eq(3)
+      expect(profile.ticking_frequency).to eq(5)
+      expect(profile.integrity_level).to eq("expert")
+    end
+  end
+
+  describe "PATCH /settings (connection_games tab)" do
     before do
-      enable_module_for(user, :promise_tracker)
-      enable_module_for(user, :action_game)
+      enable_module_for(user, :connection_games)
+      create(:participant, user: user)
     end
 
-    it "hides a module" do
-      patch settings_path, params: {
-        user: { name: user.name },
-        module_visibility: { "promise_tracker" => "0", "action_game" => "1" }
-      }
-      expect(user.module_registrations.find_by(module_key: "promise_tracker").visible).to be false
-      expect(user.module_registrations.find_by(module_key: "action_game").visible).to be true
-    end
-
-    it "shows a hidden module again" do
-      user.module_registrations.where(module_key: "promise_tracker").update_all(visible: false)
-      patch settings_path, params: {
-        user: { name: user.name },
-        module_visibility: { "promise_tracker" => "1", "action_game" => "1" }
-      }
-      expect(user.module_registrations.find_by(module_key: "promise_tracker").visible).to be true
-    end
-
-    it "cannot hide always_display modules" do
-      enable_module_for(user, :friends_on_call)
-      patch settings_path, params: {
-        user: { name: user.name },
-        module_visibility: { "friends_on_call" => "0" }
-      }
-      expect(user.module_registrations.find_by(module_key: "friends_on_call").visible).to be true
+    it "updates working_on" do
+      patch settings_path(tab: "connection_games"), params: { participant: { working_on: "Being present" } }
+      expect(response).to redirect_to(settings_path(tab: "connection_games"))
+      expect(user.participant.reload.working_on).to eq("Being present")
     end
   end
 end

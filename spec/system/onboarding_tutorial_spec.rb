@@ -147,10 +147,10 @@ RSpec.describe "Onboarding tutorial", type: :feature do
     find("details summary").click
     click_button "Exit tutorial"
 
-    # Now go to settings and restart
-    visit settings_path
+    # Now go to settings promise tracker tab and restart
+    visit settings_path(tab: "promise_tracker")
     page.execute_script("window.confirm = () => true")
-    click_button "Restart tutorial"
+    click_button "Restart promises tutorial"
 
     # Should be on the new promise page with the tour running
     expect(page).to have_current_path(new_promise_path)

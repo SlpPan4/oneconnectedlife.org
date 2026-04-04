@@ -1,0 +1,31 @@
+<% registrations = Current.user.module_registrations.active.order(:module_key) %>
+
+<% if registrations.any? %>
+  <p class="text-sm text-gray-600 mb-4">Toggle which modules appear in your navigation. This doesn't unenroll you — just hides them.</p>
+  <%= form_with url: settings_path(tab: "modules"), method: :patch do %>
+    <div class="space-y-2">
+      <% registrations.each do |reg| %>
+        <% definition = reg.definition %>
+        <div class="flex items-center justify-between py-2 px-3 rounded-lg border border-gray-100">
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full bg-<%= definition.color %>"></div>
+            <span class="text-sm text-gray-900"><%= definition.name %></span>
+          </div>
+          <% if definition.always_display? %>
+            <span class="text-xs text-gray-400">Always shown</span>
+          <% else %>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="hidden" name="module_visibility[<%= reg.module_key %>]" value="0">
+              <input type="checkbox" name="module_visibility[<%= reg.module_key %>]" value="1"
+                     <%= "checked" if reg.visible? %>
+                     class="sr-only peer" onchange="this.form.requestSubmit()">
+              <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% else %>
+  <p class="text-sm text-gray-500">You haven't joined any modules yet. Visit the <%= link_to "module catalog", modules_path, class: "text-blue-600 hover:underline" %> to get started.</p>
+<% end %>
