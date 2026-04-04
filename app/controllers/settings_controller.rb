@@ -138,7 +138,7 @@ class SettingsController < ApplicationController
 
   def action_game_params
     params.require(:action_game_profile).permit(
-      :commit_length, :ticking_frequency, :alerts_volume, :tick_volume,
+      :ticking_frequency, :alerts_volume, :tick_volume,
       :integrity_level, :allow_late_commit
     )
   end

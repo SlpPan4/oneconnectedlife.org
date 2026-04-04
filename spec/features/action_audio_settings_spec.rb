@@ -93,67 +93,13 @@ RSpec.describe "Action audio settings from navbar", type: :feature do
     expect(mode).to eq("all")
   end
 
-  it "gear icon opens settings modal and saving updates tick frequency" do
-    # Set initial frequency to 1s
-    user.reload.action_game_profile!.update!(ticking_frequency: 1)
-    visit modules_path
-
-    # Click the gear icon — modal should open
-    within("#navbar-clock") do
-      find("button[title='Action Game Settings']").click
-    end
-
-    # Modal should be visible with the settings form
-    expect(page).to have_text("Action Game Settings")
-    expect(page).to have_text("Tick frequency")
-
-    # Change tick frequency to 5s and save
-    select "Every 5s", from: "action_game_profile[ticking_frequency]"
-    click_button "Save"
-
-    # Wait for save
-    sleep 0.5
-
-    # Verify DB updated
-    expect(user.action_game_profile!.reload.ticking_frequency).to eq(5)
-
-    # Verify the live audio controller picked up the new value
-    freq = page.evaluate_script(<<~JS)
-      (() => {
-        const el = document.getElementById('navbar-clock');
-        const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
-        return ctrl ? ctrl.tickingFrequencyValue : null;
-      })()
-    JS
-    expect(freq).to eq(5)
-  end
-
-  it "volume sliders update audio controller live" do
-    user.action_game_profile!.update!(tick_volume: 50)
+  it "gear icon links to action game settings tab" do
     visit modules_path
 
     within("#navbar-clock") do
-      find("button[title='Action Game Settings']").click
+      link = find("a[title='Action Game Settings']")
+      expect(link[:href]).to include("tab=action_game")
     end
-
-    expect(page).to have_text("Tick volume")
-
-    # Set tick volume slider to 80 and fire input event
-    page.execute_script(<<~JS)
-      const slider = document.querySelector("input[name='action_game_profile[tick_volume]']");
-      slider.value = 80;
-      slider.dispatchEvent(new Event('input', { bubbles: true }));
-    JS
-
-    # Verify the audio controller picked up the new value immediately
-    vol = page.evaluate_script(<<~JS)
-      (() => {
-        const el = document.getElementById('navbar-clock');
-        const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
-        return ctrl ? ctrl.tickVolumeValue : null;
-      })()
-    JS
-    expect(vol).to eq(80)
   end
 
   it "all-sounds icon color matches the current phase" do

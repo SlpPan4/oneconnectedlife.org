@@ -26,7 +26,7 @@ RSpec.describe "Settings", type: :request do
       get settings_path(tab: "action_game")
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Integrity level")
-      expect(response.body).to include("Action length")
+      expect(response.body).to include("Ticking frequency")
     end
 
     it "renders promise tracker tab" do
@@ -150,11 +150,10 @@ RSpec.describe "Settings", type: :request do
 
     it "updates action game profile settings" do
       patch settings_path(tab: "action_game"), params: {
-        action_game_profile: { commit_length: 3, ticking_frequency: 5, integrity_level: "expert" }
+        action_game_profile: { ticking_frequency: 5, integrity_level: "expert" }
       }
       expect(response).to redirect_to(settings_path(tab: "action_game"))
       profile = user.action_game_profile!.reload
-      expect(profile.commit_length).to eq(3)
       expect(profile.ticking_frequency).to eq(5)
       expect(profile.integrity_level).to eq("expert")
     end

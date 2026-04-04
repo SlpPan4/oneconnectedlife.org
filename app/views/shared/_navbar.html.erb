@@ -22,7 +22,6 @@
           <%# Action Clock widget %>
           <% if Current.user.module_enabled?(:action_game) %>
             <% profile = Current.user.action_game_profile! %>
-            <div data-controller="modal">
             <div id="navbar-clock" data-turbo-permanent
                  data-controller="action-clock action-audio"
                  data-action-clock-commit-length-value="<%= profile.commit_length %>"
@@ -71,55 +70,12 @@
                   </svg>
                 </span>
               </button>
-              <%# Settings gear — opens modal %>
-              <button data-action="click->modal#open" class="text-gray-400 hover:text-gray-600 cursor-pointer" title="Action Game Settings">
+              <%# Settings gear — links to settings page %>
+              <%= link_to settings_path(tab: "action_game"), class: "text-gray-400 hover:text-gray-600", title: "Action Game Settings" do %>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                   <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
                 </svg>
-              </button>
-            </div>
-            <%# Settings modal (outside turbo-permanent clock div so it re-renders with fresh values) %>
-            <dialog data-modal-target="dialog" data-action="click->modal#backdropClick"
-                    class="rounded-lg border border-gray-200 shadow-xl p-0 backdrop:bg-black/30 max-w-md w-full">
-              <div class="p-6">
-                <div class="flex items-center justify-between mb-4">
-                  <h2 class="text-lg font-semibold text-gray-900">Action Game Settings</h2>
-                  <button data-action="click->modal#close" class="text-gray-400 hover:text-gray-600 cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
-                    </svg>
-                  </button>
-                </div>
-                <%= form_with model: profile, url: action_game_profile_path, method: :patch,
-                      data: { action: "input->modal#syncAudioSettings change->modal#syncAudioSettings submit->modal#syncAudioSettings turbo:submit-end->modal#close" },
-                      class: "space-y-4" do |f| %>
-                  <div>
-                    <%= f.label :commit_length, "Action length", class: "block text-sm font-medium text-gray-700 mb-1" %>
-                    <%= f.select :commit_length, (1..5).map { |n| ["#{n * 30} minutes", n] }, {}, class: "w-full border border-gray-300 rounded-lg px-3 py-2" %>
-                  </div>
-                  <div>
-                    <%= f.label :ticking_frequency, "Tick frequency", class: "block text-sm font-medium text-gray-700 mb-1" %>
-                    <%= f.select :ticking_frequency, [["Off", 0], ["Every 1s", 1], ["Every 2s", 2], ["Every 5s", 5], ["Every 10s", 10], ["Every 15s", 15], ["Every 30s", 30]], {}, class: "w-full border border-gray-300 rounded-lg px-3 py-2" %>
-                  </div>
-                  <div>
-                    <%= f.label :alerts_volume, "Alerts volume", class: "block text-sm font-medium text-gray-700 mb-1" %>
-                    <%= f.range_field :alerts_volume, min: 0, max: 100, class: "w-full" %>
-                  </div>
-                  <div>
-                    <%= f.label :tick_volume, "Tick volume", class: "block text-sm font-medium text-gray-700 mb-1" %>
-                    <%= f.range_field :tick_volume, min: 0, max: 100, class: "w-full" %>
-                  </div>
-                  </div>
-                  <div class="flex items-center justify-between pt-2">
-                    <%= link_to "More settings", settings_path(tab: "action_game"), class: "text-xs text-gray-400 hover:text-gray-600", data: { action: "click->modal#close" } %>
-                    <div class="flex gap-3">
-                      <button type="button" data-action="click->modal#close" class="text-sm text-gray-500 hover:text-gray-700 cursor-pointer">Cancel</button>
-                      <%= f.submit "Save", class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 cursor-pointer text-sm font-medium" %>
-                    </div>
-                  </div>
-                <% end %>
-              </div>
-            </dialog>
+              <% end %>
             </div>
           <% end %>
 
@@ -145,6 +101,7 @@
                   <span class="bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5"><%= unread_count %></span>
                 <% end %>
               <% end %>
+              <%= link_to "My Videos", videos_path, class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" %>
               <%= link_to "Settings", settings_path, class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" %>
               <% if Current.user.onboarding_phase.present? %>
                 <%= button_to "Exit tutorial", exit_tutorial_onboarding_path, method: :post, class: "block w-full text-left px-4 py-2 text-sm text-amber-600 hover:bg-gray-50 cursor-pointer" %>
@@ -198,6 +155,7 @@
         <% end %>
         <%= link_to "Modules", modules_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
         <%= link_to "Notifications", notifications_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
+        <%= link_to "My Videos", videos_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
         <%= link_to "Settings", settings_path, class: "block text-sm text-gray-600 hover:text-gray-900 py-1" %>
         <% if Current.user.onboarding_phase.present? %>
           <%= button_to "Exit tutorial", exit_tutorial_onboarding_path, method: :post, class: "block text-sm text-amber-600 hover:text-amber-800 py-1 cursor-pointer" %>
