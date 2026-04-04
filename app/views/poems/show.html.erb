@@ -1,0 +1,77 @@
+<% content_for(:title, "#{@poem.title} — Poetry — One Connected Life") %>
+
+<div class="max-w-3xl mx-auto">
+  <p class="text-sm text-gray-500 mb-6"><%= link_to "Poetry", poems_path, class: "hover:text-gray-700" %> &rarr; <%= @poem.title %></p>
+
+  <article>
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">
+      <% if @poem.original? && @poem.number %><span class="text-gray-400"><%= @poem.number %>.</span> <% end %><%= @poem.title %>
+    </h1>
+
+    <p class="text-sm text-gray-500 mb-1">
+      <%= @poem.author_display %>
+      <% if @poem.rhyme_and_meter.present? %>
+        <span class="text-gray-400">&middot; <%= @poem.rhyme_and_meter %></span>
+      <% end %>
+    </p>
+    <% if @poem.date_written || @poem.location %>
+      <p class="text-sm text-gray-500 italic mb-6">
+        <% if @poem.date_written %><%= @poem.date_written.strftime("%A, %B %-d, %Y") %><% end %>
+        <% if @poem.date_written && @poem.location %> &mdash; <% end %>
+        <% if @poem.location %><%= @poem.location %><% end %>
+      </p>
+    <% end %>
+    <% if @poem.year_written %>
+      <p class="text-sm text-gray-500 italic mb-6">c. <%= @poem.year_written %></p>
+    <% end %>
+
+    <% if @poem.epigraph.present? %>
+      <blockquote class="text-sm text-gray-500 italic border-l-2 border-gray-300 pl-4 mb-6">
+        <%= @poem.epigraph.html_safe %>
+        <% if @poem.epigraph_attribution.present? %>
+          <br>&mdash;<%= @poem.epigraph_attribution %>
+        <% end %>
+      </blockquote>
+    <% end %>
+
+    <div class="whitespace-pre-line text-gray-800 leading-relaxed text-lg"><%= sanitize @poem.full_text, tags: %w[em strong br] %></div>
+
+    <% if @poem.collection_name.present? %>
+      <p class="text-sm text-gray-500 italic mt-8">From <em><%= @poem.collection_name %></em></p>
+    <% end %>
+
+    <% if @poem.tag_list.any? %>
+      <div class="flex flex-wrap gap-2 mt-6">
+        <% @poem.tag_list.each do |tag| %>
+          <%= link_to tag, poems_path(tag: tag), class: "bg-violet-50 text-violet-700 px-2.5 py-1 rounded-full text-xs hover:bg-violet-100" %>
+        <% end %>
+      </div>
+    <% end %>
+  </article>
+
+  <%# Prev/Next navigation %>
+  <div class="mt-12 pt-8 border-t border-gray-200">
+    <div class="flex justify-between">
+      <div>
+        <% prev_poem = Poem.where(poem_type: @poem.poem_type)
+             .where("COALESCE(position, 9999) < ? OR (COALESCE(position, 9999) = ? AND id < ?)", @poem.position || 9999, @poem.position || 9999, @poem.id)
+             .order(Arel.sql("COALESCE(position, 9999) DESC, id DESC")).first %>
+        <% if prev_poem %>
+          <%= link_to poem_path(prev_poem), class: "text-sm text-gray-500 hover:text-gray-700" do %>
+            &larr; <%= prev_poem.title %>
+          <% end %>
+        <% end %>
+      </div>
+      <div>
+        <% next_poem = Poem.where(poem_type: @poem.poem_type)
+             .where("COALESCE(position, 9999) > ? OR (COALESCE(position, 9999) = ? AND id > ?)", @poem.position || 9999, @poem.position || 9999, @poem.id)
+             .ordered.first %>
+        <% if next_poem %>
+          <%= link_to poem_path(next_poem), class: "text-sm text-gray-500 hover:text-gray-700" do %>
+            <%= next_poem.title %> &rarr;
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

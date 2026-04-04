@@ -8,224 +8,28 @@
     Poems about education, children, and what we've built &mdash; and what we might build instead.
   </p>
 
-  <div class="prose prose-gray max-w-none space-y-16">
+  <div class="space-y-8">
+    <% @poems.each do |poem| %>
+      <section class="bg-white rounded-lg border border-gray-200 p-5 hover:border-violet-300 hover:shadow-sm transition">
+        <%= link_to poem_path(poem), class: "block" do %>
+          <h2 class="text-xl font-semibold text-gray-900 mb-1">
+            <% if poem.number %><span class="text-gray-400"><%= poem.number %>.</span> <% end %><%= poem.title %>
+          </h2>
+          <p class="text-sm text-gray-500 italic mb-3">
+            <%= poem.date_written&.strftime("%B %Y") %>
+            <% if poem.location %> &mdash; <%= poem.location %><% end %>
+          </p>
+          <% if poem.featured_lines.present? %>
+            <p class="text-gray-700 italic whitespace-pre-line leading-relaxed"><%= poem.featured_lines %></p>
+          <% end %>
+          <p class="text-violet-600 text-sm mt-3">Read full poem &rarr;</p>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
 
-    <%# — 163. Imagining Learning — %>
-    <section>
-      <h2>163. Imagining Learning</h2>
-      <p class="text-sm text-gray-500 italic">Monday, April 28, 2021 &mdash; Sunburst Campground, Asheville NC</p>
-      <div class="mt-4 whitespace-pre-line text-gray-800 leading-relaxed">It's 5:13am and a full moon.
-I am lying in bed in my camper car,
-In tears,
-On edge,
-The liminal space to what comes next.
-
-"And that's when the children started calling themselves,"
-Charlie told us yesterday.
-They had heard of this strange adult
-Who cared what teenagers had to say,
-And would listen to them.
-
-"I wasn't going to have children of my own,"
-One child says,
-Struck by the vision they had just painted.
-"But if you build this school, I will."
-
-We have built a world
-With schools
-That teach children
-How to give up.
-What a hellish thing to do!
-
-But there is hope.
-You can never quite kill
-A young soul.
-It just lies there,
-Dormant,
-Latent,
-Waiting for spring,
-And for one simple invitation
-To come out and speak.</div>
-    </section>
-
-    <%# — 86. Subdued — %>
-    <section>
-      <h2>86. Subdued</h2>
-      <p class="text-sm text-gray-500 italic">Monday, November 14, 2020 &mdash; Santa Barbara, CA</p>
-      <blockquote class="text-sm text-gray-500 italic border-l-2 border-gray-300 pl-4 mb-4">
-        Waking alone<br>
-        At the hour when we are trembling with tenderness<br>
-        Lips that would kiss<br>
-        Form prayers to broken stone.<br>
-        &mdash;T.S. Eliot
-      </blockquote>
-      <div class="mt-4 whitespace-pre-line text-gray-800 leading-relaxed">I wake alone, but full of who I am,
-Of cheese, and dirt and shrapnel of the soul
-I'm waiting for tomorrow's music jam
-To nurture beauty prison schooling stole.
-
-This compromise of factory and heart.
-Is not that bad, I hear the Capos claim.
-You give away your freedom, wildness, art
-And get security of job and shame.
-
-Who knows what king or queen you might have been?
-The logic of report cards breaks your spine
-Your spirit gets subdued by the machine
-And programmed thoughts convince you all is fine.
-
-Stop eating asphalt. Let the rat race go.
-The wilder things will teach you how to flow.</div>
-    </section>
-
-    <%# — 67. Further — %>
-    <section>
-      <h2>67. Further</h2>
-      <p class="text-sm text-gray-500 italic">Tuesday, October 20, 2020 &mdash; Acadia National Park, ME</p>
-      <div class="mt-4 whitespace-pre-line text-gray-800 leading-relaxed">You may <em>think</em> you don't know, but consider there's more,
-That further unknowing might open the door
-To deeper awareness, and wisdom, and love...
-When you unfind yourself, it's the last treasure trove!
-
-The last time you failed, who was driving your mind?
-Did you <em>know</em>? Was your knowing the infinite kind,
-Unattached, rolling deep into mystery's fold?
-Or did fear break your mind to accept what you're told?
-
-Here's a practice for living in wisdom's delight:
-Find a difficult question with which you might fight,
-And instead of an answer, seek tenderness there.
-Feel it all, stay connected, don't rush anywhere&hellip;
-
-Days ago, I was forceful in crossing a line,
-Never slowing to wonder, attune or align.
-When I came to a speed bump, my knowing revved up.
-Disappointment and harm, from an overfilled cup.
-
-Overconfident knowing, expected from youth,
-Should relax as we age, if we're closer to Truth.
-Simple answers might please; put their ass to the test!
-Sit and wait, meditate, and you'll see what is best.
-
-There's a sweet lazy feeling I've come to enjoy
-It's the gift of "whatever," of playing it coy.
-To my overachiever, this is stupid and weak,
-It is lacking the courage to claim what I seek.
-
-But that conscious delay has such wisdom and might!
-Stop and sharpen your sword, before joining the fight.
-When translating <em>the meek</em> who inherit the Earth,
-<em>"Self-restrained warlike monk"</em> gives the phrase back its worth.
-
-In the typical meeting of company minds,
-We all rush to decide, in a panic that binds.
-Interrupting each other, forgetting the goal,
-We don't see that unknowing could empty our bowl
-
-And make room for some insight and wisdom to flow,
-If we only unclenched, taught ourselves to let go...
-But what else could we do?! In our factory schools
-We were taught not to dream: toe the line, know the rules...
-
-As we make our next choice, let's not do it from fear.
-Take some time. Love this breath, and arrive fully here.
-It's okay to not know, it's a spiritual gift.
-Let's support one another in making that shift.</div>
-    </section>
-
-    <%# — 193. Fierce — %>
-    <section>
-      <h2>193. Fierce</h2>
-      <p class="text-sm text-gray-500 italic">Friday, June 11, 2021 &mdash; Moosilauke Ravine Lodge, NH</p>
-      <div class="mt-4 whitespace-pre-line text-gray-800 leading-relaxed">What's beautiful and good and true seems clear,
-For those with hearts to see, and fully here&mdash;
-Which I have rarely been, throughout my life&hellip;
-But now, the edge of presence is my knife
-
-To cut through bullshit ways and scared desire;
-My soul is peaceful, and my heart's on fire.
-I see the gory problems but do not collapse
-What can we do? Reality needs maps.
-
-We need to chart the way from last to first,
-To hold the helm when seas are at their worst,
-To beg forgiveness from the ones we killed
-To steal their land&mdash;so it can now be healed.
-
-Come back to Earth! Come back to soul-to-soul!
-Community is lost, with cash the goal.
-Economies of growth destroy our home.
-Consumer roads all lead to burnt down Rome.
-
-The "strong" are weak. Their insides eat them up.
-Their heartless greed forgets to follow up
-And deal with tragedies it leaves behind.
-Whoever cleans those up&mdash;support will find.
-
-Let's call a spade a spade. Our schools are shot.
-Their cruelty, which our own money bought,
-Destroys the light that shines in every child.
-Good worker bees are dull, and never wild.
-
-But we can heal these wounds from the divide.
-Unconquerable souls are deep inside.
-With love and insight, open to God's grace,
-We gather here, to seed a better place.</div>
-    </section>
-
-    <%# — 93. Morning — %>
-    <section>
-      <h2>93. Morning</h2>
-      <p class="text-sm text-gray-500 italic">Thursday, November 26, 2020 &mdash; Sycamore Grove Campground, Redding, CA</p>
-      <div class="mt-4 whitespace-pre-line text-gray-800 leading-relaxed">Slowly, the world is turning on the lights
-Out of the oneness of pitched black
-Dark tree silhouettes peak out,
-No longer lost
-In a no longer night sky.
-
-One stubborn star, or moon, is left
-Without glasses I do not know;
-I do not want to know.
-It is bright, too bright
-And out of place.
-
-The air outside is cold
-I make faces at it
-From my warm orange sleeping bag
-Inside the silver car
-I lovingly call Ray.
-
-I smile a lot these days with no good prompt.
-It's like I got the answer key to the final exam
-And then found out school is cancelled
-And I get to go outside and play,
-But only forever.</div>
-    </section>
-
-    <%# — 91. Mystery — %>
-    <section>
-      <h2>91. Mystery</h2>
-      <p class="text-sm text-gray-500 italic">Tuesday, November 24, 2020 &mdash; Berkeley, CA</p>
-      <div class="mt-4 whitespace-pre-line text-gray-800 leading-relaxed">What if God's name was Mystery?
-What would the abbots say?
-
-Would it be cool
-To teach in school
-Not knowing as <em>The</em> Way?
-
-When we defend some privileged truth,
-We're grumpy and uptight.
-While paradox
-Alarms and shocks
-But fills us with delight.
-
-I knew so much when I was young,
-So much of it untrue.
-Now questions come,
-I play it dumb,
-Live laughter through and through.</div>
-    </section>
-
+  <div class="mt-10 text-center">
+    <%= link_to "View all poems", poems_path, class: "text-violet-600 hover:text-violet-800 font-medium" %>
   </div>
 
   <p class="text-sm text-gray-500 italic mt-12">

@@ -15,6 +15,7 @@ class EducationController < ApplicationController
   end
 
   def poetry
+    @poems = Poem.originals.tagged("education").ordered.limit(6)
   end
 
   def meet

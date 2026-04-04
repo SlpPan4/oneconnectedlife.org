@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_03_111907) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_04_070022) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -295,6 +295,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_03_111907) do
     t.index ["email"], name: "index_participants_on_email"
     t.index ["name"], name: "index_participants_on_name", unique: true
     t.index ["user_id"], name: "index_participants_on_user_id"
+  end
+
+  create_table "poems", force: :cascade do |t|
+    t.string "collection_name"
+    t.datetime "created_at", null: false
+    t.date "date_written"
+    t.text "epigraph"
+    t.string "epigraph_attribution"
+    t.text "featured_lines"
+    t.text "full_text", null: false
+    t.string "location"
+    t.integer "number"
+    t.string "poem_type", null: false
+    t.string "poet_name"
+    t.integer "position"
+    t.string "rhyme_and_meter"
+    t.string "slug", null: false
+    t.json "tags", default: []
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.integer "year_written"
+    t.index ["number"], name: "index_poems_on_number", unique: true, where: "number IS NOT NULL"
+    t.index ["poem_type"], name: "index_poems_on_poem_type"
+    t.index ["poet_name"], name: "index_poems_on_poet_name"
+    t.index ["slug"], name: "index_poems_on_slug", unique: true
   end
 
   create_table "profile_widgets", force: :cascade do |t|

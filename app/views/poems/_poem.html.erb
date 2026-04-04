@@ -1,0 +1,16 @@
+<%= link_to poem_path(poem), class: "bg-white rounded-lg border border-gray-200 p-5 hover:border-violet-300 hover:shadow-sm transition block", id: dom_id(poem) do %>
+  <h3 class="font-semibold text-gray-900 mb-1"><%= poem.title %></h3>
+  <p class="text-xs text-gray-500 mb-3"><%= poem.author_display %><% if poem.date_written %> &middot; <%= poem.date_written.strftime("%B %Y") %><% end %><% if poem.year_written %> &middot; c. <%= poem.year_written %><% end %></p>
+
+  <% if poem.featured_lines.present? %>
+    <p class="text-sm text-gray-600 italic line-clamp-3 whitespace-pre-line"><%= poem.featured_lines %></p>
+  <% end %>
+
+  <% if poem.tag_list.any? %>
+    <div class="flex flex-wrap gap-1.5 mt-3">
+      <% poem.tag_list.each do |tag| %>
+        <span class="bg-violet-50 text-violet-700 px-2 py-0.5 rounded-full text-xs"><%= tag %></span>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

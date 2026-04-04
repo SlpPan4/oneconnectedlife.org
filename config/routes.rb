@@ -115,6 +115,9 @@ Rails.application.routes.draw do
   get "/education/resources", to: "education#resources"
   get "/education/videos", to: "education#videos"
 
+  # ── Authentic Poetry ──────────────────────────────────────────────
+  resources :poems, path: "poetry", only: %i[index show]
+
   # ── Videos (shared) ─────────────────────────────────────────────
   get "/my/videos", to: "videos#mine", as: :my_videos
   resources :videos, only: %i[index show new create edit update]
