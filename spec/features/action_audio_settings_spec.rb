@@ -102,6 +102,40 @@ RSpec.describe "Action audio settings from navbar", type: :feature do
     end
   end
 
+  it "syncs ticking frequency to the running clock after saving settings" do
+    profile = user.action_game_profile!
+    profile.update!(ticking_frequency: 5)
+
+    visit actions_root_path
+
+    # Confirm the navbar clock loaded with the old value
+    freq_before = page.evaluate_script(<<~JS)
+      (() => {
+        const el = document.getElementById('navbar-clock');
+        const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+        return ctrl?.tickingFrequencyValue;
+      })()
+    JS
+    expect(freq_before).to eq(5)
+
+    # Navigate to settings page via Turbo (navbar-clock persists via data-turbo-permanent)
+    visit settings_path(tab: "action_game")
+    select "Every 1s", from: "Ticking frequency"
+    click_button "Save"
+
+    expect(page).to have_content("Action Game settings updated")
+
+    # The audio controller on the permanent navbar-clock should have the new value
+    freq_after = page.evaluate_script(<<~JS)
+      (() => {
+        const el = document.getElementById('navbar-clock');
+        const ctrl = window.Stimulus.getControllerForElementAndIdentifier(el, 'action-audio');
+        return ctrl?.tickingFrequencyValue;
+      })()
+    JS
+    expect(freq_after).to eq(1)
+  end
+
   it "all-sounds icon color matches the current phase" do
     visit modules_path
 
