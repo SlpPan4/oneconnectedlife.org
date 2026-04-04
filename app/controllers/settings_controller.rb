@@ -104,7 +104,10 @@ class SettingsController < ApplicationController
   def update_action_game
     @action_game_profile = Current.user.action_game_profile!
     if @action_game_profile.update(action_game_params)
-      redirect_after_save("action_game", "Action Game settings updated.")
+      respond_to do |format|
+        format.turbo_stream { head :ok }
+        format.html { redirect_after_save("action_game", "Action Game settings updated.") }
+      end
     else
       @tab = "action_game"
       render :show, status: :unprocessable_content
@@ -161,8 +164,7 @@ class SettingsController < ApplicationController
 
   def action_game_params
     params.require(:action_game_profile).permit(
-      :ticking_frequency, :alerts_volume, :tick_volume,
-      :integrity_level, :allow_late_commit
+      :ticking_frequency, :alerts_volume, :tick_volume
     )
   end
 

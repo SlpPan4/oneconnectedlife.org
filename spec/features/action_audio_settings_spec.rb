@@ -102,7 +102,7 @@ RSpec.describe "Action audio settings from navbar", type: :feature do
     end
   end
 
-  it "syncs ticking frequency to the running clock after saving settings" do
+  it "syncs ticking frequency to the running clock after changing setting" do
     profile = user.action_game_profile!
     profile.update!(ticking_frequency: 5)
 
@@ -121,9 +121,9 @@ RSpec.describe "Action audio settings from navbar", type: :feature do
     # Navigate to settings page via Turbo (navbar-clock persists via data-turbo-permanent)
     visit settings_path(tab: "action_game")
     select "Every 1s", from: "Ticking frequency"
-    click_button "Save"
 
-    expect(page).to have_content("Action Game settings updated")
+    # Auto-save fires on change — wait for the fetch to complete
+    sleep 0.5
 
     # The audio controller on the permanent navbar-clock should have the new value
     freq_after = page.evaluate_script(<<~JS)

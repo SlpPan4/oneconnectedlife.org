@@ -44,12 +44,15 @@ export default class extends Controller {
 
   toggle() {
     if (!this.startedValue) {
+      this._log("toggle: activating audio (first click)")
       this.start()
     } else {
       // Cycle: all → bells → off → all
+      const prev = this.soundModeValue
       const idx = MODES.indexOf(this.soundModeValue)
       this.soundModeValue = MODES[(idx + 1) % MODES.length]
       this.element._soundMode = this.soundModeValue
+      this._log(`toggle: ${prev} → ${this.soundModeValue}`)
       this._updateIcons()
     }
   }
@@ -145,35 +148,6 @@ export default class extends Controller {
     colorTargets.forEach(el => {
       Object.values(colors).forEach(c => el.classList.remove(c))
       if (colors[phase]) el.classList.add(colors[phase])
-    })
-  }
-
-  updateVolume(event) {
-    const field = event.target
-    const name = field.name.match(/\[(\w+)\]/)?.[1]
-    if (name === "alerts_volume") this.alertsVolumeValue = parseInt(field.value)
-    else if (name === "tick_volume") this.tickVolumeValue = parseInt(field.value)
-    this._saveSettings(field.closest("form"))
-  }
-
-  updateFrequency(event) {
-    this.tickingFrequencyValue = parseInt(event.target.value) || 0
-    this._saveSettings(event.target.closest("form"))
-  }
-
-  _saveSettings(form) {
-    const formData = new FormData(form)
-    const token = document.querySelector('meta[name="csrf-token"]')?.content
-    fetch(form.action, {
-      method: "PATCH",
-      body: formData,
-      headers: { "X-CSRF-Token": token, "Accept": "text/vnd.turbo-stream.html" }
-    }).then(response => {
-      if (response.ok && response.headers.get("content-type")?.includes("turbo-stream")) {
-        return response.text()
-      }
-    }).then(html => {
-      if (html) Turbo.renderStreamMessage(html)
     })
   }
 
