@@ -8,8 +8,8 @@
     <nav class="md:w-56 shrink-0">
       <ul class="flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible">
         <%# Core tabs %>
-        <%= render partial: "settings/tab_link", locals: { key: "general", label: "General", active: @tab == "general" } %>
-        <%= render partial: "settings/tab_link", locals: { key: "profile", label: "Profile", active: @tab == "profile" } %>
+        <%= render partial: "settings/tab_link", locals: { key: "general", label: "General", active: @tab == "general", return_to: @return_to } %>
+        <%= render partial: "settings/tab_link", locals: { key: "profile", label: "Profile", active: @tab == "profile", return_to: @return_to } %>
 
         <% projects, tools = settings_module_tabs.partition { |m| m[:category] == :project } %>
 
@@ -18,7 +18,7 @@
             <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 px-3">Projects</span>
           </li>
           <% projects.each do |mod| %>
-            <%= render partial: "settings/tab_link", locals: { key: mod[:key], label: mod[:name], active: @tab == mod[:key], color: mod[:color], registration: mod[:registration], current_tab: @tab } %>
+            <%= render partial: "settings/tab_link", locals: { key: mod[:key], label: mod[:name], active: @tab == mod[:key], color: mod[:color], registration: mod[:registration], current_tab: @tab, return_to: @return_to } %>
           <% end %>
         <% end %>
 
@@ -27,7 +27,7 @@
             <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 px-3">Tools</span>
           </li>
           <% tools.each do |mod| %>
-            <%= render partial: "settings/tab_link", locals: { key: mod[:key], label: mod[:name], active: @tab == mod[:key], color: mod[:color], registration: mod[:registration], current_tab: @tab } %>
+            <%= render partial: "settings/tab_link", locals: { key: mod[:key], label: mod[:name], active: @tab == mod[:key], color: mod[:color], registration: mod[:registration], current_tab: @tab, return_to: @return_to } %>
           <% end %>
         <% end %>
       </ul>

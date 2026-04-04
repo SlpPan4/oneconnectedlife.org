@@ -129,6 +129,34 @@ RSpec.describe "Settings", type: :request do
     end
   end
 
+  describe "return_to referrer" do
+    before { enable_module_for(user, :action_game) }
+
+    it "redirects back to return_to path after save" do
+      patch settings_path(tab: "action_game"), params: {
+        action_game_profile: { ticking_frequency: 5 },
+        return_to: "/actions"
+      }
+      expect(response).to redirect_to("/actions")
+    end
+
+    it "ignores return_to if it points to settings" do
+      patch settings_path(tab: "action_game"), params: {
+        action_game_profile: { ticking_frequency: 5 },
+        return_to: "/settings?tab=general"
+      }
+      expect(response).to redirect_to(settings_path(tab: "action_game"))
+    end
+
+    it "ignores external return_to URLs" do
+      patch settings_path(tab: "action_game"), params: {
+        action_game_profile: { ticking_frequency: 5 },
+        return_to: "https://evil.com"
+      }
+      expect(response).to redirect_to(settings_path(tab: "action_game"))
+    end
+  end
+
   describe "PATCH /settings (promise_tracker tab)" do
     before { enable_module_for(user, :promise_tracker) }
 

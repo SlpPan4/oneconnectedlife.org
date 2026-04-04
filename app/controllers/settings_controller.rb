@@ -3,6 +3,7 @@ class SettingsController < ApplicationController
 
   def show
     @tab = resolve_tab
+    @return_to = params[:return_to] || external_referrer
     load_tab_data
   end
 
@@ -61,7 +62,7 @@ class SettingsController < ApplicationController
 
   def update_general
     if Current.user.update(general_params)
-      redirect_to settings_path(tab: "general"), notice: "Settings updated."
+      redirect_after_save("general", "Settings updated.")
     else
       @tab = "general"
       render :show, status: :unprocessable_content
@@ -71,7 +72,7 @@ class SettingsController < ApplicationController
   def update_profile
     if Current.user.update(profile_params)
       update_widgets if params[:widgets].present?
-      redirect_to settings_path(tab: "profile"), notice: "Profile updated."
+      redirect_after_save("profile", "Profile updated.")
     else
       @tab = "profile"
       load_tab_data
@@ -93,7 +94,7 @@ class SettingsController < ApplicationController
 
   def update_promise_tracker
     if Current.user.update(promise_tracker_params)
-      redirect_to settings_path(tab: "promise_tracker"), notice: "Promise settings updated."
+      redirect_after_save("promise_tracker", "Promise settings updated.")
     else
       @tab = "promise_tracker"
       render :show, status: :unprocessable_content
@@ -103,7 +104,7 @@ class SettingsController < ApplicationController
   def update_action_game
     @action_game_profile = Current.user.action_game_profile!
     if @action_game_profile.update(action_game_params)
-      redirect_to settings_path(tab: "action_game"), notice: "Action Game settings updated."
+      redirect_after_save("action_game", "Action Game settings updated.")
     else
       @tab = "action_game"
       render :show, status: :unprocessable_content
@@ -113,7 +114,7 @@ class SettingsController < ApplicationController
   def update_connection_games
     @participant = Current.user.participant
     if @participant&.update(connection_games_params)
-      redirect_to settings_path(tab: "connection_games"), notice: "Connection Games settings updated."
+      redirect_after_save("connection_games", "Connection Games settings updated.")
     else
       @tab = "connection_games"
       render :show, status: :unprocessable_content
@@ -122,6 +123,28 @@ class SettingsController < ApplicationController
 
   def update_module_tab
     redirect_to settings_path(tab: @tab), notice: "Settings updated."
+  end
+
+  def redirect_after_save(tab, notice)
+    return_to = params[:return_to].presence
+    if return_to && return_to.start_with?("/") && !return_to.start_with?("/settings")
+      redirect_to return_to, notice: notice
+    else
+      redirect_to settings_path(tab: tab), notice: notice
+    end
+  end
+
+  def external_referrer
+    ref = request.referer.to_s
+    return nil if ref.blank?
+
+    uri = URI.parse(ref)
+    return nil unless uri.host == request.host || uri.host.nil?
+    return nil if uri.path.start_with?("/settings")
+
+    uri.path
+  rescue URI::InvalidURIError
+    nil
   end
 
   def general_params

@@ -1,4 +1,9 @@
 module SettingsHelper
+  def settings_return_to_field
+    return unless @return_to.present?
+    tag.input(type: "hidden", name: "return_to", value: @return_to)
+  end
+
   def settings_module_tabs
     registrations = Current.user.module_registrations.active.index_by(&:module_key)
 

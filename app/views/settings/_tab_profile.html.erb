@@ -1,4 +1,5 @@
 <%= form_with model: Current.user, url: settings_path(tab: "profile"), method: :patch, class: "space-y-6" do |f| %>
+  <%= settings_return_to_field %>
   <div class="flex items-center gap-4 mb-2">
     <%= image_tag Current.user.gravatar_url(size: 128), class: "w-16 h-16 rounded-full", alt: Current.user.display_name %>
     <div>

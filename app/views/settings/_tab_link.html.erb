@@ -1,5 +1,7 @@
 <li class="flex items-center gap-0.5">
-  <%= link_to settings_path(tab: key),
+  <% tab_params = { tab: key } %>
+  <% tab_params[:return_to] = return_to if defined?(return_to) && return_to.present? %>
+  <%= link_to settings_path(tab_params),
         class: "flex-1 min-w-0 px-3 py-2 text-sm rounded-lg truncate transition-colors #{active ? 'bg-gray-100 text-gray-900 font-medium' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}",
         title: label do %>
     <% if defined?(color) && color %>
