@@ -25,14 +25,20 @@ export default class extends Controller {
   static targets = ["inactiveIcon", "allIcon", "bellsIcon", "offIcon"]
 
   connect() {
+    this.debug = document.querySelector('meta[name="audio-debug"]')?.content === "true"
+    this.activeNodes = 0
+
     if (this.element._audioContext) {
       this.audioContext = this.element._audioContext
       this.buffers = this.element._audioBuffers || {}
+      this.activeNodes = this.element._activeNodes || 0
       this.startedValue = true
       this.soundModeValue = this.element._soundMode || "all"
+      this._log("connect: reusing AudioContext, activeNodes:", this.activeNodes)
     } else {
       this.audioContext = null
       this.buffers = {}
+      this._log("connect: fresh (no AudioContext yet)")
     }
   }
 
@@ -61,9 +67,11 @@ export default class extends Controller {
     const freq = get("ticking_frequency")
     const alerts = get("alerts_volume")
     const tick = get("tick_volume")
+    const old = { freq: this.tickingFrequencyValue, alerts: this.alertsVolumeValue, tick: this.tickVolumeValue }
     if (freq != null) this.tickingFrequencyValue = parseInt(freq)
     if (alerts != null) this.alertsVolumeValue = parseInt(alerts)
     if (tick != null) this.tickVolumeValue = parseInt(tick)
+    this._log("syncSettings:", old, "→", { freq: this.tickingFrequencyValue, alerts: this.alertsVolumeValue, tick: this.tickVolumeValue })
   }
 
   async start() {
@@ -71,6 +79,7 @@ export default class extends Controller {
 
     this.audioContext = new (window.AudioContext || window.webkitAudioContext)()
     await this.audioContext.resume()
+    this._log("start: AudioContext created, state:", this.audioContext.state)
 
     const urls = {
       bell: this.bellUrlValue,
@@ -86,6 +95,7 @@ export default class extends Controller {
         const response = await fetch(url)
         const arrayBuffer = await response.arrayBuffer()
         this.buffers[name] = await this.audioContext.decodeAudioData(arrayBuffer)
+        this._log("start: loaded", name, `(${this.buffers[name].duration.toFixed(2)}s)`)
       } catch (e) {
         console.warn(`Could not load audio: ${name}`, e)
       }
@@ -221,5 +231,21 @@ export default class extends Controller {
     source.connect(gainNode)
     gainNode.connect(this.audioContext.destination)
     source.start(0)
+
+    this.activeNodes++
+    this.element._activeNodes = this.activeNodes
+
+    source.onended = () => {
+      source.disconnect()
+      gainNode.disconnect()
+      this.activeNodes--
+      this.element._activeNodes = this.activeNodes
+    }
+
+    this._log("play:", name, "gain:", (volumePercent / 100).toFixed(2), "activeNodes:", this.activeNodes)
+  }
+
+  _log(...args) {
+    if (this.debug) console.log("[audio]", ...args)
   }
 }

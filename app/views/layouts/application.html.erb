@@ -25,6 +25,7 @@
     <% if authenticated? %>
       <meta name="user-timezone" content="<%= Current.user.timezone %>">
     <% end %>
+    <meta name="audio-debug" content="<%= ENV.fetch('AUDIO_DEBUG', 'false') %>">
     <%= javascript_importmap_tags %>
   </head>
 
