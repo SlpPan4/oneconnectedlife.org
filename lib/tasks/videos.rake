@@ -81,6 +81,52 @@ namespace :videos do
     puts "URL: #{video.youtube_url}"
     puts "App: /videos/#{video.id}"
   end
+
+  desc "Process recent Zoom recordings: download → upload to YouTube → summarize. Usage: rake videos:process_zoom LIMIT=5 [MIN_DURATION=10]"
+  task process_zoom: :environment do
+    limit = ENV.fetch("LIMIT", "5").to_i
+    min_duration = ENV.fetch("MIN_DURATION", "10").to_i
+
+    client = ZoomClient.new
+    result = client.list_recordings(from: 3.months.ago.to_date, to: Date.current)
+    meetings = result["meetings"] || []
+
+    # Filter out short recordings and already-processed ones
+    candidates = meetings.select { |m| m["duration"].to_i >= min_duration }
+    puts "Found #{meetings.count} Zoom recordings, #{candidates.count} are #{min_duration}+ minutes"
+
+    # Check which are already in the DB (by start_time match via recorded_on + title)
+    processed_youtube_ids = Video.where.not(zoom_meeting_id: nil).pluck(:zoom_meeting_id).to_set
+
+    candidates = candidates.reject do |m|
+      uuid = m["uuid"]
+      # Check by UUID stored as zoom_meeting_id
+      processed_youtube_ids.include?(uuid) || processed_youtube_ids.include?(m["id"].to_s)
+    end
+
+    puts "#{candidates.count} not yet processed"
+    candidates = candidates.first(limit)
+    puts "Processing #{candidates.count} recordings...\n\n"
+
+    candidates.each_with_index do |meeting, i|
+      uuid = meeting["uuid"]
+      puts "=" * 60
+      puts "[#{i + 1}/#{candidates.count}] #{meeting["start_time"]} — #{meeting["topic"]} (#{meeting["duration"]}min)"
+      puts "=" * 60
+
+      begin
+        ZoomToYoutubeJob.perform_now(
+          meeting_id: uuid,
+          recording_data: meeting
+        )
+        puts "Done!\n\n"
+      rescue => e
+        puts "FAILED: #{e.message}\n\n"
+      end
+    end
+
+    puts "Finished processing #{candidates.count} recordings"
+  end
 end
 
 def fetch_youtube_title(youtube_id)

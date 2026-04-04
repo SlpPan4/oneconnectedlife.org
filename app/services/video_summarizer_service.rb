@@ -20,12 +20,22 @@ class VideoSummarizerService
 
     result = summarize(transcript)
 
-    @video.update!(
+    attrs = {
       tldr: result[:tldr],
       summary: result[:summary],
       chapters: result[:chapters],
       status: "published"
-    )
+    }
+
+    # Update title if current one is a generic Zoom title
+    if result[:title].present? && generic_title?(@video.title)
+      attrs[:title] = result[:title]
+    end
+
+    @video.update!(attrs)
+
+    # Link participants extracted from the transcript
+    link_participants(result[:participants]) if result[:participants].present?
   rescue => e
     @video.update!(status: "error")
     Rails.logger.error("VideoSummarizerService failed for Video##{@video.id}: #{e.message}")
@@ -82,10 +92,19 @@ class VideoSummarizerService
   def summarize(transcript)
     client = Anthropic::Client.new
 
+    recorded_on = @video.recorded_on&.strftime("%a, %b %-d, %Y")
+
     prompt = <<~PROMPT
       You are summarizing a YouTube video transcript. The video title is: "#{@video.title}"
+      #{"The video was recorded on: #{recorded_on}" if recorded_on}
 
       Provide your response in exactly this format (use these exact headers):
+
+      TITLE:
+      [A descriptive title in the format "Date: Participants — topic summary". Example: "Tue, Mar 30, 2026: Mihai & Rob — ensoulment, meditation, education vision". Keep it under 100 characters. Use the recording date if available, otherwise infer from context.]
+
+      PARTICIPANTS:
+      [Comma-separated list of people who are speaking in the video. Only include people who actually speak, not people merely mentioned. Use first names only unless ambiguous.]
 
       TLDR:
       [One sentence summary — what is this video about and why should someone watch it?]
@@ -128,10 +147,35 @@ class VideoSummarizerService
   end
 
   def parse_response(text)
+    title = text[/TITLE:\s*\n(.*?)(?:\n\n|\nPARTICIPANTS:)/m, 1]&.strip
+    participants = text[/PARTICIPANTS:\s*\n(.*?)(?:\n\n|\nTLDR:)/m, 1]&.strip
     tldr = text[/TLDR:\s*\n(.*?)(?:\n\n|\nSUMMARY:)/m, 1]&.strip
     summary = text[/SUMMARY:\s*\n(.*?)(?:\n\nCHAPTERS:)/m, 1]&.strip
     chapters = text[/CHAPTERS:\s*\n(.*)/m, 1]&.strip
 
-    { tldr: tldr, summary: summary, chapters: chapters }
+    { title: title, participants: participants, tldr: tldr, summary: summary, chapters: chapters }
+  end
+
+  def generic_title?(title)
+    title.match?(/OneConnectedLife's (Personal Meeting Room|Zoom Meeting)/i) ||
+      title.match?(/\A\d{4}-\d{2}-\d{2}T/) ||
+      title.match?(/\AZoom (Team )?Meeting\z/i)
+  end
+
+  PARTICIPANT_ALIASES = {
+    "iPhone" => "Adriel",
+    "OneConnectedLife" => "Mihai",
+    "One Connected Life" => "Mihai"
+  }.freeze
+
+  def link_participants(participants_str)
+    names = participants_str.split(",").map(&:strip).reject(&:blank?)
+    names = names.map { |name| PARTICIPANT_ALIASES[name] || name }.uniq
+    names.each do |name|
+      participant = Participant.find_or_create_by!(name: name)
+      VideoParticipant.find_or_create_by!(video: @video, participant: participant)
+    rescue ActiveRecord::RecordInvalid
+      # Skip duplicates
+    end
   end
 end

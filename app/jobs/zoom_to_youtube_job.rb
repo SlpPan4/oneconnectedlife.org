@@ -77,6 +77,7 @@ class ZoomToYoutubeJob < ApplicationJob
       chat_transcript: chat_transcript,
       zoom_meeting_id: meeting_id,
       recorded_on: parse_date(start_time),
+      uploader: User.find_by(email_address: "one.connected.life@gmail.com"),
       status: "draft"
     )
     video.save!
@@ -122,8 +123,10 @@ class ZoomToYoutubeJob < ApplicationJob
     lines.join("\n")
   end
 
+  PARTICIPANT_ALIASES = VideoSummarizerService::PARTICIPANT_ALIASES
+
   def link_participants(video, participant_names)
-    participant_names.each do |name|
+    participant_names.map { |name| PARTICIPANT_ALIASES[name] || name }.uniq.each do |name|
       participant = Participant.find_or_create_by!(name: name)
       VideoParticipant.find_or_create_by!(video: video, participant: participant)
     end

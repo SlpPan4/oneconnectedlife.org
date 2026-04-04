@@ -18,19 +18,21 @@ class ZoomClient
   end
 
   def get_meeting_recordings(meeting_id)
-    get("/meetings/#{meeting_id}/recordings")
+    encoded_id = meeting_id.to_s.include?("=") ? CGI.escape(CGI.escape(meeting_id)) : meeting_id
+    get("/meetings/#{encoded_id}/recordings")
   end
 
   def download_file(download_url)
     uri = URI(download_url)
-    uri.query = [ uri.query, "access_token=#{access_token}" ].compact.join("&")
+    uri.query = [uri.query, "access_token=#{access_token}"].compact.join("&")
 
     response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
       http.request(Net::HTTP::Get.new(uri))
     end
 
     if response.is_a?(Net::HTTPRedirection)
-      download_file(response["Location"])
+      # Follow redirect WITHOUT appending access_token — the CDN URL is pre-signed
+      follow_redirect(response["Location"])
     elsif response.is_a?(Net::HTTPSuccess)
       response.body
     else
@@ -49,6 +51,21 @@ class ZoomClient
   end
 
   private
+
+  def follow_redirect(url)
+    uri = URI(url)
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
+      http.request(Net::HTTP::Get.new(uri))
+    end
+
+    if response.is_a?(Net::HTTPRedirection)
+      follow_redirect(response["Location"])
+    elsif response.is_a?(Net::HTTPSuccess)
+      response.body
+    else
+      raise Error, "Download failed after redirect: #{response.code} #{response.message}"
+    end
+  end
 
   def fetch_access_token
     uri = URI(TOKEN_URL)
