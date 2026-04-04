@@ -110,10 +110,16 @@
     <% else %>
       <%# Commit form (no aktion yet) %>
       <div class="bg-white rounded-lg border border-gray-200 p-6">
-        <% if @profile.expert? %>
-          <p class="text-sm text-gray-500 mb-3">Committing for <strong><%= @current_timeslot.in_time_zone(Current.user.timezone).strftime("%-l:%M %p") %></strong></p>
-        <% end %>
         <%= form_with url: aktions_path, method: :post, class: "space-y-3", data: { turbo_frame: "_top" } do |f| %>
+          <div class="flex items-center justify-between">
+            <% if @profile.expert? %>
+              <p class="text-sm text-gray-500">Committing for <strong><%= @current_timeslot.in_time_zone(Current.user.timezone).strftime("%-l:%M %p") %></strong></p>
+            <% end %>
+            <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer bg-amber-50 rounded-lg px-3 py-2">
+              <%= check_box_tag "aktion[choice_confirmed]", "1", false, required: true, class: "rounded" %>
+              <span>I freely choose to play TAG. <span class="text-xs text-gray-400 italic">One cannot play who must play.</span></span>
+            </label>
+          </div>
           <div>
             <%= f.text_field :verb_name, name: "aktion[verb_name]", value: @continue ? @last_aktion.verb&.display_name : nil, placeholder: "What should I be doing? (e.g., Programming, Writing...)", class: "w-full rounded-lg border border-gray-300 px-4 py-3 text-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500", autofocus: true, list: "verb-list" %>
             <datalist id="verb-list">
@@ -126,15 +132,11 @@
             <%= f.text_field :focus, name: "aktion[focus]", value: @continue ? @last_aktion.focus : nil, placeholder: "Specific focus (e.g., Fix the auth crash)", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300", required: true %>
             <%= f.submit "Commit", class: "bg-red-600 text-white px-8 py-2 rounded-lg hover:bg-red-700 cursor-pointer font-bold text-lg" %>
           </div>
-          <div class="flex items-center justify-between">
-            <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer bg-amber-50 rounded-lg px-3 py-2">
-              <%= check_box_tag "aktion[choice_confirmed]", "1", false, required: true, class: "rounded" %>
-              <span>I freely choose to play TAG. <span class="text-xs text-gray-400 italic">One cannot play who must play.</span></span>
-            </label>
-            <% if @last_aktion %>
-              <%= link_to "Continue: #{@last_aktion.focus}", actions_root_path(continue: 1), class: "text-xs text-gray-400 hover:text-gray-600 ml-2 shrink-0" %>
-            <% end %>
-          </div>
+          <% if @last_aktion %>
+            <div class="flex justify-end">
+              <%= link_to "Continue: #{@last_aktion.focus}", actions_root_path(continue: 1), class: "text-xs text-gray-400 hover:text-gray-600" %>
+            </div>
+          <% end %>
         <% end %>
       </div>
     <% end %>
