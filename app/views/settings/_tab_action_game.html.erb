@@ -1,6 +1,6 @@
 <% profile = @action_game_profile || Current.user.action_game_profile! %>
 
-<%= form_with model: profile, url: settings_path(tab: "action_game"), method: :patch, class: "space-y-4", data: { controller: "settings-sync" } do |f| %>
+<%= form_with model: profile, url: settings_path(tab: "action_game"), method: :patch, class: "space-y-4", data: { controller: "settings-sync", action: "submit->settings-sync#save" } do |f| %>
   <%= settings_return_to_field %>
   <div>
     <%= f.label :integrity_level, "Integrity level", class: "block text-sm font-medium text-gray-700 mb-1" %>
