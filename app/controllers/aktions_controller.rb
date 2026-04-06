@@ -6,9 +6,13 @@ class AktionsController < ApplicationController
     @aktions = Current.user.aktions.includes(:verb)
 
     # Date filter
+    @profile = Current.user.action_game_profile!
     if params[:date].present?
       @date = Date.parse(params[:date])
       @aktions = @aktions.for_date(@date)
+      timezone = Current.user.timezone
+      @grid = Aktion.todays_grid(timezone, @date)
+      @day_map = Aktion.day_map(Current.user, timezone, @date)
     end
 
     # Verb filter

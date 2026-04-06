@@ -46,7 +46,83 @@
   </div>
 
   <%# ── Table ── %>
-  <% if @aktions.any? %>
+  <% if @grid.present? %>
+    <%# Calendar-style view for a single date %>
+    <% timezone = Current.user.timezone %>
+    <% now_slot = Aktion.current_timeslot %>
+    <% sections = { "Morning" => (12..23), "Afternoon" => (24..35), "Evening" => (36..47), "Night" => (0..11) } %>
+    <% has_night = @grid[0..11].any? { |s| @day_map[s].present? } %>
+
+    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="text-left px-4 py-3 font-medium text-gray-600">Time</th>
+            <th class="text-left px-4 py-3 font-medium text-gray-600">Focus</th>
+            <th class="text-left px-4 py-3 font-medium text-gray-600">Verb</th>
+            <th class="text-left px-4 py-3 font-medium text-gray-600">Flow</th>
+            <th class="text-left px-4 py-3 font-medium text-gray-600">Value</th>
+            <th class="text-left px-4 py-3 font-medium text-gray-600">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% sections.each do |section_name, range| %>
+            <% next if section_name == "Night" && !has_night %>
+            <tr>
+              <td colspan="6" class="px-4 pt-4 pb-1">
+                <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider"><%= section_name %></span>
+              </td>
+            </tr>
+            <% @grid[range].each do |slot| %>
+              <% aktion = @day_map[slot] %>
+              <% is_past = slot < now_slot %>
+              <% if aktion %>
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                  <td class="px-4 py-2 text-gray-600 whitespace-nowrap">
+                    <%= link_to slot.in_time_zone(timezone).strftime("%-l:%M%P"), aktion_path(aktion), class: "hover:text-blue-600" %>
+                  </td>
+                  <td class="px-4 py-2">
+                    <%= link_to aktion.focus, aktion_path(aktion), class: "font-medium text-gray-900 hover:text-blue-600" %>
+                  </td>
+                  <td class="px-4 py-2 text-gray-600"><%= aktion.verb&.display_name %></td>
+                  <td class="px-4 py-2 text-gray-600"><%= aktion.flow_score %></td>
+                  <td class="px-4 py-2 text-gray-600"><%= aktion.value_score %></td>
+                  <td class="px-4 py-2">
+                    <% if aktion.completed %>
+                      <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700">Done</span>
+                    <% else %>
+                      <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Stopped</span>
+                    <% end %>
+                  </td>
+                </tr>
+              <% elsif is_past %>
+                <tr class="border-b border-gray-100">
+                  <td class="px-4 py-2 text-gray-300 whitespace-nowrap">
+                    <%= slot.in_time_zone(timezone).strftime("%-l:%M%P") %>
+                  </td>
+                  <td class="px-4 py-2 text-gray-300" colspan="4">
+                    <% if @profile.expert? %>
+                      <%= link_to "+", actions_root_path(timeslot: slot.iso8601), class: "text-yellow-500 hover:text-yellow-600 font-bold", data: { turbo: false } %>
+                    <% else %>
+                      —
+                    <% end %>
+                  </td>
+                  <td class="px-4 py-2"></td>
+                </tr>
+              <% else %>
+                <tr class="border-b border-gray-100">
+                  <td class="px-4 py-2 text-gray-300 whitespace-nowrap"><%= slot.in_time_zone(timezone).strftime("%-l:%M%P") %></td>
+                  <td class="px-4 py-2 text-gray-200" colspan="4">—</td>
+                  <td class="px-4 py-2"></td>
+                </tr>
+              <% end %>
+            <% end %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% elsif @aktions.any? %>
+    <%# Standard list view (no date filter) %>
     <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
       <table class="w-full text-sm">
         <thead class="bg-gray-50 border-b border-gray-200">
