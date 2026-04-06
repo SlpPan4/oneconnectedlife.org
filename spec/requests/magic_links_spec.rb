@@ -27,27 +27,12 @@ RSpec.describe "Magic Links", type: :request do
       }.not_to have_enqueued_mail(MagicLinkMailer)
     end
 
-    context "with SMS delivery" do
-      let(:user_with_phone) { create(:user, phone_number: "+31612345678") }
-      let(:sms_service) { instance_double(SmsDeliveryService, deliver: true) }
+    it "always sends via email even if delivery_method param is passed" do
+      expect {
+        post magic_links_path, params: { email_address: user.email_address, delivery_method: "sms" }
+      }.to have_enqueued_mail(MagicLinkMailer, :login_link).with(user)
 
-      before do
-        allow(SmsDeliveryService).to receive(:new).and_return(sms_service)
-      end
-
-      it "sends via SMS when delivery_method is sms" do
-        post magic_links_path, params: { email_address: user_with_phone.email_address, delivery_method: "sms" }
-
-        expect(SmsDeliveryService).to have_received(:new).with(hash_including(to: "+31612345678", channel: :sms))
-        expect(response.body).to include("text message")
-      end
-
-      it "sends via WhatsApp when delivery_method is whatsapp" do
-        post magic_links_path, params: { email_address: user_with_phone.email_address, delivery_method: "whatsapp" }
-
-        expect(SmsDeliveryService).to have_received(:new).with(hash_including(to: "+31612345678", channel: :whatsapp))
-        expect(response.body).to include("WhatsApp")
-      end
+      expect(response.body).to include("We sent a login link")
     end
   end
 

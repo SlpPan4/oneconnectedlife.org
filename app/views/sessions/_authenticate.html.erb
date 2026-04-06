@@ -31,14 +31,6 @@
       <div class="relative flex justify-center text-sm"><span class="bg-gray-50 px-2 text-gray-500">Or</span></div>
     </div>
 
-    <% if user&.has_phone_number? %>
-      <div class="flex gap-2">
-        <%= button_to "Email me login link", magic_links_path(email_address: email), class: "flex-1 border border-gray-300 bg-white text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-50 cursor-pointer font-medium text-sm" %>
-        <%= button_to "Send me a text", magic_links_path(email_address: email, delivery_method: "sms"), class: "flex-1 border border-gray-300 bg-white text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-50 cursor-pointer font-medium text-sm" %>
-        <%= button_to "Send via WhatsApp", magic_links_path(email_address: email, delivery_method: "whatsapp"), class: "flex-1 border border-gray-300 bg-white text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-50 cursor-pointer font-medium text-sm" %>
-      </div>
-    <% else %>
-      <%= button_to "Email me login link", magic_links_path(email_address: email), class: "w-full border border-gray-300 bg-white text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-50 cursor-pointer font-medium text-sm" %>
-    <% end %>
+    <%= button_to "Email me login link", magic_links_path(email_address: email), class: "w-full border border-gray-300 bg-white text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-50 cursor-pointer font-medium text-sm" %>
   </div>
 </turbo-frame>

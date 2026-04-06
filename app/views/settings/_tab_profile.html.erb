@@ -24,7 +24,7 @@
   <div>
     <%= f.label :phone_number, "Phone number", class: "block text-sm font-medium text-gray-700 mb-1" %>
     <%= f.telephone_field :phone_number, placeholder: "+31612345678", class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
-    <p class="text-xs text-gray-500 mt-1">International format. Used for login via text message or WhatsApp.</p>
+    <p class="text-xs text-gray-500 mt-1">International format. Used by modules like Welcome and Friends on Call.</p>
   </div>
 
   <% if @available_widgets&.any? %>

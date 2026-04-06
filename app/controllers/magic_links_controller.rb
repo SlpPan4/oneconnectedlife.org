@@ -1,26 +1,17 @@
 class MagicLinksController < ApplicationController
   allow_unauthenticated_access
-  rate_limit to: 5, within: 10.minutes, only: :create, with: -> { render partial: "magic_links/sent", locals: { email: params[:email_address], delivery_method: params[:delivery_method] } }
+  rate_limit to: 5, within: 10.minutes, only: :create, with: -> { render partial: "magic_links/sent", locals: { email: params[:email_address] } }
 
   def create
     user = User.find_by(email_address: params[:email_address])
-    delivery_method = params[:delivery_method] || "email"
 
     if user
       token = user.generate_token_for(:magic_login)
       url = magic_link_url(token)
-
-      case delivery_method
-      when "sms"
-        SmsDeliveryService.new(to: user.phone_number, body: "Sign in to One Connected Life: #{url}", channel: :sms).deliver
-      when "whatsapp"
-        SmsDeliveryService.new(to: user.phone_number, body: "Sign in to One Connected Life: #{url}", channel: :whatsapp).deliver
-      else
-        MagicLinkMailer.login_link(user).deliver_later
-      end
+      MagicLinkMailer.login_link(user).deliver_later
     end
 
-    render partial: "magic_links/sent", locals: { email: params[:email_address], delivery_method: delivery_method }
+    render partial: "magic_links/sent", locals: { email: params[:email_address] }
   end
 
   def show
