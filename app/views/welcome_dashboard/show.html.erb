@@ -33,7 +33,7 @@
           <%= button_to "Send Test Check-in to #{@partnership.partner_for(Current.user).name}",
                 welcome_test_check_in_path,
                 class: "text-sm px-3 py-1.5 bg-amber-100 text-amber-800 rounded hover:bg-amber-200",
-                data: { turbo_confirm: "Send a WhatsApp check-in to #{@partnership.partner_for(Current.user).name} now?" } %>
+                data: { turbo_confirm: "Send a WhatsApp check-in to #{@partnership.partner_for(Current.user).name} (#{@partnership.partner_for(Current.user).phone_number}) now?" } %>
         </div>
       <% else %>
         <div class="flex items-center justify-between">
