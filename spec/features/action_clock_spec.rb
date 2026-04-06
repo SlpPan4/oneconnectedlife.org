@@ -107,6 +107,35 @@ RSpec.describe "Action clock", type: :feature do
     end
   end
 
+  context "past timeslot '+' button navigation (#128)" do
+    before do
+      user.action_game_profile!.update!(integrity_level: "expert")
+      # Create an action 2 hours ago so the sidebar has at least one past slot with "+"
+      create(:aktion, user: user, timeslot: Aktion.current_timeslot - 2.hours)
+    end
+
+    it "navigates to the past-action form when clicking '+' with an active aktion" do
+      # Create a current aktion so the phase tabs (commit/focus) are visible
+      create(:aktion, user: user, timeslot: Aktion.current_timeslot)
+      visit actions_root_path
+
+      # Verify we have an active aktion (Stop Action button present)
+      expect(page).to have_button("Stop Action")
+
+      # Find a "+" link in the sidebar — these only render for experts on empty past slots
+      plus_links = all("a[href*='timeslot=']")
+      expect(plus_links.size).to be > 0, "Expected '+' links in sidebar for expert user"
+
+      href = plus_links.first[:href]
+      visit href
+
+      # Should navigate to the past timeslot commit form
+      expect(page).to have_text("Adding action for")
+      expect(page).to have_button("Add")
+      expect(page).to have_field("aktion[focus]")
+    end
+  end
+
   context "full action cycle (commit → focus → review → relax)" do
     let!(:aktion) { create(:aktion, user: user, timeslot: Aktion.current_timeslot) }
 
