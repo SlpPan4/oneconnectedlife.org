@@ -6,16 +6,24 @@ class WelcomeDashboardController < ApplicationController
 
   def show
     @profile = Current.user.welcome_profile
-    @partnership = Current.user.active_welcome_partnership
+    @teams = Current.user.active_welcome_teams.includes(:members)
+    @my_check_ins = Current.user.welcome_check_ins.recent
+
+    @team_data = @teams.map do |team|
+      teammates = team.active_members.where.not(id: Current.user.id)
+      teammate_check_ins = WelcomeCheckIn.where(user_id: teammates.pluck(:id)).recent
+      stats = WelcomeStatsCalculator.new(Current.user, team).call
+      { team: team, teammates: teammates, teammate_check_ins: teammate_check_ins, stats: stats }
+    end
+
+    # Backward compat: fall back to partnership if no teams
+    @partnership = Current.user.active_welcome_partnership if @teams.empty?
     if @partnership
       @partner = @partnership.partner_for(Current.user)
-      @my_check_ins = Current.user.welcome_check_ins.recent
       @partner_check_ins = @partner.welcome_check_ins.recent
-      @stats = WelcomeStatsCalculator.new(Current.user).call
-    else
-      @my_check_ins = Current.user.welcome_check_ins.recent
-      @partner_check_ins = WelcomeCheckIn.none
+      @legacy_stats = WelcomeStatsCalculator.new(Current.user, nil).call
     end
+
     @upcoming_times = @profile ? WelcomeCheckInScheduler.new(Current.user).upcoming_times : []
   end
 

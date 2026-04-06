@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_06_184910) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_06_204108) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -554,6 +554,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_06_184910) do
     t.index ["user_id"], name: "index_welcome_strategies_on_user_id"
   end
 
+  create_table "welcome_team_memberships", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "role", default: "member", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.integer "welcome_team_id", null: false
+    t.index ["user_id"], name: "index_welcome_team_memberships_on_user_id"
+    t.index ["welcome_team_id", "user_id"], name: "index_welcome_team_memberships_on_welcome_team_id_and_user_id", unique: true
+    t.index ["welcome_team_id"], name: "index_welcome_team_memberships_on_welcome_team_id"
+  end
+
+  create_table "welcome_teams", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "max_size", default: 2, null: false
+    t.string "name", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "updated_at", null: false
+  end
+
   add_foreign_key "action_game_profiles", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
@@ -599,4 +619,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_06_184910) do
   add_foreign_key "welcome_partnerships", "users", column: "partner_id"
   add_foreign_key "welcome_profiles", "users"
   add_foreign_key "welcome_strategies", "users"
+  add_foreign_key "welcome_team_memberships", "users"
+  add_foreign_key "welcome_team_memberships", "welcome_teams"
 end

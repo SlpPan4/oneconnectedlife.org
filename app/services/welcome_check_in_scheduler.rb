@@ -43,7 +43,7 @@ class WelcomeCheckInScheduler
   def eligible?
     return false unless @profile&.active?
     return false unless @user.has_phone_number?
-    return false unless @user.active_welcome_partnership&.active?
+    return false unless @user.active_welcome_teams.exists? || @user.active_welcome_partnership&.active?
 
     true
   end

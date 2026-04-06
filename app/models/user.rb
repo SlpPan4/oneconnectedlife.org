@@ -77,6 +77,8 @@ class User < ApplicationRecord
   has_many :welcome_check_ins, dependent: :destroy
   has_many :welcome_partnerships_as_user, class_name: "WelcomePartnership", foreign_key: :user_id, dependent: :destroy
   has_many :welcome_partnerships_as_partner, class_name: "WelcomePartnership", foreign_key: :partner_id, dependent: :destroy
+  has_many :welcome_team_memberships, dependent: :destroy
+  has_many :welcome_teams, through: :welcome_team_memberships
 
   # Phone verification (shared across modules)
   has_many :phone_verifications, dependent: :destroy
@@ -156,6 +158,11 @@ class User < ApplicationRecord
     WelcomePartnership.active
       .where("user_id = ? OR partner_id = ?", id, id)
       .first
+  end
+
+  def active_welcome_teams
+    welcome_teams.merge(WelcomeTeam.active)
+                 .merge(WelcomeTeamMembership.active)
   end
 
   def enabled_modules

@@ -1,25 +1,22 @@
 class WelcomeStatsCalculator
-  def initialize(user)
+  def initialize(user, team)
     @user = user
-    @partnership = user.active_welcome_partnership
+    @team = team
   end
 
   def call
-    return nil unless @partnership
+    return nil unless @team
 
-    partner = @partnership.partner_for(@user)
     since = 7.days.ago
-
     my_check_ins = @user.welcome_check_ins.where("sent_at > ?", since)
-    partner_check_ins = partner.welcome_check_ins.where("sent_at > ?", since)
+
+    teammate_ids = @team.active_members.pluck(:id)
+    team_check_ins = WelcomeCheckIn.where(user_id: teammate_ids).where("sent_at > ?", since)
 
     my_sent = my_check_ins.count
     my_responded = my_check_ins.responded.count
-    partner_sent = partner_check_ins.count
-    partner_responded = partner_check_ins.responded.count
-
-    total_sent = my_sent + partner_sent
-    total_responded = my_responded + partner_responded
+    total_sent = team_check_ins.count
+    total_responded = team_check_ins.responded.count
 
     {
       avg_score: my_check_ins.responded.average(:score)&.round(1) || "–",

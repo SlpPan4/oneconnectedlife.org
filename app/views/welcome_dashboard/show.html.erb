@@ -14,34 +14,56 @@
     </div>
   <% else %>
 
-    <%# ── Partner status ── %>
-    <div class="bg-white rounded-lg border border-gray-200 p-4">
-      <% if @partnership %>
+    <%# ── Teams ── %>
+    <% if @team_data.any? %>
+      <% @team_data.each do |td| %>
+        <div class="bg-white rounded-lg border border-gray-200 p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Team</p>
+              <p class="font-medium text-gray-900"><%= td[:team].name %></p>
+              <p class="text-xs text-gray-400"><%= td[:teammates].map(&:name).join(", ") %></p>
+            </div>
+            <% if td[:stats] %>
+              <div class="text-right">
+                <p class="text-sm text-gray-500">Team response rate</p>
+                <p class="text-2xl font-bold text-gray-900"><%= td[:stats][:team_response_rate] %>%</p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+    <%# ── Legacy partnership fallback ── %>
+    <% elsif @partnership %>
+      <div class="bg-white rounded-lg border border-gray-200 p-4">
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm text-gray-500">Your partner</p>
-            <p class="font-medium text-gray-900"><%= @partnership.partner_for(Current.user).name %></p>
+            <p class="font-medium text-gray-900"><%= @partner.name %></p>
           </div>
-          <% if @stats %>
+          <% if @legacy_stats %>
             <div class="text-right">
               <p class="text-sm text-gray-500">Team response rate</p>
-              <p class="text-2xl font-bold text-gray-900"><%= @stats[:team_response_rate] %>%</p>
+              <p class="text-2xl font-bold text-gray-900"><%= @legacy_stats[:team_response_rate] %>%</p>
             </div>
           <% end %>
         </div>
         <div class="mt-3 pt-3 border-t border-gray-100">
-          <%= button_to "Send Test Check-in to #{@partnership.partner_for(Current.user).name}",
+          <%= button_to "Send Test Check-in to #{@partner.name}",
                 welcome_test_check_in_path,
                 class: "text-sm px-3 py-1.5 bg-amber-100 text-amber-800 rounded hover:bg-amber-200",
-                data: { turbo_confirm: "Send a WhatsApp check-in to #{@partnership.partner_for(Current.user).name} (#{@partnership.partner_for(Current.user).phone_number}) now?" } %>
+                data: { turbo_confirm: "Send a WhatsApp check-in to #{@partner.name} (#{@partner.phone_number}) now?" } %>
         </div>
-      <% else %>
+      </div>
+    <% else %>
+      <div class="bg-white rounded-lg border border-gray-200 p-4">
         <div class="flex items-center justify-between">
-          <p class="text-gray-600">You need an accountability partner to start.</p>
+          <p class="text-gray-600">You need a team or accountability partner to start.</p>
           <%= link_to "Invite Partner", new_welcome_partnership_path, class: "px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700" %>
         </div>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
 
     <%# ── Upcoming check-ins ── %>
     <% if @upcoming_times.any? %>
@@ -55,63 +77,94 @@
       </div>
     <% end %>
 
-    <%# ── Stats ── %>
-    <% if @stats %>
+    <%# ── Stats (from first team or legacy) ── %>
+    <% stats = @team_data.first&.dig(:stats) || @legacy_stats %>
+    <% if stats %>
       <div class="grid grid-cols-3 gap-4">
         <div class="bg-white rounded-lg border border-gray-200 p-4 text-center">
           <p class="text-sm text-gray-500">Your avg score</p>
-          <p class="text-xl font-bold text-gray-900"><%= @stats[:avg_score] %></p>
+          <p class="text-xl font-bold text-gray-900"><%= stats[:avg_score] %></p>
         </div>
         <div class="bg-white rounded-lg border border-gray-200 p-4 text-center">
           <p class="text-sm text-gray-500">Check-ins (7d)</p>
-          <p class="text-xl font-bold text-gray-900"><%= @stats[:check_in_count] %></p>
+          <p class="text-xl font-bold text-gray-900"><%= stats[:check_in_count] %></p>
         </div>
         <div class="bg-white rounded-lg border border-gray-200 p-4 text-center">
           <p class="text-sm text-gray-500">Your response rate</p>
-          <p class="text-xl font-bold text-gray-900"><%= @stats[:personal_response_rate] %>%</p>
+          <p class="text-xl font-bold text-gray-900"><%= stats[:personal_response_rate] %>%</p>
         </div>
       </div>
     <% end %>
 
-    <%# ── Recent check-ins (two columns) ── %>
+    <%# ── Recent check-ins ── %>
     <div class="flex items-center justify-between">
       <h2 class="text-lg font-semibold text-gray-900">Recent Check-ins</h2>
       <%= link_to "Settings", edit_welcome_profile_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
     </div>
 
-    <div class="grid grid-cols-2 gap-4">
-      <%# ── My check-ins ── %>
-      <div class="space-y-2">
-        <p class="text-sm font-medium text-gray-500">You</p>
-        <% if @my_check_ins.any? %>
-          <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
-            <% @my_check_ins.each do |check_in| %>
-              <%= render "welcome_dashboard/check_in", check_in: check_in %>
+    <% if @team_data.any? %>
+      <%# ── Team-based layout ── %>
+      <% columns = [ { label: "You", check_ins: @my_check_ins } ] %>
+      <% @team_data.each do |td| %>
+        <% td[:teammates].each do |teammate| %>
+          <% columns << { label: teammate.name, check_ins: td[:teammate_check_ins].select { |ci| ci.user_id == teammate.id } } %>
+        <% end %>
+      <% end %>
+
+      <div class="grid grid-cols-<%= [columns.size, 4].min %> gap-4">
+        <% columns.each do |col| %>
+          <div class="space-y-2">
+            <p class="text-sm font-medium text-gray-500"><%= col[:label] %></p>
+            <% if col[:check_ins].any? %>
+              <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
+                <% col[:check_ins].each do |check_in| %>
+                  <%= render "welcome_dashboard/check_in", check_in: check_in %>
+                <% end %>
+              </div>
+            <% else %>
+              <div class="text-center py-8 bg-white rounded-lg border border-gray-200">
+                <p class="text-xs text-gray-400">No check-ins yet.</p>
+              </div>
             <% end %>
-          </div>
-        <% else %>
-          <div class="text-center py-8 bg-white rounded-lg border border-gray-200">
-            <p class="text-xs text-gray-400">No check-ins yet.</p>
           </div>
         <% end %>
       </div>
 
-      <%# ── Partner check-ins ── %>
-      <div class="space-y-2">
-        <p class="text-sm font-medium text-gray-500"><%= @partner&.name || "Partner" %></p>
-        <% if @partner_check_ins.any? %>
-          <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
-            <% @partner_check_ins.each do |check_in| %>
-              <%= render "welcome_dashboard/check_in", check_in: check_in %>
-            <% end %>
-          </div>
-        <% else %>
-          <div class="text-center py-8 bg-white rounded-lg border border-gray-200">
-            <p class="text-xs text-gray-400">No check-ins yet.</p>
-          </div>
-        <% end %>
+    <% else %>
+      <%# ── Legacy two-column layout ── %>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <p class="text-sm font-medium text-gray-500">You</p>
+          <% if @my_check_ins.any? %>
+            <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
+              <% @my_check_ins.each do |check_in| %>
+                <%= render "welcome_dashboard/check_in", check_in: check_in %>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="text-center py-8 bg-white rounded-lg border border-gray-200">
+              <p class="text-xs text-gray-400">No check-ins yet.</p>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-sm font-medium text-gray-500"><%= @partner&.name || "Partner" %></p>
+          <% partner_check_ins = @partner_check_ins || WelcomeCheckIn.none %>
+          <% if partner_check_ins.any? %>
+            <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
+              <% partner_check_ins.each do |check_in| %>
+                <%= render "welcome_dashboard/check_in", check_in: check_in %>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="text-center py-8 bg-white rounded-lg border border-gray-200">
+              <p class="text-xs text-gray-400">No check-ins yet.</p>
+            </div>
+          <% end %>
+        </div>
       </div>
-    </div>
+    <% end %>
 
   <% end %>
 </div>
