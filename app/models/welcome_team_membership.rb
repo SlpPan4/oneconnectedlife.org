@@ -26,13 +26,18 @@ class WelcomeTeamMembership < ApplicationRecord
   belongs_to :user
 
   ROLES = %w[member admin].freeze
-  STATUSES = %w[active removed].freeze
+  STATUSES = %w[pending active removed].freeze
 
   validates :role, inclusion: { in: ROLES }
   validates :status, inclusion: { in: STATUSES }
   validates :user_id, uniqueness: { scope: :welcome_team_id }
 
   scope :active, -> { where(status: "active") }
+  scope :pending, -> { where(status: "pending") }
+
+  def pending?
+    status == "pending"
+  end
 
   def active?
     status == "active"

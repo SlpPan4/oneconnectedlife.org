@@ -30,6 +30,7 @@ class WelcomeDashboardController < ApplicationController
       @partner_check_ins = @partner.welcome_check_ins.recent
     end
 
+    @pending_invitations = Current.user.welcome_team_memberships.pending.includes(:welcome_team)
     @upcoming_times = @profile ? WelcomeCheckInScheduler.new(Current.user).upcoming_times : []
   end
 

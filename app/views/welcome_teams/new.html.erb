@@ -1,0 +1,45 @@
+<% content_for(:title) { "Create Team — Welcome What Is" } %>
+
+<div class="max-w-md mx-auto space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900">Create a Team</h1>
+    <p class="text-sm text-gray-500 mt-1">Invite teammates to do check-ins together. Your team response rate is the only score.</p>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <%= form_with url: welcome_teams_path, method: :post, class: "space-y-4" do |f| %>
+      <div>
+        <%= f.label :emails, "Teammate emails", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.text_area :emails, placeholder: "one@example.com\ntwo@example.com", rows: 3, required: true,
+            class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500 text-sm" %>
+        <p class="mt-1 text-xs text-gray-400">One email per line, or comma-separated. They need OCL accounts.</p>
+      </div>
+
+      <%= f.submit "Create Team", class: "w-full px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 cursor-pointer" %>
+    <% end %>
+  </div>
+
+  <%# Pending team invitations for current user %>
+  <% pending_memberships = Current.user.welcome_team_memberships.pending.includes(:welcome_team) %>
+  <% if pending_memberships.any? %>
+    <div class="bg-white rounded-lg border border-gray-200 p-4 space-y-3">
+      <h2 class="text-sm font-medium text-gray-700">Pending Invitations</h2>
+      <% pending_memberships.each do |m| %>
+        <div class="flex items-center justify-between py-2">
+          <div>
+            <span class="text-sm text-gray-900"><%= m.welcome_team.name %></span>
+            <span class="text-xs text-gray-400 ml-1">(<%= m.welcome_team.active_members.count %> members so far)</span>
+          </div>
+          <div class="flex gap-2">
+            <%= button_to "Accept", accept_welcome_team_path(m.welcome_team), method: :patch,
+                class: "px-3 py-1 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer" %>
+            <%= button_to "Decline", decline_welcome_team_path(m.welcome_team), method: :patch,
+                class: "px-3 py-1 text-sm bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 cursor-pointer" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= link_to "← Back to dashboard", welcome_root_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+</div>

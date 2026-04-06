@@ -161,6 +161,13 @@ Rails.application.routes.draw do
       patch :end_partnership
     end
   end
+  resources :welcome_teams, only: %i[new create], path: "welcome/teams" do
+    member do
+      patch :accept
+      patch :decline
+      patch :leave
+    end
+  end
   get "/welcome/check_in/:token", to: "welcome_check_ins#show", as: :welcome_check_in
   patch "/welcome/check_in/:token", to: "welcome_check_ins#update"
 
