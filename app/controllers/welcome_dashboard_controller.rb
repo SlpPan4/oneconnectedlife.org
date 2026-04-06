@@ -6,11 +6,13 @@ class WelcomeDashboardController < ApplicationController
     @profile = Current.user.welcome_profile
     @partnership = Current.user.active_welcome_partnership
     if @partnership
-      partner = @partnership.partner_for(Current.user)
-      @check_ins = WelcomeCheckIn.where(user: [Current.user, partner]).recent.includes(:user)
+      @partner = @partnership.partner_for(Current.user)
+      @my_check_ins = Current.user.welcome_check_ins.recent
+      @partner_check_ins = @partner.welcome_check_ins.recent
       @stats = WelcomeStatsCalculator.new(Current.user).call
     else
-      @check_ins = Current.user.welcome_check_ins.recent.includes(:user)
+      @my_check_ins = Current.user.welcome_check_ins.recent
+      @partner_check_ins = WelcomeCheckIn.none
     end
   end
 
