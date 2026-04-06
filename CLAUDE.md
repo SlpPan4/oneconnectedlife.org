@@ -1,5 +1,25 @@
 # One Connected Life
 
+## Permissions
+- You have permission to do everything except delete files or destructive git operations.
+- Run any command, read any file, write any file, create directories, install packages — no need to ask.
+- If something seems risky but non-destructive, just do it and tell me what you did.
+
+## Style
+- Be concise. Don't summarize what you just did — I can read diffs and output.
+- Don't ask for permission to read files, grep, glob, or run safe commands.
+- Move fast. Try things. If it fails, fix it.
+- Always create GitHub issues and plan (/plan) before implementing. Never skip process.
+
+## Skills (slash commands)
+Use these instead of improvising workflows. They encode our agreed-upon processes.
+
+- `/bug-report` — Interview about a bug, confirm from code, create a GitHub issue
+- `/bug-fix` — Fix a bug using TDD: failing spec first, then fix, then green, then acceptance
+- `/plan` — Plan a feature or bug fix: create GitHub issue, identify files, get feedback before coding
+- `/decision-support` — Present arguments on both sides, offer an opinion with confidence %
+- `/summarize-youtube` — Fetch and summarize a YouTube video transcript
+
 ## Stack
 - Rails 8.1, Ruby 3.4.4, SQLite
 - Hotwire (Turbo + Stimulus), Tailwind CSS v4, importmap, Propshaft
