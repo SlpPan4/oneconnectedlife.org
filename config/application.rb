@@ -38,5 +38,8 @@ module OneConnectedLife
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    # Disable preload Link headers — they cause browser warnings with Turbo
+    config.action_view.preload_links_header = false
   end
 end
