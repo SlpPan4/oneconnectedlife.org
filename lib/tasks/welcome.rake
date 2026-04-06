@@ -126,4 +126,33 @@ namespace :welcome do
     puts "  Created #{total_created} check-ins across #{dates.size} days"
     puts "Done!"
   end
+
+  desc "Migrate active WelcomePartnerships into WelcomeTeams"
+  task migrate_partnerships: :environment do
+    migrated = 0
+    skipped = 0
+
+    WelcomePartnership.active.find_each do |wp|
+      user = wp.user
+      partner = wp.partner
+      name = [user, partner].map { |u| u.name.split.first }.sort.join("-")
+
+      # Skip if both users already share a team
+      shared_team_ids = user.welcome_teams.pluck(:id) & partner.welcome_teams.pluck(:id)
+      if shared_team_ids.any?
+        puts "  Skip: #{user.name} & #{partner.name} already share team #{shared_team_ids.first}"
+        skipped += 1
+        next
+      end
+
+      team = WelcomeTeam.create!(name: name, max_size: 2, status: "active")
+      team.welcome_team_memberships.create!(user: user, role: "admin", status: "active")
+      team.welcome_team_memberships.create!(user: partner, role: "member", status: "active")
+
+      puts "  Migrated: #{name} (partnership ##{wp.id} → team ##{team.id})"
+      migrated += 1
+    end
+
+    puts "Done! Migrated: #{migrated}, Skipped: #{skipped}"
+  end
 end
