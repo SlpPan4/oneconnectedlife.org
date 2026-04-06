@@ -134,7 +134,10 @@
           </div>
           <% if @last_aktion %>
             <div class="flex justify-end">
-              <%= link_to "Continue: #{@last_aktion.focus}", actions_root_path(continue: 1), class: "text-xs text-gray-400 hover:text-gray-600" %>
+              <a href="#" class="text-xs text-gray-400 hover:text-gray-600"
+                 data-verb="<%= @last_aktion.verb&.display_name %>"
+                 data-focus="<%= @last_aktion.focus %>"
+                 onclick="event.preventDefault(); const f = this.closest('form'); f.querySelector('[name=\'aktion[verb_name]\']').value = this.dataset.verb || ''; f.querySelector('[name=\'aktion[focus]\']').value = this.dataset.focus;">Continue: <%= @last_aktion.focus %></a>
             </div>
           <% end %>
         <% end %>
