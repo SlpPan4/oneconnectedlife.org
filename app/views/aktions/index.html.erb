@@ -1,5 +1,15 @@
 <% content_for(:title) { "Action History — One Connected Life" } %>
 
+<% if @date %>
+  <%= tag.div data: {
+    controller: "hotkey",
+    action: "keydown.t@document->hotkey#today keydown.left@document->hotkey#prev keydown.right@document->hotkey#next",
+    hotkey_today_url_value: actions_history_path(date: Date.current),
+    hotkey_prev_url_value: actions_history_path(date: @date - 1.day),
+    hotkey_next_url_value: actions_history_path(date: @date + 1.day)
+  } %>
+<% end %>
+
 <div class="max-w-6xl mx-auto space-y-4">
   <div class="flex items-center justify-between">
     <div class="flex items-center gap-3">
