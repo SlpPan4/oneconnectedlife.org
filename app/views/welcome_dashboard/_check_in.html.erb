@@ -5,9 +5,12 @@
         <%= check_in.score && check_in.score >= 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
         <%= check_in.score || "–" %>
       </span>
-      <% if check_in.description.present? %>
-        <p class="text-gray-700 text-sm"><%= check_in.description %></p>
-      <% end %>
+      <div>
+        <p class="text-xs font-medium text-gray-500"><%= check_in.user.name %></p>
+        <% if check_in.description.present? %>
+          <p class="text-gray-700 text-sm"><%= check_in.description %></p>
+        <% end %>
+      </div>
     </div>
     <% if check_in.welcomed? %>
       <p class="text-xs text-gray-400">Welcomed</p>
