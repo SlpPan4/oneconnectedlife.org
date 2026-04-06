@@ -29,14 +29,14 @@ class WelcomeDashboardController < ApplicationController
       host: Rails.application.config.action_mailer.default_url_options[:host] || "oneconnectedlife.org"
     )
 
-    SmsDeliveryService.new(
+    msg = SmsDeliveryService.new(
       to: partner.phone_number,
       body: "What feeling is there to welcome now?\n\n#{url}",
       channel: :whatsapp
     ).deliver
 
-    redirect_to welcome_root_path, notice: "Test check-in sent to #{partner.name} via WhatsApp."
+    redirect_to welcome_root_path, notice: "Twilio SID: #{msg.sid} | Status: #{msg.status} | To: #{msg.to} | Error: #{msg.error_code || 'none'}"
   rescue => e
-    redirect_to welcome_root_path, alert: "Failed: #{e.message}"
+    redirect_to welcome_root_path, alert: "Failed: #{e.class}: #{e.message}"
   end
 end
