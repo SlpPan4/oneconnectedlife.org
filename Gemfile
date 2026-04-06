@@ -73,6 +73,9 @@ group :development, :test do
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 
+  # ERB template linting [https://github.com/Shopify/erb_lint]
+  gem "erb_lint", require: false
+
   gem "rspec-rails"
   gem "factory_bot_rails"
   gem "faker"

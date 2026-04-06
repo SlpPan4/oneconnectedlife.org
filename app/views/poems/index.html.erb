@@ -8,7 +8,7 @@
   <div class="mb-6 space-y-3">
     <%= form_with url: poems_path, method: :get, class: "flex gap-3" do |f| %>
       <%= f.search_field :search, value: params[:search], placeholder: "Search poems...", class: "flex-1 rounded-lg border-gray-300 shadow-sm focus:border-violet-500 focus:ring-violet-500 text-sm" %>
-      <% # Preserve active filters %>
+      <%# Preserve active filters %>
       <%= f.hidden_field :tag, value: params[:tag] if params[:tag].present? %>
       <%= f.hidden_field :type, value: params[:type] if params[:type].present? %>
       <%= f.hidden_field :sort, value: params[:sort] if params[:sort].present? %>

@@ -1,0 +1,25 @@
+---
+glob: "app/views/**/*.erb"
+
+linters:
+  SelfClosingTag:
+    enabled: true
+
+  NoJavascriptTagHelper:
+    enabled: true
+
+  ClosingErbTagIndent:
+    enabled: true
+
+  # Disabled — too noisy for existing codebase
+  ExtraNewline:
+    enabled: false
+
+  SpaceAroundErbTag:
+    enabled: false
+
+  RequireInputAutocomplete:
+    enabled: false
+
+  SpaceInHtmlTag:
+    enabled: false
