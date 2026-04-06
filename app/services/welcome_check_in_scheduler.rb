@@ -31,7 +31,7 @@ class WelcomeCheckInScheduler
     sent = today_count
     times = scheduled_times_for_today
 
-    times[sent..].filter_map do |min|
+    (times[sent..] || []).filter_map do |min|
       next if min < current_min
 
       user_time.beginning_of_day + min.minutes
