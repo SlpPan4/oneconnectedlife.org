@@ -4,23 +4,27 @@
   <h1 class="text-2xl font-bold text-gray-900">Modules</h1>
   <p class="text-sm text-gray-500">Click any cell to edit. Changes save automatically.</p>
 
-  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+  <div class="bg-white rounded-lg border border-gray-200 overflow-hidden" data-controller="sortable-table">
     <table class="w-full text-sm">
       <thead class="bg-gray-50 border-b border-gray-200">
         <tr>
+          <th class="text-left px-4 py-3 font-medium text-gray-600 cursor-pointer hover:text-gray-900" data-sortable-table-target="header" data-col="0" data-action="click->sortable-table#sort">Category</th>
           <th class="text-left px-4 py-3 font-medium text-gray-600">Color</th>
-          <th class="text-left px-4 py-3 font-medium text-gray-600">Name</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600 cursor-pointer hover:text-gray-900" data-sortable-table-target="header" data-col="2" data-action="click->sortable-table#sort">Name</th>
           <th class="text-left px-4 py-3 font-medium text-gray-600">Description</th>
-          <th class="text-left px-4 py-3 font-medium text-gray-600">Path</th>
-          <th class="text-left px-4 py-3 font-medium text-gray-600">Visibility</th>
-          <th class="text-left px-4 py-3 font-medium text-gray-600">Access</th>
-          <th class="text-right px-4 py-3 font-medium text-gray-600">Members</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600 cursor-pointer hover:text-gray-900" data-sortable-table-target="header" data-col="4" data-action="click->sortable-table#sort">Path</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600 cursor-pointer hover:text-gray-900" data-sortable-table-target="header" data-col="5" data-action="click->sortable-table#sort">Visibility</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600 cursor-pointer hover:text-gray-900" data-sortable-table-target="header" data-col="6" data-action="click->sortable-table#sort">Access</th>
+          <th class="text-right px-4 py-3 font-medium text-gray-600 cursor-pointer hover:text-gray-900" data-sortable-table-target="header" data-col="7" data-sort-type="number" data-action="click->sortable-table#sort">Members</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody data-sortable-table-target="body">
         <% @modules.each do |mod| %>
           <% url = update_setting_admin_module_path(mod.key) %>
           <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <%# Category — read-only %>
+            <td class="px-4 py-3 text-xs text-gray-500 uppercase"><%= mod.category %></td>
+
             <%# Color — select from palette %>
             <td data-controller="inline-edit"
                 data-inline-edit-url-value="<%= url %>"
@@ -71,7 +75,7 @@
                 data-inline-edit-url-value="<%= url %>"
                 data-inline-edit-field-value="access_type"
                 data-inline-edit-type-value="select"
-                data-inline-edit-options-value='["join","apply","accept","unlock"]'
+                data-inline-edit-options-value='["unavailable","join","apply","accept","unlock"]'
                 data-action="click->inline-edit#edit"
                 class="px-4 py-3">
               <span data-inline-edit-target="display"><%= mod.access_type || "unavailable" %></span>

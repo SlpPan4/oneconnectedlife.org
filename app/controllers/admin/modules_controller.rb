@@ -16,7 +16,9 @@ module Admin
     private
 
     def setting_params
-      params.require(:module_setting).permit(:visibility, :access_type, :name, :description, :color)
+      permitted = params.require(:module_setting).permit(:visibility, :access_type, :name, :description, :color)
+      permitted[:access_type] = nil if permitted[:access_type] == "unavailable"
+      permitted
     end
   end
 end
