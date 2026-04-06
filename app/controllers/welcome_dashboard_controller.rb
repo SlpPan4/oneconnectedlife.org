@@ -9,11 +9,18 @@ class WelcomeDashboardController < ApplicationController
     @teams = Current.user.active_welcome_teams.includes(:members)
     @my_check_ins = Current.user.welcome_check_ins.recent
 
-    @team_data = @teams.map do |team|
-      teammates = team.active_members.where.not(id: Current.user.id)
+    # Selected team (via radio button param, default to first)
+    @selected_team = if params[:team_id].present?
+      @teams.find_by(id: params[:team_id])
+    else
+      @teams.first
+    end
+
+    if @selected_team
+      teammates = @selected_team.active_members.where.not(id: Current.user.id)
       teammate_check_ins = WelcomeCheckIn.where(user_id: teammates.pluck(:id)).recent
-      stats = WelcomeStatsCalculator.new(Current.user, team).call
-      { team: team, teammates: teammates, teammate_check_ins: teammate_check_ins, stats: stats }
+      @stats = WelcomeStatsCalculator.new(Current.user, @selected_team).call
+      @team_data = { team: @selected_team, teammates: teammates, teammate_check_ins: teammate_check_ins }
     end
 
     # Backward compat: fall back to partnership if no teams
@@ -21,7 +28,6 @@ class WelcomeDashboardController < ApplicationController
     if @partnership
       @partner = @partnership.partner_for(Current.user)
       @partner_check_ins = @partner.welcome_check_ins.recent
-      @legacy_stats = WelcomeStatsCalculator.new(Current.user, nil).call
     end
 
     @upcoming_times = @profile ? WelcomeCheckInScheduler.new(Current.user).upcoming_times : []
