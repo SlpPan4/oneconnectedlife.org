@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_04_070022) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_06_140547) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -492,6 +492,55 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_04_070022) do
     t.index ["youtube_id"], name: "index_videos_on_youtube_id", unique: true
   end
 
+  create_table "welcome_check_ins", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.datetime "responded_at"
+    t.integer "score"
+    t.datetime "sent_at", null: false
+    t.string "strategy_shown"
+    t.string "token", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.boolean "welcomed", default: false, null: false
+    t.index ["token"], name: "index_welcome_check_ins_on_token", unique: true
+    t.index ["user_id", "sent_at"], name: "index_welcome_check_ins_on_user_id_and_sent_at"
+    t.index ["user_id"], name: "index_welcome_check_ins_on_user_id"
+  end
+
+  create_table "welcome_partnerships", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "partner_id", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["partner_id"], name: "index_welcome_partnerships_on_partner_id"
+    t.index ["user_id"], name: "index_welcome_partnerships_on_user_id"
+  end
+
+  create_table "welcome_profiles", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.integer "check_ins_per_day", default: 3, null: false
+    t.datetime "created_at", null: false
+    t.string "quiet_end", default: "08:00"
+    t.string "quiet_start", default: "22:00"
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_welcome_profiles_on_user_id", unique: true
+  end
+
+  create_table "welcome_strategies", force: :cascade do |t|
+    t.string "category", null: false
+    t.datetime "created_at", null: false
+    t.string "custom_text"
+    t.integer "position", default: 0, null: false
+    t.string "strategy_key", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id", "strategy_key"], name: "index_welcome_strategies_on_user_id_and_strategy_key", unique: true
+    t.index ["user_id"], name: "index_welcome_strategies_on_user_id"
+  end
+
   add_foreign_key "action_game_profiles", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
@@ -531,4 +580,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_04_070022) do
   add_foreign_key "video_participants", "participants"
   add_foreign_key "video_participants", "videos"
   add_foreign_key "videos", "users", column: "uploader_id"
+  add_foreign_key "welcome_check_ins", "users"
+  add_foreign_key "welcome_partnerships", "users"
+  add_foreign_key "welcome_partnerships", "users", column: "partner_id"
+  add_foreign_key "welcome_profiles", "users"
+  add_foreign_key "welcome_strategies", "users"
 end

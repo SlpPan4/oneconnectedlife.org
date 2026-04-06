@@ -1,0 +1,61 @@
+<div id="strategy-list" class="space-y-6">
+  <%# ── Selected strategies ── %>
+  <% if strategies.any? %>
+    <div class="space-y-2">
+      <h3 class="text-sm font-medium text-gray-700">Selected</h3>
+      <% strategies.each do |strategy| %>
+        <div class="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg">
+          <div>
+            <span class="text-sm text-gray-900"><%= strategy.label %></span>
+            <span class="text-xs text-gray-400 ml-2"><%= strategy.category.humanize %></span>
+          </div>
+          <%= button_to "Remove", welcome_strategy_path(strategy), method: :delete,
+              class: "text-xs text-red-500 hover:text-red-700",
+              form: { data: { turbo_frame: "_top" } } %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# ── Catalog: Solo ── %>
+  <div class="space-y-2">
+    <h3 class="text-sm font-medium text-gray-700">Solo strategies</h3>
+    <div class="flex flex-wrap gap-2">
+      <% selected_keys = strategies.map(&:strategy_key) %>
+      <% catalog[:solo].each do |item| %>
+        <% unless selected_keys.include?(item[:key]) %>
+          <%= button_to item[:label], welcome_strategies_path(strategy_key: item[:key], category: "solo"),
+              method: :post,
+              class: "px-3 py-1 text-sm bg-white border border-gray-300 rounded-full hover:bg-gray-50 cursor-pointer",
+              form: { data: { turbo_frame: "_top" } } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# ── Catalog: Reach out ── %>
+  <div class="space-y-2">
+    <h3 class="text-sm font-medium text-gray-700">Reach-out strategies</h3>
+    <div class="flex flex-wrap gap-2">
+      <% catalog[:reach_out].each do |item| %>
+        <% unless selected_keys.include?(item[:key]) %>
+          <%= button_to item[:label], welcome_strategies_path(strategy_key: item[:key], category: "reach_out"),
+              method: :post,
+              class: "px-3 py-1 text-sm bg-white border border-gray-300 rounded-full hover:bg-gray-50 cursor-pointer",
+              form: { data: { turbo_frame: "_top" } } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# ── Custom strategy ── %>
+  <div class="space-y-2">
+    <h3 class="text-sm font-medium text-gray-700">Add custom strategy</h3>
+    <%= form_with url: welcome_strategies_path, method: :post, class: "flex gap-2" do |f| %>
+      <%= f.text_field :custom_text, placeholder: "Describe your strategy...", class: "flex-1 rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500 text-sm" %>
+      <%= f.hidden_field :category, value: "solo" %>
+      <%= f.hidden_field :strategy_key, value: "" %>
+      <%= f.submit "Add", class: "px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 cursor-pointer text-sm" %>
+    <% end %>
+  </div>
+</div>

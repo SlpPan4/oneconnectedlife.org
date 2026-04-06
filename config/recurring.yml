@@ -18,6 +18,14 @@ challenge_check_in:
   class: ChallengeCheckInJob
   schedule: every day at 9am
 
+welcome_check_in:
+  class: WelcomeCheckInJob
+  schedule: every 30 minutes
+
+welcome_weekly_summary:
+  class: WelcomeWeeklySummaryJob
+  schedule: every Sunday at 10am
+
 production:
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"

@@ -142,6 +142,19 @@ Rails.application.routes.draw do
     end
   end
 
+  # ── Welcome What Is ────────────────────────────────────────────────
+  get "/welcome", to: "welcome_dashboard#show", as: :welcome_root
+  resource :welcome_profile, only: %i[edit update], path: "welcome/profile"
+  resources :welcome_strategies, only: %i[create destroy], path: "welcome/strategies"
+  resources :welcome_partnerships, only: %i[new create], path: "welcome/partner" do
+    member do
+      patch :accept
+      patch :end_partnership
+    end
+  end
+  get "/welcome/check_in/:token", to: "welcome_check_ins#show", as: :welcome_check_in
+  patch "/welcome/check_in/:token", to: "welcome_check_ins#update"
+
   # ── Admin ────────────────────────────────────────────────────────
   namespace :admin do
     get "/", to: "dashboard#show", as: :root

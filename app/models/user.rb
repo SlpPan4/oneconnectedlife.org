@@ -71,6 +71,13 @@ class User < ApplicationRecord
   has_many :friendships, dependent: :destroy
   has_many :friends_reflections, dependent: :destroy
 
+  # Welcome What Is
+  has_one :welcome_profile, dependent: :destroy
+  has_many :welcome_strategies, dependent: :destroy
+  has_many :welcome_check_ins, dependent: :destroy
+  has_many :welcome_partnerships_as_user, class_name: "WelcomePartnership", foreign_key: :user_id, dependent: :destroy
+  has_many :welcome_partnerships_as_partner, class_name: "WelcomePartnership", foreign_key: :partner_id, dependent: :destroy
+
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :phone_number, with: ->(p) { p&.gsub(/\s/, "")&.presence }
   normalizes :timezone, with: ->(tz) {
@@ -134,6 +141,12 @@ class User < ApplicationRecord
 
   def action_game_profile!
     action_game_profile || create_action_game_profile!
+  end
+
+  def active_welcome_partnership
+    WelcomePartnership.active
+      .where("user_id = ? OR partner_id = ?", id, id)
+      .first
   end
 
   def enabled_modules

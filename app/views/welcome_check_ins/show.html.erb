@@ -1,0 +1,71 @@
+<% content_for(:title) { "Welcome What Is" } %>
+
+<div class="min-h-screen flex items-center justify-center bg-gray-50 px-4"
+     data-controller="welcome-check-in"
+     data-welcome-check-in-token-value="<%= @check_in.token %>"
+     data-welcome-check-in-url-value="<%= welcome_check_in_path(token: @check_in.token) %>">
+
+  <% if @completed %>
+    <%# ── Already completed ── %>
+    <div class="text-center space-y-4 max-w-sm">
+      <p class="text-2xl text-gray-700">Already welcomed.</p>
+      <p class="text-sm text-gray-400">You completed this check-in <%= time_ago_in_words(@check_in.responded_at) %> ago.</p>
+    </div>
+  <% else %>
+
+    <%# ── Step 1: Breathe ── %>
+    <div data-welcome-check-in-target="step" data-step="1" class="text-center space-y-8 max-w-sm">
+      <p class="text-2xl text-gray-700 leading-relaxed">Take a breath.<br>Notice what's here.</p>
+      <button data-action="click->welcome-check-in#nextStep"
+              class="px-8 py-4 bg-gray-800 text-white text-lg rounded-2xl hover:bg-gray-700 transition">
+        I'm here
+      </button>
+    </div>
+
+    <%# ── Step 2: Rate ── %>
+    <div data-welcome-check-in-target="step" data-step="2" class="hidden text-center space-y-6 max-w-sm">
+      <p class="text-xl text-gray-700">How are you feeling right now?</p>
+      <p class="text-sm text-gray-400">-10 (awful) to +10 (wonderful)</p>
+      <div class="grid grid-cols-7 gap-2" data-welcome-check-in-target="scoreGrid">
+        <% (-10..10).each do |n| %>
+          <button data-action="click->welcome-check-in#selectScore"
+                  data-score="<%= n %>"
+                  class="w-10 h-10 rounded-full border-2 text-sm font-medium transition
+                    <%= n < 0 ? 'border-red-200 hover:bg-red-100 text-red-700' : n == 0 ? 'border-gray-300 hover:bg-gray-100 text-gray-600' : 'border-green-200 hover:bg-green-100 text-green-700' %>">
+            <%= n > 0 ? "+#{n}" : n %>
+          </button>
+        <% end %>
+      </div>
+    </div>
+
+    <%# ── Step 3: Describe ── %>
+    <div data-welcome-check-in-target="step" data-step="3" class="hidden text-center space-y-6 max-w-sm w-full">
+      <p class="text-xl text-gray-700">What's alive right now?</p>
+      <textarea data-welcome-check-in-target="description"
+                rows="3"
+                placeholder="Whatever comes to mind..."
+                class="w-full rounded-xl border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500 text-base p-4"></textarea>
+      <button data-action="click->welcome-check-in#submitDescription"
+              class="px-8 py-4 bg-gray-800 text-white text-lg rounded-2xl hover:bg-gray-700 transition">
+        Continue
+      </button>
+    </div>
+
+    <%# ── Step 4: Welcome ── %>
+    <div data-welcome-check-in-target="step" data-step="4" class="hidden text-center space-y-8 max-w-sm">
+      <p class="text-2xl text-gray-700 leading-relaxed">Can you welcome<br>this feeling completely?</p>
+      <button data-action="click->welcome-check-in#welcome"
+              class="px-8 py-4 bg-gray-800 text-white text-lg rounded-2xl hover:bg-gray-700 transition">
+        Welcomed
+      </button>
+    </div>
+
+    <%# ── Step 5: Strategy / Done ── %>
+    <div data-welcome-check-in-target="step" data-step="5" class="hidden text-center space-y-6 max-w-sm">
+      <div id="strategy-area" data-welcome-check-in-target="strategyArea"></div>
+      <p class="text-2xl text-gray-700">Thank you.</p>
+      <p class="text-sm text-gray-400">This moment has been welcomed.</p>
+    </div>
+
+  <% end %>
+</div>

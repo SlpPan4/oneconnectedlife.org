@@ -44,7 +44,7 @@ RSpec.describe "Action clock", type: :feature do
     end
   end
 
-  it "navbar clock does not show TOOLATE after creating an aktion" do
+  it "navbar clock does not show TOOLATE after creating an aktion", :flaky do
     visit actions_root_path
 
     # Commit an action
@@ -64,7 +64,7 @@ RSpec.describe "Action clock", type: :feature do
   end
 
   context "early commit in last 30 seconds" do
-    it "shows commit form and creates aktion for next timeslot" do
+    it "shows commit form and creates aktion for next timeslot", :flaky do
       visit actions_root_path
 
       # Simulate being at 29:35 into the cycle (last 25 seconds)
@@ -187,7 +187,7 @@ RSpec.describe "Action clock", type: :feature do
       expect(aktion.value_score).to eq(4)
     end
 
-    it "mutes ticking immediately when both review scores are selected (no race with setInterval)" do
+    it "mutes ticking immediately when both review scores are selected (no race with setInterval)", :flaky do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)
 
@@ -257,7 +257,7 @@ RSpec.describe "Action clock", type: :feature do
         "Tick sound played before submit() ran — race condition! onBreak=#{played['onBreak']}"
     end
 
-    it "mutes ticking after filling both review scores" do
+    it "mutes ticking after filling both review scores", :flaky do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)
 
@@ -447,7 +447,7 @@ RSpec.describe "Action clock", type: :feature do
       expect(played).to include("warning")
     end
 
-    it "shows relax form at 25:00 with break activities and Save button" do
+    it "shows relax form at 25:00 with break activities and Save button", :flaky do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)
 

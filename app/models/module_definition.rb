@@ -179,6 +179,16 @@ class ModuleDefinition
       icon: "flame",
       color: "red-500",
       category: :project
+    },
+    welcome: {
+      name: "Welcome What Is",
+      description: "Gentle check-ins throughout the day. Welcome whatever feeling is here — not fix it, not observe it. A safety net for staying connected to yourself.",
+      path: "/welcome",
+      visibility: :public,
+      access_type: :join,
+      icon: "hand-raised",
+      color: "stone-500",
+      category: :tool
     }
   }.freeze
 
