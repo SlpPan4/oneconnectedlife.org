@@ -6,7 +6,7 @@ POEMS = [
     date_written: Date.new(2021, 4, 28),
     location: "Sunburst Campground, Asheville NC",
     collection_name: "Angels, Earthworms & Guitars",
-    tags: ["education", "children", "soul"],
+    tags: [ "education", "children", "soul" ],
     featured_lines: "We have built a world\nWith schools\nThat teach children\nHow to give up.",
     full_text: <<~POEM.strip
       It's 5:13am and a full moon.
@@ -50,7 +50,7 @@ POEMS = [
     date_written: Date.new(2020, 11, 14),
     location: "Santa Barbara, CA",
     collection_name: "Angels, Earthworms & Guitars",
-    tags: ["education", "soul", "freedom"],
+    tags: [ "education", "soul", "freedom" ],
     featured_lines: "Stop eating asphalt. Let the rat race go.\nThe wilder things will teach you how to flow.",
     epigraph: "Waking alone<br>\nAt the hour when we are trembling with tenderness<br>\nLips that would kiss<br>\nForm prayers to broken stone.",
     epigraph_attribution: "T.S. Eliot",
@@ -81,7 +81,7 @@ POEMS = [
     date_written: Date.new(2020, 10, 20),
     location: "Acadia National Park, ME",
     collection_name: "Angels, Earthworms & Guitars",
-    tags: ["wisdom", "unknowing", "education"],
+    tags: [ "wisdom", "unknowing", "education" ],
     featured_lines: "Here's a practice for living in wisdom's delight:\nFind a difficult question with which you might fight,\nAnd instead of an answer, seek tenderness there.",
     full_text: <<~POEM.strip
       You may <em>think</em> you don't know, but consider there's more,
@@ -142,7 +142,7 @@ POEMS = [
     date_written: Date.new(2021, 6, 11),
     location: "Moosilauke Ravine Lodge, NH",
     collection_name: "Angels, Earthworms & Guitars",
-    tags: ["education", "soul", "community"],
+    tags: [ "education", "soul", "community" ],
     featured_lines: "My soul is peaceful, and my heart's on fire.\nI see the gory problems but do not collapse\nWhat can we do? Reality needs maps.",
     full_text: <<~POEM.strip
       What's beautiful and good and true seems clear,
@@ -188,7 +188,7 @@ POEMS = [
     date_written: Date.new(2020, 11, 26),
     location: "Sycamore Grove Campground, Redding, CA",
     collection_name: "Angels, Earthworms & Guitars",
-    tags: ["joy", "nature", "freedom"],
+    tags: [ "joy", "nature", "freedom" ],
     featured_lines: "I smile a lot these days with no good prompt.\nIt's like I got the answer key to the final exam\nAnd then found out school is cancelled\nAnd I get to go outside and play,\nBut only forever.",
     full_text: <<~POEM.strip
       Slowly, the world is turning on the lights
@@ -223,7 +223,7 @@ POEMS = [
     date_written: Date.new(2020, 11, 24),
     location: "Berkeley, CA",
     collection_name: "Angels, Earthworms & Guitars",
-    tags: ["wisdom", "unknowing", "joy"],
+    tags: [ "wisdom", "unknowing", "joy" ],
     featured_lines: "What if God's name was Mystery?\nWhat would the abbots say?",
     full_text: <<~POEM.strip
       What if God's name was Mystery?
@@ -250,7 +250,7 @@ POEMS = [
 
 POEMS.each do |attrs|
   Poem.find_or_create_by!(title: attrs[:title], poem_type: attrs[:poem_type]) do |p|
-    attrs.each { |k, v| p.send(:"#{k}=", v) unless k.in?([:title, :poem_type]) }
+    attrs.each { |k, v| p.send(:"#{k}=", v) unless k.in?([ :title, :poem_type ]) }
   end
 end
 
