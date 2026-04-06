@@ -1,13 +1,14 @@
 class AktionsController < ApplicationController
   include RequireModule
+  include ActionGameSidebar
   requires_module :action_game
 
   def index
     @aktions = Current.user.aktions.includes(:verb)
 
     # Date filter
-    @profile = Current.user.action_game_profile!
     if params[:date].present?
+      @show_day_sidebar = false
       @date = Date.parse(params[:date])
       @aktions = @aktions.for_date(@date)
       timezone = Current.user.timezone
@@ -43,7 +44,6 @@ class AktionsController < ApplicationController
 
   def show
     @aktion = Current.user.aktions.find(params[:id])
-    @profile = Current.user.action_game_profile!
     @current_timeslot = Aktion.current_timeslot
     @editable = @aktion.timeslot == @current_timeslot || @profile.expert?
   end

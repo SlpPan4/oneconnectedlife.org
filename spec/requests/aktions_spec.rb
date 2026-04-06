@@ -93,7 +93,8 @@ RSpec.describe "Aktions", type: :request do
       create(:aktion, user: user, focus: "Newer", timeslot: Aktion.current_timeslot - 1.hour)
 
       get actions_history_path
-      expect(response.body.index("Newer")).to be < response.body.index("Older")
+      table = response.body[response.body.index("<tbody>")..]
+      expect(table.index("Newer")).to be < table.index("Older")
     end
 
     it "sorts by focus ascending" do
@@ -101,7 +102,8 @@ RSpec.describe "Aktions", type: :request do
       create(:aktion, user: user, focus: "Alpha task", timeslot: Aktion.current_timeslot - 1.hour)
 
       get actions_history_path(sort: "focus", direction: "asc")
-      expect(response.body.index("Alpha task")).to be < response.body.index("Zebra task")
+      table = response.body[response.body.index("<tbody>")..]
+      expect(table.index("Alpha task")).to be < table.index("Zebra task")
     end
 
     it "sorts by flow_score descending" do
@@ -109,7 +111,8 @@ RSpec.describe "Aktions", type: :request do
       create(:aktion, user: user, focus: "High flow", flow_score: 5, timeslot: Aktion.current_timeslot - 1.hour)
 
       get actions_history_path(sort: "flow_score", direction: "desc")
-      expect(response.body.index("High flow")).to be < response.body.index("Low flow")
+      table = response.body[response.body.index("<tbody>")..]
+      expect(table.index("High flow")).to be < table.index("Low flow")
     end
 
     it "filters by date" do
@@ -130,8 +133,9 @@ RSpec.describe "Aktions", type: :request do
       create(:aktion, user: user, focus: "Stopped one", completed: false, timeslot: Aktion.current_timeslot - 30.minutes)
 
       get actions_history_path(status: "completed")
-      expect(response.body).to include("Completed one")
-      expect(response.body).not_to include("Stopped one")
+      table = response.body[response.body.index("<tbody>")..]
+      expect(table).to include("Completed one")
+      expect(table).not_to include("Stopped one")
     end
 
     it "filters by status stopped" do
@@ -139,8 +143,9 @@ RSpec.describe "Aktions", type: :request do
       create(:aktion, user: user, focus: "Stopped one", completed: false, timeslot: Aktion.current_timeslot - 30.minutes)
 
       get actions_history_path(status: "stopped")
-      expect(response.body).not_to include("Completed one")
-      expect(response.body).to include("Stopped one")
+      table = response.body[response.body.index("<tbody>")..]
+      expect(table).not_to include("Completed one")
+      expect(table).to include("Stopped one")
     end
 
     it "filters by verb" do
@@ -150,8 +155,9 @@ RSpec.describe "Aktions", type: :request do
       create(:aktion, user: user, focus: "Write stuff", verb: writing, timeslot: Aktion.current_timeslot - 30.minutes)
 
       get actions_history_path(verb: "Programming")
-      expect(response.body).to include("Code stuff")
-      expect(response.body).not_to include("Write stuff")
+      table = response.body[response.body.index("<tbody>")..]
+      expect(table).to include("Code stuff")
+      expect(table).not_to include("Write stuff")
     end
 
     it "shows empty state when no actions" do

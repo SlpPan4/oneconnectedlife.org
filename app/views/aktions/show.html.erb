@@ -1,6 +1,7 @@
 <% content_for(:title) { "Action — One Connected Life" } %>
 
-<div class="max-w-2xl mx-auto space-y-6">
+<%= render layout: "shared/module_with_sidebar" do %>
+<div class="space-y-6">
   <div class="flex items-center justify-between">
     <%= link_to "Back to Actions", actions_root_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
     <span class="text-xs text-gray-400"><%= @aktion.timeslot.in_time_zone(Current.user.timezone).strftime("%b %d %H:%M") %></span>
@@ -105,3 +106,4 @@
     <% end %>
   <% end %>
 </div>
+<% end %>

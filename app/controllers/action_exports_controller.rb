@@ -1,5 +1,6 @@
 class ActionExportsController < ApplicationController
   include RequireModule
+  include ActionGameSidebar
   requires_module :action_game
 
   def new

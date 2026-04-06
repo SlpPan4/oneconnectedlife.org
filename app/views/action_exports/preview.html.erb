@@ -1,6 +1,7 @@
 <% content_for(:title) { "Export Preview — One Connected Life" } %>
 
-<div class="max-w-2xl mx-auto space-y-6">
+<%= render layout: "shared/module_with_sidebar" do %>
+<div class="space-y-6">
   <div class="bg-white rounded-lg border border-gray-200 p-6">
     <h1 class="text-lg font-semibold text-gray-900 mb-1">Export Preview</h1>
     <p class="text-sm text-gray-500 mb-4"><%= @date.strftime("%A, %B %d, %Y") %> — <%= @aktions.size %> actions</p>
@@ -118,3 +119,4 @@
 
   <%= link_to "← Back to Actions", actions_root_path, class: "text-sm text-gray-400 hover:text-gray-600" %>
 </div>
+<% end %>

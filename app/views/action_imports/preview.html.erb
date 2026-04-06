@@ -1,6 +1,7 @@
 <% content_for(:title) { "Import Preview — One Connected Life" } %>
 
-<div class="max-w-2xl mx-auto space-y-6" data-controller="action-import">
+<%= render layout: "shared/module_with_sidebar" do %>
+<div class="space-y-6" data-controller="action-import">
   <div class="bg-white rounded-lg border border-gray-200 p-6">
     <h1 class="text-lg font-semibold text-gray-900 mb-1">Import Preview</h1>
     <p class="text-sm text-gray-500 mb-4"><%= @date.strftime("%A, %B %d, %Y") %> — <%= @cal_actions.size %> calendar events</p>
@@ -130,3 +131,4 @@
 
   <%= link_to "← Back to Actions", actions_root_path, class: "text-sm text-gray-400 hover:text-gray-600" %>
 </div>
+<% end %>
