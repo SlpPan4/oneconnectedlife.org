@@ -27,6 +27,17 @@ namespace :welcome do
         r.enabled_at = Time.current
       end
 
+      # Ensure phone is verified
+      unless user.phone_verified?
+        user.update!(phone_number: "+1555#{rand(1_000_000..9_999_999)}") unless user.phone_number.present?
+        user.phone_verifications.find_or_create_by!(phone_number: user.phone_number) do |pv|
+          pv.code = "000000"
+          pv.sent_at = Time.current
+          pv.expires_at = 1.year.from_now
+          pv.verified_at = Time.current
+        end
+      end
+
       # Ensure Welcome profile
       user.welcome_profile || user.create_welcome_profile!(
         check_ins_per_day: rand(3..10),
