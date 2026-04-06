@@ -78,6 +78,9 @@ class User < ApplicationRecord
   has_many :welcome_partnerships_as_user, class_name: "WelcomePartnership", foreign_key: :user_id, dependent: :destroy
   has_many :welcome_partnerships_as_partner, class_name: "WelcomePartnership", foreign_key: :partner_id, dependent: :destroy
 
+  # Phone verification (shared across modules)
+  has_many :phone_verifications, dependent: :destroy
+
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :phone_number, with: ->(p) { p&.gsub(/\s/, "")&.presence }
   normalizes :timezone, with: ->(tz) {
@@ -116,6 +119,12 @@ class User < ApplicationRecord
 
   def has_phone_number?
     phone_number.present?
+  end
+
+  def phone_verified?
+    return false unless phone_number.present?
+
+    phone_verifications.verified.where(phone_number: phone_number).exists?
   end
 
   def display_name

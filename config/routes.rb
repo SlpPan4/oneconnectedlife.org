@@ -10,6 +10,14 @@ Rails.application.routes.draw do
   resource :registration, only: %i[new create]
   resources :passwords, param: :token
 
+  # Phone verification
+  resources :phone_verifications, only: %i[new create] do
+    member do
+      get :verify
+      patch :confirm
+    end
+  end
+
   # OAuth
   get "/auth/:provider/callback", to: "oauth_callbacks#create"
   get "/auth/failure", to: "oauth_callbacks#failure"

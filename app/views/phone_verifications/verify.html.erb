@@ -1,0 +1,27 @@
+<% content_for(:title) { "Enter Verification Code — One Connected Life" } %>
+
+<div class="max-w-md mx-auto space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900">Check Your WhatsApp</h1>
+    <p class="text-sm text-gray-600 mt-2">
+      We sent a 6-digit code to <strong><%= @verification.phone_number %></strong>.
+    </p>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <%= form_with url: confirm_phone_verification_path(@verification), method: :patch, class: "space-y-4" do |f| %>
+      <%= hidden_field_tag :return_to, @return_to %>
+      <div>
+        <%= f.label :code, "Verification code", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.text_field :code, placeholder: "123456", required: true, autocomplete: "one-time-code", inputmode: "numeric", maxlength: 6,
+            class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500 text-lg tracking-widest text-center" %>
+      </div>
+
+      <%= f.submit "Verify", class: "w-full px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 cursor-pointer" %>
+    <% end %>
+  </div>
+
+  <div class="text-center">
+    <%= link_to "Use a different number", new_phone_verification_path(return_to: @return_to), class: "text-sm text-gray-500 hover:text-gray-700" %>
+  </div>
+</div>

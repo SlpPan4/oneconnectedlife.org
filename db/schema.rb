@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_06_140547) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_06_184910) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -297,6 +297,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_06_140547) do
     t.index ["user_id"], name: "index_participants_on_user_id"
   end
 
+  create_table "phone_verifications", force: :cascade do |t|
+    t.string "code", null: false
+    t.datetime "created_at", null: false
+    t.datetime "expires_at", null: false
+    t.string "phone_number", null: false
+    t.datetime "sent_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.datetime "verified_at"
+    t.index ["user_id", "phone_number"], name: "index_phone_verifications_on_user_id_and_phone_number"
+    t.index ["user_id"], name: "index_phone_verifications_on_user_id"
+  end
+
   create_table "poems", force: :cascade do |t|
     t.string "collection_name"
     t.datetime "created_at", null: false
@@ -565,6 +578,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_06_140547) do
   add_foreign_key "notifications", "promises"
   add_foreign_key "notifications", "users"
   add_foreign_key "participants", "users"
+  add_foreign_key "phone_verifications", "users"
   add_foreign_key "profile_widgets", "users"
   add_foreign_key "promise_versions", "promises"
   add_foreign_key "promise_versions", "users", column: "actor_id"

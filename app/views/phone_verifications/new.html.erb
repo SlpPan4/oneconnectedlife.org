@@ -1,0 +1,47 @@
+<% content_for(:title) { "Verify Your Phone — One Connected Life" } %>
+
+<div class="max-w-md mx-auto space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900">Connect Your WhatsApp</h1>
+    <p class="text-sm text-gray-600 mt-2">
+      Some modules send you gentle check-ins throughout the day.
+      There's really no way you'd read "how are you feeling right now?" emails,
+      so we use WhatsApp instead.
+    </p>
+    <p class="text-sm text-gray-500 mt-2">
+      Your number is only used for check-ins from modules you join. Nothing else.
+    </p>
+  </div>
+
+  <% if @sandbox %>
+    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 space-y-2">
+      <p class="text-sm font-medium text-amber-800">One-time setup (sandbox mode)</p>
+      <p class="text-sm text-amber-700">
+        Before we can send you messages, open WhatsApp and send this message to
+        <strong>+1 415 523 8886</strong>:
+      </p>
+      <p class="text-sm font-mono bg-amber-100 rounded px-3 py-2 text-amber-900">
+        join <em>your-sandbox-keyword</em>
+      </p>
+      <p class="text-xs text-amber-600">
+        You'll find your exact join phrase in the
+        <a href="https://console.twilio.com/us1/develop/sms/try-it-out/whatsapp-learn" target="_blank" class="underline">Twilio Console</a>.
+        Do this first, then enter your number below.
+      </p>
+    </div>
+  <% end %>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <%= form_with url: phone_verifications_path, method: :post, class: "space-y-4" do |f| %>
+      <%= hidden_field_tag :return_to, @return_to %>
+      <div>
+        <%= f.label :phone_number, "Your WhatsApp number", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.telephone_field :phone_number, value: @phone_number, placeholder: "+31612345678", required: true,
+            class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500 text-sm" %>
+        <p class="mt-1 text-xs text-gray-400">International format, including country code.</p>
+      </div>
+
+      <%= f.submit "Send verification code", class: "w-full px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 cursor-pointer" %>
+    <% end %>
+  </div>
+</div>

@@ -43,6 +43,18 @@
       <% end %>
     </div>
 
+    <%# ── Upcoming check-ins ── %>
+    <% if @upcoming_times.any? %>
+      <div class="bg-white rounded-lg border border-gray-200 p-4">
+        <p class="text-sm text-gray-500 mb-2">Upcoming check-ins today</p>
+        <div class="flex gap-3">
+          <% @upcoming_times.each do |time| %>
+            <span class="text-sm font-medium text-gray-700"><%= time.strftime("%-I:%M %p") %></span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
     <%# ── Stats ── %>
     <% if @stats %>
       <div class="grid grid-cols-3 gap-4">

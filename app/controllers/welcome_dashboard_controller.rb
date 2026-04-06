@@ -1,6 +1,8 @@
 class WelcomeDashboardController < ApplicationController
   include RequireModule
+  include RequireVerifiedPhone
   requires_module :welcome
+  requires_verified_phone
 
   def show
     @profile = Current.user.welcome_profile
@@ -14,6 +16,7 @@ class WelcomeDashboardController < ApplicationController
       @my_check_ins = Current.user.welcome_check_ins.recent
       @partner_check_ins = WelcomeCheckIn.none
     end
+    @upcoming_times = @profile ? WelcomeCheckInScheduler.new(Current.user).upcoming_times : []
   end
 
   def test_check_in
