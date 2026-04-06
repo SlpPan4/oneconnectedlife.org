@@ -79,11 +79,21 @@
   <% if @grid.present? %>
     <% timezone = Current.user.timezone %>
     <% now_slot = Aktion.current_timeslot %>
+    <% display = params[:display] || "summary" %>
     <% columns = [
       { name: "Morning", range: (12..23) },
       { name: "Afternoon", range: (24..35) },
       { name: "Evening", range: (36..47) }
     ] %>
+
+    <%# Display mode selector %>
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-gray-400">Show:</span>
+      <% { "Summary" => "summary", "Flow" => "flow", "Value" => "value" }.each do |label, mode| %>
+        <%= link_to label, actions_history_path(date: params[:date], display: mode, status: params[:status], verb: params[:verb]),
+              class: "text-xs px-3 py-1 rounded-lg #{display == mode ? 'bg-blue-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'}" %>
+      <% end %>
+    </div>
 
     <div class="grid grid-cols-3 gap-3">
       <% columns.each do |col| %>
@@ -95,34 +105,49 @@
             <% @grid[col[:range]].each do |slot| %>
               <% aktion = @day_map[slot] %>
               <% is_past = slot < now_slot %>
-              <% if aktion %>
-                <div class="px-3 py-1.5 hover:bg-gray-50">
-                  <div class="flex items-start gap-2">
+              <div class="px-3 py-1.5 h-12 flex items-start<%= ' hover:bg-gray-50' if aktion %>">
+                <% if aktion %>
+                  <div class="flex items-start gap-2 w-full">
                     <span class="text-[11px] text-gray-400 whitespace-nowrap w-10 shrink-0 pt-0.5"><%= slot.in_time_zone(timezone).strftime("%-l:%M") %></span>
-                    <div class="min-w-0">
-                      <% if aktion.verb %>
-                        <span class="text-[10px] text-gray-400"><%= aktion.verb.display_name %></span>
+                    <div class="min-w-0 flex-1">
+                      <% case display %>
+                      <% when "summary" %>
+                        <% if aktion.verb %>
+                          <span class="text-[10px] text-gray-400"><%= aktion.verb.display_name %></span>
+                        <% end %>
+                        <%= link_to aktion.focus, aktion_path(aktion), class: "block text-xs font-medium text-gray-900 hover:text-blue-600 truncate" %>
+                      <% when "flow" %>
+                        <div class="flex items-baseline gap-1">
+                          <span class="text-[11px] font-bold text-gray-600"><%= aktion.flow_score || "—" %></span>
+                          <%= link_to aktion.focus, aktion_path(aktion), class: "text-xs text-gray-900 hover:text-blue-600 truncate" %>
+                        </div>
+                        <% if aktion.flow_notes.present? %>
+                          <p class="text-[10px] text-gray-400 truncate"><%= aktion.flow_notes %></p>
+                        <% end %>
+                      <% when "value" %>
+                        <div class="flex items-baseline gap-1">
+                          <span class="text-[11px] font-bold text-gray-600"><%= aktion.value_score || "—" %></span>
+                          <%= link_to aktion.focus, aktion_path(aktion), class: "text-xs text-gray-900 hover:text-blue-600 truncate" %>
+                        </div>
+                        <% if aktion.value_notes.present? %>
+                          <p class="text-[10px] text-gray-400 truncate"><%= aktion.value_notes %></p>
+                        <% end %>
                       <% end %>
-                      <%= link_to aktion.focus, aktion_path(aktion), class: "block text-xs font-medium text-gray-900 hover:text-blue-600 truncate" %>
                     </div>
                   </div>
-                </div>
-              <% elsif is_past %>
-                <div class="px-3 py-1.5">
+                <% elsif is_past %>
                   <div class="flex items-start gap-2">
                     <span class="text-[11px] text-gray-300 whitespace-nowrap w-10 shrink-0"><%= slot.in_time_zone(timezone).strftime("%-l:%M") %></span>
                     <% if @profile.expert? %>
                       <%= link_to "+", actions_root_path(timeslot: slot.iso8601), class: "text-[11px] text-yellow-500 hover:text-yellow-600 font-bold", data: { turbo: false } %>
                     <% end %>
                   </div>
-                </div>
-              <% else %>
-                <div class="px-3 py-1.5">
+                <% else %>
                   <div class="flex items-start gap-2">
                     <span class="text-[11px] text-gray-300 whitespace-nowrap w-10 shrink-0"><%= slot.in_time_zone(timezone).strftime("%-l:%M") %></span>
                   </div>
-                </div>
-              <% end %>
+                <% end %>
+              </div>
             <% end %>
           </div>
         </div>
