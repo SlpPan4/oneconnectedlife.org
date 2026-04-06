@@ -8,4 +8,35 @@ class WelcomeDashboardController < ApplicationController
     @check_ins = Current.user.welcome_check_ins.recent.includes(:user)
     @stats = WelcomeStatsCalculator.new(Current.user).call if @partnership
   end
+
+  def test_check_in
+    partnership = Current.user.active_welcome_partnership
+    unless partnership
+      redirect_to welcome_root_path, alert: "No active partnership."
+      return
+    end
+
+    partner = partnership.partner_for(Current.user)
+    unless partner.has_phone_number?
+      redirect_to welcome_root_path, alert: "#{partner.name} has no phone number set."
+      return
+    end
+
+    check_in = partner.welcome_check_ins.create!(sent_at: Time.current)
+
+    url = Rails.application.routes.url_helpers.welcome_check_in_url(
+      token: check_in.token,
+      host: Rails.application.config.action_mailer.default_url_options[:host] || "oneconnectedlife.org"
+    )
+
+    SmsDeliveryService.new(
+      to: partner.phone_number,
+      body: "What feeling is there to welcome now?\n\n#{url}",
+      channel: :whatsapp
+    ).deliver
+
+    redirect_to welcome_root_path, notice: "Test check-in sent to #{partner.name} via WhatsApp."
+  rescue => e
+    redirect_to welcome_root_path, alert: "Failed: #{e.message}"
+  end
 end
