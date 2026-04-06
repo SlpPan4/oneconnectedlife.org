@@ -90,6 +90,9 @@ group :development do
 
   # Annotate models with schema info [https://github.com/drwl/annotaterb]
   gem "annotaterb"
+
+  # MCP server for Claude Code production access
+  gem "fast-mcp"
 end
 
 gem "rubocop-rspec", "~> 3.9", groups: [ :development, :test ]

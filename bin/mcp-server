@@ -1,0 +1,129 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# MCP server for Claude Code — read-only production access via Kamal
+# Usage: claude mcp add --transport stdio production -- ruby bin/mcp-server
+
+ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../Gemfile", __dir__)
+require "bundler/setup"
+require "fast_mcp"
+require "open3"
+require "shellwords"
+
+PROJECT_ROOT = File.expand_path("..", __dir__)
+KAMAL = File.join(PROJECT_ROOT, "bin", "kamal")
+KAMAL_TIMEOUT = 30
+
+def kamal_exec(command, timeout: KAMAL_TIMEOUT)
+  full_cmd = "#{KAMAL} app exec '#{command}'"
+  stdout, stderr, status = Open3.capture3(full_cmd, chdir: PROJECT_ROOT)
+  raise "Kamal failed (exit #{status.exitstatus}): #{stderr.strip}" unless status.success?
+  # Kamal prefixes output with host info — strip lines before actual output
+  stdout
+end
+
+# --- Tools ---
+
+class ProductionDbQuery < FastMcp::Tool
+  tool_name "production_db_query"
+  description "Run a read-only SQL query against the production SQLite database. ~5s SSH overhead per call."
+
+  arguments do
+    required(:query).filled(:string).description("SQL SELECT query to execute")
+  end
+
+  ALLOWED_PREFIXES = /\A\s*(SELECT|PRAGMA|EXPLAIN|WITH)\b/i
+  BLOCKED_KEYWORDS = %w[INSERT UPDATE DELETE DROP ALTER CREATE REPLACE ATTACH DETACH REINDEX VACUUM].freeze
+
+  def call(query:)
+    normalized = query.strip.gsub(/;+\s*$/, "")
+
+    unless normalized.match?(ALLOWED_PREFIXES)
+      return "ERROR: Only SELECT, PRAGMA, EXPLAIN, and WITH queries are allowed."
+    end
+
+    BLOCKED_KEYWORDS.each do |kw|
+      if normalized.match?(/\b#{kw}\b/i)
+        return "ERROR: Query contains forbidden keyword '#{kw}'. Read-only queries only."
+      end
+    end
+
+    escaped = normalized.gsub("'", "'\\\\''")
+    sql_cmd = "sqlite3 -header -column /rails/storage/production.sqlite3 'PRAGMA query_only = ON; #{escaped};'"
+    kamal_exec(sql_cmd)
+  end
+end
+
+class ProductionRailsRunner < FastMcp::Tool
+  tool_name "production_rails_runner"
+  description "Run a read-only Ruby expression in the production Rails environment. ~5s SSH overhead per call."
+
+  arguments do
+    required(:expression).filled(:string).description("Ruby expression to evaluate (read-only — no writes, no shell commands)")
+  end
+
+  BLOCKED_PATTERNS = %w[
+    destroy destroy_all delete delete_all update update_all update!
+    create create! save save! insert insert_all upsert upsert_all
+    execute drop truncate migrate
+    system exec ` spawn fork Open3 IO.popen Kernel.system
+    File.write File.delete FileUtils
+    remove_column add_column rename_column
+  ].freeze
+
+  def call(expression:)
+    BLOCKED_PATTERNS.each do |pattern|
+      if expression.include?(pattern)
+        return "ERROR: Expression contains forbidden pattern '#{pattern}'. Read-only only."
+      end
+    end
+
+    escaped = expression.gsub("'", "'\\\\''")
+    kamal_exec("bin/rails runner 'puts(#{escaped})'")
+  end
+end
+
+class ProductionLogs < FastMcp::Tool
+  tool_name "production_logs"
+  description "Tail recent production logs. ~5s SSH overhead."
+
+  arguments do
+    optional(:lines).filled(:integer).description("Number of recent log lines (default 100, max 500)")
+    optional(:grep).filled(:string).description("Optional pattern to filter log lines")
+  end
+
+  def call(lines: 100, grep: nil)
+    n = [[lines, 500].min, 1].max
+    cmd = "#{KAMAL} app logs -n #{n}"
+    cmd += " 2>&1 | grep -i #{Shellwords.escape(grep)}" if grep && !grep.empty?
+    stdout, stderr, status = Open3.capture3(cmd, chdir: PROJECT_ROOT)
+    output = stdout.empty? ? stderr : stdout
+    output.empty? ? "(no log lines matched)" : output
+  end
+end
+
+class ProductionRoutes < FastMcp::Tool
+  tool_name "production_routes"
+  description "List Rails routes in production. ~5s SSH overhead."
+
+  arguments do
+    optional(:grep).filled(:string).description("Optional pattern to filter routes (e.g. 'promises')")
+  end
+
+  def call(grep: nil)
+    output = kamal_exec("bin/rails routes")
+    if grep && !grep.empty?
+      pattern = Regexp.new(Regexp.escape(grep), Regexp::IGNORECASE)
+      filtered = output.lines.select { |l| l.match?(pattern) }
+      return "(no routes matched '#{grep}')" if filtered.empty?
+      output = filtered.join
+    end
+    output
+  end
+end
+
+# --- Server ---
+
+server = FastMcp::Server.new(name: "ocl-production", version: "1.0.0")
+server.register_tools(ProductionDbQuery, ProductionRailsRunner, ProductionLogs, ProductionRoutes)
+server.start
