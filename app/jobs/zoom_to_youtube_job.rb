@@ -98,8 +98,10 @@ class ZoomToYoutubeJob < ApplicationJob
 
   def build_title(topic, start_time, index, total)
     date_str = format_date(start_time)
-    base = topic.present? ? "#{date_str}: #{topic}" : "#{date_str}: Zoom Recording"
-    total > 1 ? "#{base} (Part #{index + 1}/#{total})" : base
+    clean_topic = topic.present? ? topic.gsub(/[<>]/, "-") : nil
+    base = clean_topic.present? ? "#{date_str}: #{clean_topic}" : "#{date_str}: Zoom Recording"
+    title = total > 1 ? "#{base} (Part #{index + 1}/#{total})" : base
+    title.truncate(100)
   end
 
   def format_date(start_time)
