@@ -7,11 +7,35 @@
           <span class="text-xl font-bold text-gray-900 hidden sm:inline">OCL</span>
         <% end %>
         <% if authenticated? %>
+          <%
+            enrolled_modules = Current.user.visible_modules.select(&:has_route?)
+            current_module = ModuleDefinition.for_path(request.path)
+            inside_module = current_module && Current.user.module_enabled?(current_module.key)
+            trigger_label = inside_module ? current_module.name : "Modules"
+            trigger_href = inside_module ? current_module.path : modules_path
+          %>
           <div class="hidden md:flex items-center gap-4">
-            <% Current.user.visible_modules.select(&:has_route?).each do |mod| %>
-              <%= link_to mod.name, mod.path, class: "text-sm text-gray-600 hover:text-gray-900" %>
-            <% end %>
-            <%= link_to "Modules", modules_path, class: "text-sm text-gray-600 hover:text-gray-900" %>
+            <div class="relative group">
+              <%= link_to trigger_href,
+                    id: "modules-trigger",
+                    tabindex: 0,
+                    class: "flex items-center gap-1 text-sm font-medium px-3 py-1.5 rounded-md border border-gray-200 bg-gray-50 text-gray-800 hover:bg-gray-100 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500" do %>
+                <span><%= trigger_label %></span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              <% end %>
+              <div id="modules-dropdown" class="hidden group-hover:block group-focus-within:block absolute left-0 mt-2 w-56 bg-white rounded-lg border border-gray-200 shadow-lg py-2 z-50">
+                <% enrolled_modules.each do |mod| %>
+                  <%= link_to mod.name, mod.path,
+                        class: "block px-4 py-2 text-sm #{mod.key == current_module&.key ? 'text-gray-900 font-medium bg-gray-50' : 'text-gray-700'} hover:bg-gray-50" %>
+                <% end %>
+                <% if enrolled_modules.any? %>
+                  <div class="border-t border-gray-100 mt-1 pt-1"></div>
+                <% end %>
+                <%= link_to "Browse all modules", modules_path, class: "block px-4 py-2 text-sm text-gray-600 hover:bg-gray-50" %>
+              </div>
+            </div>
           </div>
         <% end %>
       </div>

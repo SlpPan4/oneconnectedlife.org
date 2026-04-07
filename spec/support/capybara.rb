@@ -23,6 +23,9 @@ module SystemTestHelpers
     click_button "Continue"
     fill_in "Password", with: "password123"
     click_button "Sign in"
+    # Wait for the post-sign-in navigation to complete before the next visit,
+    # otherwise the session cookie may not be set in time.
+    expect(page).to have_no_field("Password", wait: 5)
   end
 end
 
