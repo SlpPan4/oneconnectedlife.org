@@ -19,7 +19,6 @@ class WelcomeStatsCalculator
     total_responded = team_check_ins.responded.count
 
     {
-      avg_score: my_check_ins.responded.average(:score)&.round(1) || "–",
       check_in_count: my_sent,
       personal_response_rate: my_sent > 0 ? (my_responded * 100.0 / my_sent).round : 0,
       team_response_rate: total_sent > 0 ? (total_responded * 100.0 / total_sent).round : 0

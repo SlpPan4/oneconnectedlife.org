@@ -23,7 +23,6 @@ RSpec.describe WelcomeStatsCalculator, type: :service do
 
       result = described_class.new(user, team).call
 
-      expect(result[:avg_score]).to eq(4.0)
       expect(result[:check_in_count]).to eq(3)
       expect(result[:personal_response_rate]).to eq(67)
     end

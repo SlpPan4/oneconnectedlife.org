@@ -38,7 +38,6 @@ class WelcomeWeeklySummaryJob < ApplicationJob
 
       Your week with #{partner.name}:
       • Team response rate: #{stats[:team_response_rate]}%
-      • Your avg score: #{stats[:avg_score]}
       • Check-ins completed: #{stats[:check_in_count]}
 
       Keep welcoming what is.
