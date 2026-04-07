@@ -108,16 +108,9 @@ gh api graphql -f query="mutation { addSubIssue(input: {issueId: \"$PARENT_ID\",
 
 Commit, push, and move the issue to **Testing** on the [board](https://github.com/users/bluemihai/projects/1). Add the `testing` label.
 
-**MANDATORY: before telling the user it's ready, append a `## How to acceptance test` section to the GitHub issue body** (via `gh issue edit N --body-file -` or similar). This section must contain:
+**MANDATORY: before telling the user it's ready, append a `## How to acceptance test` section to the GitHub issue body** (via `gh issue edit N --body-file -` or similar). The shape of that section depends on the change:
 
-- A numbered list of concrete steps the user can follow weeks later
-- Exact URLs (e.g. `https://oneconnectedlife.org/welcome`, not "the dashboard")
-- Exact button labels / click targets / form values
-- What the user should SEE (expected behavior, exact text, visual change)
-- Any setup required (console commands, time-travel, fixtures, user role)
-- Any known limitations (e.g. "only testable during waking hours")
-
-Example:
+### A. User-visible change (default)
 
 ```markdown
 ## How to acceptance test
@@ -129,11 +122,48 @@ Example:
 5. Refresh the page — the new check-in appears under Today in the teammate's column
 ```
 
-Then present the user with:
-- The GitHub issue link
-- A short pointer to the new section ("Testing instructions are in the issue body under 'How to acceptance test'")
+Be specific: exact URLs, exact button labels, exact expected text/visual changes, any setup commands or known limitations.
 
-Don't close the issue until the user confirms. Specs prove correctness. Acceptance proves it actually feels right.
+### B. Code-only change (audits, refactors, defensive helpers, internal renames)
+
+DO NOT invent fake steps. Be honest:
+
+```markdown
+## How to acceptance test
+
+This is a code-only change with no user-visible behavior to verify.
+- Specs: N new examples in <path>, all green
+- Smoke test: <production console command> → <result>
+- Trust basis: <passing specs, prod smoke, no API change>
+
+Recommend closing on trust unless a regression appears in <related features>.
+```
+
+Then **tell the user up front** "there's nothing for you to verify, want me to close on trust?" — don't make them ask what to test.
+
+### C. Time-delayed change (cron jobs, weekly tasks, expiry timers)
+
+```markdown
+## How to acceptance test
+
+This change only fires on <schedule>. Real-world verification happens at that time.
+- Specs: N examples passing
+- Production smoke: <command> → <result>
+- Real verification: <what should happen on <date/event>>
+
+Recommend closing on trust now; re-open if the scheduled run misbehaves.
+```
+
+Again, tell the user up front this is time-delayed and offer to close on trust.
+
+## After Step 9
+
+Present the user with:
+- The GitHub issue link
+- For type A: a short pointer to the testing section ("Testing instructions are in the issue body")
+- For types B and C: an explicit "nothing behavioral to verify, want me to close on trust?" — don't wait for the user to ask
+
+Don't close the issue until the user confirms. Specs prove correctness. Acceptance proves it actually feels right — but if there's nothing to feel, ask to close on trust instead of fabricating tests.
 
 ## Rules
 - NEVER skip Step 2 (reproducing the bug). A fix for a bug you can't confirm is guesswork.
