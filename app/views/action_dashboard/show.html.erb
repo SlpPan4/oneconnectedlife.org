@@ -178,9 +178,8 @@
           }
         %>
         <%= form_with model: @current_aktion, url: aktion_path(@current_aktion), method: :patch,
-              data: { controller: "autosave", action: "change->autosave#save submit->autosave#saveAndComplete",
-                      autosave_lock_tab_value: "relax",
-                      autosave_complete_event_value: "relax:saved" } do |f| %>
+              data: { controller: "autosave", action: "change->autosave#save",
+                      autosave_lock_tab_value: "relax" } do |f| %>
           <div class="space-y-3">
             <% break_groups.each do |group, activities| %>
               <div>
@@ -196,10 +195,12 @@
               </div>
             <% end %>
           </div>
-          <div class="mt-4 text-center">
-            <%= f.submit "Start Next", class: "bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 cursor-pointer text-sm font-medium" %>
-          </div>
         <% end %>
+        <div class="mt-4 text-center">
+          <%= link_to "Start Next", actions_root_path(timeslot: Aktion.next_timeslot.iso8601),
+                data: { turbo_frame: "_top" },
+                class: "inline-block bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 cursor-pointer text-sm font-medium" %>
+        </div>
       </div>
     <% end %>
   <% end %>

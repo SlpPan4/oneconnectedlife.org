@@ -447,6 +447,25 @@ RSpec.describe "Action clock", type: :feature do
       expect(played).to include("warning")
     end
 
+    it "Start Next on relax form navigates to commit form for the next timeslot (#160)" do
+      visit actions_root_path
+      expect(page).to have_text(aktion.focus)
+
+      simulate_elapsed(25 * 60 + 30)
+      expect(page).to have_css("[data-action-clock-target='relaxForm']", visible: true)
+
+      within("[data-action-clock-target='relaxForm']") do
+        click_link "Start Next"
+      end
+
+      next_slot = Aktion.next_timeslot
+      expect(page).to have_current_path(/timeslot=/)
+      expect(page).to have_text("Adding action for")
+      expect(page).to have_text(next_slot.in_time_zone(user.timezone).strftime("%-l:%M %p"))
+      expect(page).to have_field("aktion[focus]")
+      expect(page).to have_button("Add")
+    end
+
     it "shows relax form at 25:00 with break activities and Save button", :flaky do
       visit actions_root_path
       expect(page).to have_text(aktion.focus)
