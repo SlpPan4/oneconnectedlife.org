@@ -6,19 +6,21 @@ class WelcomeWeeklySummaryJob < ApplicationJob
       [partnership.user, partnership.partner].each do |user|
         next unless user.has_phone_number?
 
-        stats = WelcomeStatsCalculator.new(user).call
-        next unless stats
+        with_user_timezone(user) do
+          stats = WelcomeStatsCalculator.new(user).call
+          next unless stats
 
-        partner = partnership.partner_for(user)
-        message = build_message(user, partner, stats)
+          partner = partnership.partner_for(user)
+          message = build_message(user, partner, stats)
 
-        SmsDeliveryService.new(
-          to: user.phone_number,
-          body: message,
-          channel: :whatsapp
-        ).deliver
+          SmsDeliveryService.new(
+            to: user.phone_number,
+            body: message,
+            channel: :whatsapp
+          ).deliver
 
-        Rails.logger.info("[welcome] Sent weekly summary to #{user.email_address}")
+          Rails.logger.info("[welcome] Sent weekly summary to #{user.email_address}")
+        end
       rescue => e
         Rails.logger.error("[welcome] Failed weekly summary for user #{user.id}: #{e.message}")
       end
