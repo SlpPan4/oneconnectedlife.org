@@ -7,7 +7,10 @@ class WelcomeWeeklySummaryJob < ApplicationJob
         next unless user.has_phone_number?
 
         with_user_timezone(user) do
-          stats = WelcomeStatsCalculator.new(user).call
+          team = user.active_welcome_teams.first
+          next unless team
+
+          stats = WelcomeStatsCalculator.new(user, team).call
           next unless stats
 
           partner = partnership.partner_for(user)
