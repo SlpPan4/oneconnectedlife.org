@@ -34,16 +34,16 @@
             <div class="text-xs text-gray-500 mt-0.5">Last synced <%= time_ago_in_words(connection.last_synced_at) %> ago</div>
           <% end %>
         </div>
-        <%= button_to "Disconnect", google_calendar_connection_path, method: :delete, data: { turbo_confirm: "Disconnect Google Calendar? Your existing OCL Actions calendar events will stay in Google; new Aktions just won't sync until you reconnect." }, class: "text-xs px-3 py-1.5 rounded border border-gray-300 bg-white text-gray-700 hover:bg-gray-50" %>
+        <%= button_to "Disconnect", google_calendar_connection_path, method: :delete, form: { data: { turbo: false } }, data: { turbo_confirm: "Disconnect Google Calendar? Your existing OCL Actions calendar events will stay in Google; new Aktions just won't sync until you reconnect." }, class: "text-xs px-3 py-1.5 rounded border border-gray-300 bg-white text-gray-700 hover:bg-gray-50" %>
       </div>
     </div>
   <% elsif connection&.sync_status == "broken" %>
     <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-gray-800">
       <div class="font-medium text-amber-900">Connection broken</div>
       <div class="text-xs text-gray-600 mt-0.5">Google rejected the stored credentials. Reconnect to resume syncing.</div>
-      <%= button_to "Reconnect Google Calendar", google_calendar_connection_path, method: :post, class: "mt-2 text-xs px-3 py-1.5 rounded bg-blue-600 text-white hover:bg-blue-700" %>
+      <%= button_to "Reconnect Google Calendar", google_calendar_connection_path, method: :post, form: { data: { turbo: false } }, class: "mt-2 text-xs px-3 py-1.5 rounded bg-blue-600 text-white hover:bg-blue-700" %>
     </div>
   <% else %>
-    <%= button_to "Connect Google Calendar", google_calendar_connection_path, method: :post, class: "text-sm px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700" %>
+    <%= button_to "Connect Google Calendar", google_calendar_connection_path, method: :post, form: { data: { turbo: false } }, class: "text-sm px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700" %>
   <% end %>
 </div>
