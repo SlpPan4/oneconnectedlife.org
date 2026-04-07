@@ -151,7 +151,7 @@ class SettingsController < ApplicationController
   end
 
   def general_params
-    params.require(:user).permit(:timezone)
+    params.require(:user).permit(:timezone, :time_format)
   end
 
   def profile_params

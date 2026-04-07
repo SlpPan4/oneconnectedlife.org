@@ -20,6 +20,7 @@
 #  promise_definition             :text
 #  provider                       :string
 #  satisfaction_target            :integer          default(85), not null
+#  time_format                    :string           not null
 #  timezone                       :string           default("UTC"), not null
 #  uid                            :string
 #  created_at                     :datetime         not null
@@ -117,6 +118,51 @@ RSpec.describe User, type: :model do
     it "allows non-blocked email domains" do
       user = build(:user, email_address: "legit@gmail.com")
       expect(user).to be_valid
+    end
+  end
+
+  describe "time_format" do
+    describe ".default_time_format_for_timezone" do
+      it "returns 12h for US timezones" do
+        expect(User.default_time_format_for_timezone("Eastern Time (US & Canada)")).to eq("12h")
+        expect(User.default_time_format_for_timezone("Pacific Time (US & Canada)")).to eq("12h")
+        expect(User.default_time_format_for_timezone("Hawaii")).to eq("12h")
+      end
+
+      it "returns 12h for Australia and New Zealand" do
+        expect(User.default_time_format_for_timezone("Sydney")).to eq("12h")
+        expect(User.default_time_format_for_timezone("Auckland")).to eq("12h")
+      end
+
+      it "returns 24h for European timezones" do
+        expect(User.default_time_format_for_timezone("London")).to eq("24h")
+        expect(User.default_time_format_for_timezone("Amsterdam")).to eq("24h")
+        expect(User.default_time_format_for_timezone("Paris")).to eq("24h")
+      end
+
+      it "returns 24h for UTC and unknown zones" do
+        expect(User.default_time_format_for_timezone("UTC")).to eq("24h")
+        expect(User.default_time_format_for_timezone(nil)).to eq("24h")
+      end
+    end
+
+    it "sets default time_format on create based on timezone" do
+      user = create(:user, timezone: "Sydney", time_format: nil)
+      expect(user.time_format).to eq("12h")
+
+      user = create(:user, timezone: "Amsterdam", time_format: nil)
+      expect(user.time_format).to eq("24h")
+    end
+
+    it "respects an explicitly set time_format on create" do
+      user = create(:user, timezone: "Amsterdam", time_format: "12h")
+      expect(user.time_format).to eq("12h")
+    end
+
+    it "validates inclusion in 12h/24h" do
+      user = build(:user, time_format: "bogus")
+      expect(user).not_to be_valid
+      expect(user.errors[:time_format]).to be_present
     end
   end
 

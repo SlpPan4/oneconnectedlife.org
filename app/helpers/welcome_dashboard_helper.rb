@@ -21,10 +21,6 @@ module WelcomeDashboardHelper
 
   def format_check_in_time(time)
     return nil if time.nil?
-    if time.to_date == Date.current
-      time.strftime("%-l:%M %p")
-    else
-      time.strftime("%b %-d, %-l:%M %p")
-    end
+    user_time(time, with_date: time.to_date != Date.current)
   end
 end

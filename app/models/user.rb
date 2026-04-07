@@ -20,6 +20,7 @@
 #  promise_definition             :text
 #  provider                       :string
 #  satisfaction_target            :integer          default(85), not null
+#  time_format                    :string           not null
 #  timezone                       :string           default("UTC"), not null
 #  uid                            :string
 #  created_at                     :datetime         not null
@@ -92,6 +93,7 @@ class User < ApplicationRecord
   normalizes :handle, with: ->(h) { h.strip.downcase.gsub(/[^a-z0-9-]/, "") }
 
   before_validation :generate_handle, on: :create
+  before_validation :set_default_time_format, on: :create
   after_create :assign_fernando_as_customer
   after_create :send_welcome_email
 
@@ -103,6 +105,24 @@ class User < ApplicationRecord
   validates :phone_number, format: { with: /\A\+\d{10,15}\z/, message: "must be in international format (e.g., +31612345678)" }, allow_blank: true
   validates :end_of_day_hour, inclusion: { in: 17..22 }
   validates :satisfaction_target, inclusion: { in: 50..100 }
+  validates :time_format, inclusion: { in: %w[12h 24h] }
+
+  # Rails timezone names that default to 12-hour clock display.
+  # US, Canada, Mexico (mostly), Australia, NZ, Philippines, Hawaii, Pacific US territories.
+  TWELVE_HOUR_TIMEZONES = (
+    ActiveSupport::TimeZone.us_zones.map(&:name) + [
+      "Atlantic Time (Canada)", "Newfoundland", "Saskatchewan",
+      "Mexico City", "Tijuana", "Mazatlan", "Monterrey", "Chihuahua",
+      "Adelaide", "Brisbane", "Canberra", "Darwin", "Hobart",
+      "Melbourne", "Perth", "Sydney",
+      "Auckland", "Wellington", "Fiji",
+      "Guam", "American Samoa", "Midway Island"
+    ]
+  ).uniq.freeze
+
+  def self.default_time_format_for_timezone(tz_name)
+    TWELVE_HOUR_TIMEZONES.include?(tz_name.to_s) ? "12h" : "24h"
+  end
   validate :email_domain_not_blocked, on: :create
 
   scope :bots, -> { where(bot: true) }
@@ -199,6 +219,10 @@ class User < ApplicationRecord
   end
 
   private
+
+  def set_default_time_format
+    self.time_format ||= self.class.default_time_format_for_timezone(timezone)
+  end
 
   def generate_handle
     return if handle.present?

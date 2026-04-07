@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_07_070337) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_07_080714) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -444,6 +444,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_070337) do
     t.text "promise_definition"
     t.string "provider"
     t.integer "satisfaction_target", default: 85, null: false
+    t.string "time_format", null: false
     t.string "timezone", default: "UTC", null: false
     t.string "uid"
     t.datetime "updated_at", null: false

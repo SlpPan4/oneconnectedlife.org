@@ -96,7 +96,7 @@
         <p class="text-sm text-gray-500 mb-2">Upcoming check-ins today</p>
         <div class="flex gap-3">
           <% @upcoming_times.each do |time| %>
-            <span class="text-sm font-medium text-gray-700"><%= time.strftime("%-I:%M %p") %></span>
+            <span class="text-sm font-medium text-gray-700"><%= user_time(time) %></span>
           <% end %>
         </div>
       </div>

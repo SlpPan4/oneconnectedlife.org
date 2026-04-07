@@ -20,6 +20,7 @@
 #  promise_definition             :text
 #  provider                       :string
 #  satisfaction_target            :integer          default(85), not null
+#  time_format                    :string           not null
 #  timezone                       :string           default("UTC"), not null
 #  uid                            :string
 #  created_at                     :datetime         not null
@@ -44,6 +45,7 @@ FactoryBot.define do
     password { "password123" }
     password_confirmation { "password123" }
     onboarding_completed { true }
+    time_format { "24h" }
 
     trait :admin do
       admin { true }
