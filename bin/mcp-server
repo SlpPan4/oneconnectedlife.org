@@ -15,7 +15,7 @@ KAMAL = File.join(PROJECT_ROOT, "bin", "kamal")
 KAMAL_TIMEOUT = 30
 
 def kamal_exec(command, timeout: KAMAL_TIMEOUT)
-  full_cmd = "#{KAMAL} app exec '#{command}'"
+  full_cmd = "#{KAMAL} app exec #{Shellwords.escape(command)}"
   stdout, stderr, status = Open3.capture3(full_cmd, chdir: PROJECT_ROOT)
   raise "Kamal failed (exit #{status.exitstatus}): #{stderr.strip}" unless status.success?
   # Kamal prefixes output with host info — strip lines before actual output
@@ -48,8 +48,7 @@ class ProductionDbQuery < FastMcp::Tool
       end
     end
 
-    escaped = normalized.gsub("'", "'\\\\''")
-    sql_cmd = "sqlite3 -header -column /rails/storage/production.sqlite3 'PRAGMA query_only = ON; #{escaped};'"
+    sql_cmd = "sqlite3 -header -column /rails/storage/production.sqlite3 'PRAGMA query_only = ON; #{normalized};'"
     kamal_exec(sql_cmd)
   end
 end
@@ -78,8 +77,7 @@ class ProductionRailsRunner < FastMcp::Tool
       end
     end
 
-    escaped = expression.gsub("'", "'\\\\''")
-    kamal_exec("bin/rails runner 'puts(#{escaped})'")
+    kamal_exec("bin/rails runner 'puts(#{expression})'")
   end
 end
 
