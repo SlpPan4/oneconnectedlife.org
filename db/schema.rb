@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_07_081215) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_07_163459) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -213,6 +213,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_081215) do
     t.index ["event_session_id"], name: "index_game_plays_on_event_session_id"
     t.index ["participant_id", "connection_game_id", "event_session_id"], name: "index_game_plays_uniqueness", unique: true
     t.index ["participant_id"], name: "index_game_plays_on_participant_id"
+  end
+
+  create_table "google_calendar_connections", force: :cascade do |t|
+    t.text "access_token"
+    t.text "broken_reason"
+    t.datetime "created_at", null: false
+    t.string "google_calendar_id"
+    t.string "google_email"
+    t.datetime "last_synced_at"
+    t.text "refresh_token"
+    t.string "scopes"
+    t.boolean "sync_enabled", default: true, null: false
+    t.string "sync_status", default: "active", null: false
+    t.datetime "token_expires_at"
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_google_calendar_connections_on_user_id", unique: true
   end
 
   create_table "invitations", force: :cascade do |t|
@@ -594,6 +611,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_081215) do
   add_foreign_key "game_plays", "connection_games"
   add_foreign_key "game_plays", "event_sessions"
   add_foreign_key "game_plays", "participants"
+  add_foreign_key "google_calendar_connections", "users"
   add_foreign_key "invitations", "users", column: "inviter_id"
   add_foreign_key "life_updates", "users"
   add_foreign_key "life_updates", "videos"

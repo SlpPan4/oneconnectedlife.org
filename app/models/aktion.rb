@@ -122,7 +122,7 @@ class Aktion < ApplicationRecord
   CALENDAR_SYNCED_FIELDS = %w[focus verb_id flow_score value_score flow_notes value_notes timeslot].freeze
 
   def calendar_sync_eligible?
-    user&.admin?
+    user&.calendar_sync_active?
   end
 
   def should_enqueue_calendar_update?
@@ -130,7 +130,7 @@ class Aktion < ApplicationRecord
   end
 
   def calendar_delete_eligible?
-    user&.admin? && google_event_id.present?
+    user&.calendar_sync_active? && google_event_id.present?
   end
 
   def enqueue_calendar_sync_on_create
@@ -142,7 +142,7 @@ class Aktion < ApplicationRecord
   end
 
   def enqueue_calendar_delete
-    SyncAktionToCalendarJob.perform_later(id, action: :delete, event_id: google_event_id)
+    SyncAktionToCalendarJob.perform_later(id, action: :delete, event_id: google_event_id, user_id: user_id)
   end
 
   def skip_broadcast?

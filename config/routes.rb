@@ -52,6 +52,11 @@ Rails.application.routes.draw do
   # Settings
   resource :settings, only: %i[show update]
 
+  # Google Calendar OAuth (per-user, separate from sign-in OAuth)
+  resource :google_calendar_connection, only: %i[create destroy] do
+    get :callback, on: :collection
+  end
+
   # ── Promise Tracker ──────────────────────────────────────────────
   get "/promises", to: "promise_dashboard#show", as: :promises_root
 

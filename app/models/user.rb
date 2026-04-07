@@ -51,6 +51,7 @@ class User < ApplicationRecord
   has_many :module_registrations, dependent: :destroy
   has_many :aktions, dependent: :destroy
   has_one :action_game_profile, dependent: :destroy
+  has_one :google_calendar_connection, dependent: :destroy
 
   has_many :customer_relationships_as_customer, class_name: "CustomerRelationship", foreign_key: :customer_id, dependent: :destroy
   has_many :customer_relationships_as_performer, class_name: "CustomerRelationship", foreign_key: :performer_id, dependent: :destroy
@@ -133,6 +134,10 @@ class User < ApplicationRecord
 
   def admin?
     admin
+  end
+
+  def calendar_sync_active?
+    google_calendar_connection&.active? || false
   end
 
   def has_password?

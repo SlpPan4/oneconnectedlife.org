@@ -1,13 +1,23 @@
 class GoogleCalendarService
   CALENDAR_NAME = "Actions"
 
-  def initialize
+  # Factory for per-user (OAuth-connected) calendar sync. Reads credentials
+  # and target calendar id from the user's GoogleCalendarConnection.
+  def self.for_user(user)
+    connection = user&.google_calendar_connection
+    raise ArgumentError, "User has no Google Calendar connection" unless connection
+
+    new(authorization: connection.credentials, calendar_id: connection.google_calendar_id)
+  end
+
+  def initialize(authorization: nil, calendar_id: nil)
     @service = Google::Apis::CalendarV3::CalendarService.new
-    @service.authorization = build_credentials
+    @service.authorization = authorization || build_credentials
+    @explicit_calendar_id = calendar_id
   end
 
   def fetch_actions(date, timezone: "America/Los_Angeles")
-    calendar_id = find_or_create_actions_calendar_id
+    calendar_id = @explicit_calendar_id || find_or_create_actions_calendar_id
 
     start_time = date.in_time_zone(timezone).beginning_of_day.iso8601
     end_time = date.in_time_zone(timezone).end_of_day.iso8601
@@ -24,26 +34,26 @@ class GoogleCalendarService
   end
 
   def create_event(aktion, timezone: "America/Los_Angeles")
-    calendar_id = find_or_create_actions_calendar_id
+    calendar_id = @explicit_calendar_id || find_or_create_actions_calendar_id
 
     event = build_event(aktion, timezone)
     @service.insert_event(calendar_id, event)
   end
 
   def update_event(event_id, aktion, timezone: "America/Los_Angeles")
-    calendar_id = find_or_create_actions_calendar_id
+    calendar_id = @explicit_calendar_id || find_or_create_actions_calendar_id
 
     event = build_event(aktion, timezone)
     @service.update_event(calendar_id, event_id, event)
   end
 
   def delete_event(event_id)
-    calendar_id = find_or_create_actions_calendar_id
+    calendar_id = @explicit_calendar_id || find_or_create_actions_calendar_id
     @service.delete_event(calendar_id, event_id)
   end
 
   def fetch_events_raw(date, timezone: "America/Los_Angeles")
-    calendar_id = find_or_create_actions_calendar_id
+    calendar_id = @explicit_calendar_id || find_or_create_actions_calendar_id
 
     start_time = date.in_time_zone(timezone).beginning_of_day.iso8601
     end_time = date.in_time_zone(timezone).end_of_day.iso8601

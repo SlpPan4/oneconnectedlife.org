@@ -166,29 +166,43 @@ RSpec.describe Aktion, type: :model do
   describe "calendar sync callbacks", :aggregate_failures do
     include ActiveJob::TestHelper
 
-    let(:admin) { create(:user, :admin) }
-    let(:non_admin) { create(:user) }
+    let(:connected_user) do
+      u = create(:user)
+      create(:google_calendar_connection, user: u)
+      u
+    end
+    let(:unconnected_user) { create(:user) }
 
-    it "enqueues an upsert job after creation when user is admin" do
-      admin # force creation outside the expect block (avoid welcome mailer noise)
+    it "enqueues an upsert job after creation when user has an active connection" do
+      connected_user # force creation outside the expect block (avoid welcome mailer noise)
       clear_enqueued_jobs
 
       expect {
-        create(:aktion, user: admin)
+        create(:aktion, user: connected_user)
       }.to have_enqueued_job(SyncAktionToCalendarJob)
     end
 
-    it "does not enqueue when user is not admin" do
-      non_admin
+    it "does not enqueue when user has no connection" do
+      unconnected_user
       clear_enqueued_jobs
 
       expect {
-        create(:aktion, user: non_admin)
+        create(:aktion, user: unconnected_user)
+      }.not_to have_enqueued_job(SyncAktionToCalendarJob)
+    end
+
+    it "does not enqueue when connection is broken" do
+      user = create(:user)
+      create(:google_calendar_connection, :broken, user: user)
+      clear_enqueued_jobs
+
+      expect {
+        create(:aktion, user: user)
       }.not_to have_enqueued_job(SyncAktionToCalendarJob)
     end
 
     it "enqueues an upsert when a synced field changes" do
-      aktion = create(:aktion, user: admin)
+      aktion = create(:aktion, user: connected_user)
       clear_enqueued_jobs
 
       expect {
@@ -197,7 +211,7 @@ RSpec.describe Aktion, type: :model do
     end
 
     it "enqueues an upsert when only flow/value scores change (autosave path)" do
-      aktion = create(:aktion, user: admin)
+      aktion = create(:aktion, user: connected_user)
       clear_enqueued_jobs
 
       expect {
@@ -206,7 +220,7 @@ RSpec.describe Aktion, type: :model do
     end
 
     it "does not enqueue when no synced fields change" do
-      aktion = create(:aktion, user: admin)
+      aktion = create(:aktion, user: connected_user)
       clear_enqueued_jobs
 
       expect {
@@ -215,17 +229,17 @@ RSpec.describe Aktion, type: :model do
     end
 
     it "enqueues a delete after destroy when google_event_id was set" do
-      aktion = create(:aktion, user: admin)
+      aktion = create(:aktion, user: connected_user)
       aktion.update_columns(google_event_id: "evt-123")
       clear_enqueued_jobs
 
       expect {
         aktion.destroy
-      }.to have_enqueued_job(SyncAktionToCalendarJob).with(aktion.id, action: :delete, event_id: "evt-123")
+      }.to have_enqueued_job(SyncAktionToCalendarJob).with(aktion.id, action: :delete, event_id: "evt-123", user_id: connected_user.id)
     end
 
     it "does not enqueue a delete when google_event_id is blank" do
-      aktion = create(:aktion, user: admin)
+      aktion = create(:aktion, user: connected_user)
       clear_enqueued_jobs
 
       expect {
