@@ -77,6 +77,8 @@ Include in the plan how the user will verify the work is done. This could be:
 
 After implementation, the issue moves to **Testing** on the [board](https://github.com/users/bluemihai/projects/1) until the user confirms it works. Only then move to **Done** and close.
 
+**MANDATORY: when the implementation is ready and the issue moves to Testing**, append a `## How to acceptance test` section to the issue body with concrete numbered steps, exact URLs, exact button labels, expected results, and any setup commands. This must be in the issue itself (not just chat) so the user can find it days/weeks later when they come back to verify.
+
 ## Rules
 - Do NOT write or edit any application code
 - Do NOT run tests
