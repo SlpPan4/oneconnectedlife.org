@@ -21,6 +21,15 @@ module WelcomeDashboardHelper
 
   def format_check_in_time(time)
     return nil if time.nil?
-    user_time(time, with_date: time.to_date != Date.current)
+    user_time(time)
+  end
+
+  def check_in_date_label(date)
+    today = Date.current
+    case date
+    when today        then "Today"
+    when today - 1    then "Yesterday"
+    else                   date.strftime("%a, %b %-d")
+    end
   end
 end

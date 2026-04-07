@@ -132,14 +132,19 @@
 
       <div class="grid gap-4" style="grid-template-columns: repeat(<%= columns.size %>, minmax(0, 1fr));">
         <% columns.each do |col| %>
-          <div class="space-y-2 min-w-0">
+          <div class="space-y-3 min-w-0">
             <p class="text-sm font-medium text-gray-500"><%= col[:label] %></p>
             <% if col[:check_ins].any? %>
-              <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
-                <% col[:check_ins].each do |check_in| %>
-                  <%= render "welcome_dashboard/check_in", check_in: check_in %>
-                <% end %>
-              </div>
+              <% col[:check_ins].group_by { |ci| ci.sent_at.in_time_zone.to_date }.each do |date, day_check_ins| %>
+                <div class="space-y-1">
+                  <p class="text-xs font-medium text-gray-500 px-1"><%= check_in_date_label(date) %></p>
+                  <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
+                    <% day_check_ins.each do |check_in| %>
+                      <%= render "welcome_dashboard/check_in", check_in: check_in %>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
             <% else %>
               <div class="text-center py-8 bg-white rounded-lg border border-gray-200">
                 <p class="text-xs text-gray-400">No check-ins yet.</p>
@@ -151,37 +156,32 @@
 
     <% else %>
       <%# ── Legacy two-column layout ── %>
+      <% legacy_columns = [
+        { label: "You", check_ins: @my_check_ins },
+        { label: @partner&.name || "Partner", check_ins: @partner_check_ins || WelcomeCheckIn.none }
+      ] %>
       <div class="grid grid-cols-2 gap-4">
-        <div class="space-y-2">
-          <p class="text-sm font-medium text-gray-500">You</p>
-          <% if @my_check_ins.any? %>
-            <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
-              <% @my_check_ins.each do |check_in| %>
-                <%= render "welcome_dashboard/check_in", check_in: check_in %>
+        <% legacy_columns.each do |col| %>
+          <div class="space-y-3">
+            <p class="text-sm font-medium text-gray-500"><%= col[:label] %></p>
+            <% if col[:check_ins].any? %>
+              <% col[:check_ins].group_by { |ci| ci.sent_at.in_time_zone.to_date }.each do |date, day_check_ins| %>
+                <div class="space-y-1">
+                  <p class="text-xs font-medium text-gray-500 px-1"><%= check_in_date_label(date) %></p>
+                  <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
+                    <% day_check_ins.each do |check_in| %>
+                      <%= render "welcome_dashboard/check_in", check_in: check_in %>
+                    <% end %>
+                  </div>
+                </div>
               <% end %>
-            </div>
-          <% else %>
-            <div class="text-center py-8 bg-white rounded-lg border border-gray-200">
-              <p class="text-xs text-gray-400">No check-ins yet.</p>
-            </div>
-          <% end %>
-        </div>
-
-        <div class="space-y-2">
-          <p class="text-sm font-medium text-gray-500"><%= @partner&.name || "Partner" %></p>
-          <% partner_check_ins = @partner_check_ins || WelcomeCheckIn.none %>
-          <% if partner_check_ins.any? %>
-            <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
-              <% partner_check_ins.each do |check_in| %>
-                <%= render "welcome_dashboard/check_in", check_in: check_in %>
-              <% end %>
-            </div>
-          <% else %>
-            <div class="text-center py-8 bg-white rounded-lg border border-gray-200">
-              <p class="text-xs text-gray-400">No check-ins yet.</p>
-            </div>
-          <% end %>
-        </div>
+            <% else %>
+              <div class="text-center py-8 bg-white rounded-lg border border-gray-200">
+                <p class="text-xs text-gray-400">No check-ins yet.</p>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
       </div>
     <% end %>
 
