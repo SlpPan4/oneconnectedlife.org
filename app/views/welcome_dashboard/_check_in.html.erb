@@ -1,30 +1,18 @@
 <% bg_style, text_class = score_badge_style(check_in.score) %>
 
-<div class="p-4 flex items-start justify-between">
-  <div class="space-y-1">
-    <div class="flex items-center gap-2">
-      <span class="inline-flex items-center justify-center min-w-[2.25rem] h-8 px-1.5 rounded-lg text-sm font-bold <%= text_class %>"
-            style="<%= bg_style %>">
-        <%= format_score(check_in.score) %>
-      </span>
-      <% if check_in.description.present? %>
-        <p class="text-gray-700 text-sm"><%= check_in.description %></p>
-      <% end %>
-    </div>
-    <% if check_in.welcomed? %>
-      <p class="text-xs text-gray-400">Welcomed</p>
-    <% elsif check_in.responded_at? %>
-      <p class="text-xs text-gray-400">In progress</p>
-    <% else %>
-      <p class="text-xs text-gray-400">Not responded</p>
+<div class="p-4 space-y-2">
+  <div class="flex items-start gap-2">
+    <span class="inline-flex items-center justify-center min-w-[2.25rem] h-8 px-1.5 rounded-lg text-sm font-bold <%= text_class %>"
+          style="<%= bg_style %>">
+      <%= format_score(check_in.score) %>
+    </span>
+    <% if check_in.description.present? %>
+      <p class="text-gray-700 text-sm flex-1"><%= check_in.description %></p>
     <% end %>
   </div>
-  <div class="text-xs text-gray-400 whitespace-nowrap text-right space-y-0.5">
-    <p>Sent: <%= format_check_in_time(check_in.sent_at) %></p>
-    <% if check_in.responded_at? %>
-      <p>Replied: <%= format_check_in_time(check_in.responded_at) %></p>
-    <% else %>
-      <p>No reply yet</p>
-    <% end %>
+  <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-400">
+    <span><span class="text-gray-500">Notified</span> <%= format_check_in_time(check_in.sent_at) %></span>
+    <span><span class="text-gray-500">Replied</span> <%= check_in.responded_at? ? format_check_in_time(check_in.responded_at) : "—" %></span>
+    <span><span class="text-gray-500">Welcomed</span> <%= check_in.welcomed_at? ? format_check_in_time(check_in.welcomed_at) : "—" %></span>
   </div>
 </div>

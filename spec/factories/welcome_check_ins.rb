@@ -10,6 +10,7 @@
 #  strategy_shown :string
 #  token          :string           not null
 #  welcomed       :boolean          default(FALSE), not null
+#  welcomed_at    :datetime
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  user_id        :integer          not null

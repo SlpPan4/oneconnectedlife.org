@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_07_080714) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_07_081215) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -518,6 +518,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_07_080714) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.boolean "welcomed", default: false, null: false
+    t.datetime "welcomed_at"
     t.index ["token"], name: "index_welcome_check_ins_on_token", unique: true
     t.index ["user_id", "sent_at"], name: "index_welcome_check_ins_on_user_id_and_sent_at"
     t.index ["user_id"], name: "index_welcome_check_ins_on_user_id"

@@ -15,6 +15,7 @@ class WelcomeCheckInsController < ApplicationController
 
     if params[:step] == "welcomed"
       @check_in.welcomed = true
+      @check_in.welcomed_at ||= Time.current
       maybe_show_strategy
     end
 
