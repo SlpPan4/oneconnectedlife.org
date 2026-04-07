@@ -6,7 +6,7 @@ namespace :youtube do
     scopes = [
       "https://www.googleapis.com/auth/youtube.force-ssl",
       "https://www.googleapis.com/auth/youtube.upload",
-      "https://www.googleapis.com/auth/calendar.readonly"
+      "https://www.googleapis.com/auth/calendar"
     ]
 
     auth_url = "https://accounts.google.com/o/oauth2/auth?" + URI.encode_www_form(
