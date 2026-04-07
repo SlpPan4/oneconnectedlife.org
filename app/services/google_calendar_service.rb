@@ -37,6 +37,11 @@ class GoogleCalendarService
     @service.update_event(calendar_id, event_id, event)
   end
 
+  def delete_event(event_id)
+    calendar_id = find_or_create_actions_calendar_id
+    @service.delete_event(calendar_id, event_id)
+  end
+
   def fetch_events_raw(date, timezone: "America/Los_Angeles")
     calendar_id = find_or_create_actions_calendar_id
 

@@ -14,6 +14,7 @@
 #  value_score      :integer
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
+#  google_event_id  :string
 #  user_id          :integer          not null
 #  verb_id          :integer
 #

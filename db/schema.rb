@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_06_204108) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_07_070337) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -60,6 +60,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_06_204108) do
     t.text "flow_notes"
     t.integer "flow_score"
     t.string "focus"
+    t.string "google_event_id"
     t.datetime "timeslot", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false

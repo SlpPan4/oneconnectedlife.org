@@ -76,4 +76,16 @@ RSpec.describe GoogleCalendarService do
       expect(result.id).to eq("event-id")
     end
   end
+
+  describe "#delete_event" do
+    it "deletes the event from the actions calendar" do
+      cal = calendar_entry(summary: "Actions", id: "actions-cal-id")
+      allow(google_service).to receive(:list_calendar_lists).and_return(calendar_list(cal))
+      allow(google_service).to receive(:delete_event)
+
+      service.delete_event("event-id")
+
+      expect(google_service).to have_received(:delete_event).with("actions-cal-id", "event-id")
+    end
+  end
 end

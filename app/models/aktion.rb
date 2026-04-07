@@ -14,6 +14,7 @@
 #  value_score      :integer
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
+#  google_event_id  :string
 #  user_id          :integer          not null
 #  verb_id          :integer
 #
@@ -36,6 +37,10 @@ class Aktion < ApplicationRecord
 
   after_create_commit :broadcast_dashboard_refresh
   after_update_commit :broadcast_dashboard_refresh, unless: :skip_broadcast?
+
+  after_create_commit :enqueue_calendar_sync_on_create, if: :calendar_sync_eligible?
+  after_update_commit :enqueue_calendar_sync_on_update, if: :should_enqueue_calendar_update?
+  after_destroy_commit :enqueue_calendar_delete, if: :calendar_delete_eligible?
 
   validates :timeslot, presence: true, uniqueness: { scope: :user_id }
   validates :choice_confirmed, acceptance: { accept: true, message: "You must freely choose to play." }
@@ -114,6 +119,31 @@ class Aktion < ApplicationRecord
   private
 
   AUTOSAVE_FIELDS = %w[flow_score flow_notes value_score value_notes break_activities].freeze
+  CALENDAR_SYNCED_FIELDS = %w[focus verb_id flow_score value_score flow_notes value_notes timeslot].freeze
+
+  def calendar_sync_eligible?
+    user&.admin?
+  end
+
+  def should_enqueue_calendar_update?
+    calendar_sync_eligible? && (saved_changes.keys & CALENDAR_SYNCED_FIELDS).any?
+  end
+
+  def calendar_delete_eligible?
+    user&.admin? && google_event_id.present?
+  end
+
+  def enqueue_calendar_sync_on_create
+    SyncAktionToCalendarJob.perform_later(id, action: :upsert)
+  end
+
+  def enqueue_calendar_sync_on_update
+    SyncAktionToCalendarJob.perform_later(id, action: :upsert)
+  end
+
+  def enqueue_calendar_delete
+    SyncAktionToCalendarJob.perform_later(id, action: :delete, event_id: google_event_id)
+  end
 
   def skip_broadcast?
     !force_broadcast && only_autosave_fields_changed?

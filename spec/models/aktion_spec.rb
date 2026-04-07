@@ -14,6 +14,7 @@
 #  value_score      :integer
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
+#  google_event_id  :string
 #  user_id          :integer          not null
 #  verb_id          :integer
 #
@@ -159,6 +160,77 @@ RSpec.describe Aktion, type: :model do
     it "returns nil when value_score is missing" do
       aktion = build(:aktion, flow_score: 4, value_score: nil)
       expect(aktion.combined_score).to be_nil
+    end
+  end
+
+  describe "calendar sync callbacks", :aggregate_failures do
+    include ActiveJob::TestHelper
+
+    let(:admin) { create(:user, :admin) }
+    let(:non_admin) { create(:user) }
+
+    it "enqueues an upsert job after creation when user is admin" do
+      admin # force creation outside the expect block (avoid welcome mailer noise)
+      clear_enqueued_jobs
+
+      expect {
+        create(:aktion, user: admin)
+      }.to have_enqueued_job(SyncAktionToCalendarJob)
+    end
+
+    it "does not enqueue when user is not admin" do
+      non_admin
+      clear_enqueued_jobs
+
+      expect {
+        create(:aktion, user: non_admin)
+      }.not_to have_enqueued_job(SyncAktionToCalendarJob)
+    end
+
+    it "enqueues an upsert when a synced field changes" do
+      aktion = create(:aktion, user: admin)
+      clear_enqueued_jobs
+
+      expect {
+        aktion.update!(focus: "Something else")
+      }.to have_enqueued_job(SyncAktionToCalendarJob).with(aktion.id, action: :upsert)
+    end
+
+    it "enqueues an upsert when only flow/value scores change (autosave path)" do
+      aktion = create(:aktion, user: admin)
+      clear_enqueued_jobs
+
+      expect {
+        aktion.update!(flow_score: 4, value_score: 5)
+      }.to have_enqueued_job(SyncAktionToCalendarJob).with(aktion.id, action: :upsert)
+    end
+
+    it "does not enqueue when no synced fields change" do
+      aktion = create(:aktion, user: admin)
+      clear_enqueued_jobs
+
+      expect {
+        aktion.update!(break_activities: [ "stretch" ])
+      }.not_to have_enqueued_job(SyncAktionToCalendarJob)
+    end
+
+    it "enqueues a delete after destroy when google_event_id was set" do
+      aktion = create(:aktion, user: admin)
+      aktion.update_columns(google_event_id: "evt-123")
+      clear_enqueued_jobs
+
+      expect {
+        aktion.destroy
+      }.to have_enqueued_job(SyncAktionToCalendarJob).with(aktion.id, action: :delete, event_id: "evt-123")
+    end
+
+    it "does not enqueue a delete when google_event_id is blank" do
+      aktion = create(:aktion, user: admin)
+      clear_enqueued_jobs
+
+      expect {
+        aktion.destroy
+      }.not_to have_enqueued_job(SyncAktionToCalendarJob)
     end
   end
 end
