@@ -40,6 +40,9 @@ gem "solid_cache"
 gem "solid_queue"
 gem "solid_cable"
 
+# Web UI for inspecting Active Job (Solid Queue) — queued, scheduled, failed, recurring tasks
+gem "mission_control-jobs"
+
 # AI summarization via Claude API
 gem "anthropic"
 

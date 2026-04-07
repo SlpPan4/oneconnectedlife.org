@@ -197,4 +197,7 @@ Rails.application.routes.draw do
 
   # Health check
   get "up" => "rails/health#show", as: :rails_health_check
+
+  # Solid Queue dashboard — admin only (auth handled in initializer)
+  mount MissionControl::Jobs::Engine, at: "/jobs"
 end
