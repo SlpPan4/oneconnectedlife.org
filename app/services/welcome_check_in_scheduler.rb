@@ -22,7 +22,10 @@ class WelcomeCheckInScheduler
     current_minute(user_time) >= next_time
   end
 
-  # Returns upcoming check-in times as Time objects in user's timezone (for dashboard display)
+  # Returns upcoming check-in times as Time objects in user's timezone (for dashboard display).
+  # Each scheduled minute is rounded UP to the next :00 or :30 boundary because the
+  # WelcomeCheckInJob recurring task fires on that cadence (cron 0,30 * * * *), so the
+  # actual delivery time will be the next half-hour mark after the random scheduled minute.
   def upcoming_times
     return [] unless @profile&.active?
 
@@ -32,9 +35,10 @@ class WelcomeCheckInScheduler
     times = scheduled_times_for_today
 
     (times[sent..] || []).filter_map do |min|
-      next if min < current_min
+      delivery_min = round_up_to_job_tick(min)
+      next if delivery_min < current_min
 
-      user_time.beginning_of_day + min.minutes
+      user_time.beginning_of_day + delivery_min.minutes
     end
   end
 
@@ -63,6 +67,12 @@ class WelcomeCheckInScheduler
 
   def current_minute(user_time)
     user_time.hour * 60 + user_time.min
+  end
+
+  # Round a minute-of-day UP to the next :00 or :30 (matching WelcomeCheckInJob cron 0,30 * * * *).
+  def round_up_to_job_tick(minute_of_day)
+    remainder = minute_of_day % 30
+    remainder.zero? ? minute_of_day : minute_of_day + (30 - remainder)
   end
 
   def next_scheduled_minute(sent_today)
