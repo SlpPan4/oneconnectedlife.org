@@ -103,6 +103,7 @@ Rails.application.routes.draw do
   get "/t-group", to: "t_group#show", as: :t_group
   post "/t-group/rsvp", to: "t_group#rsvp", as: :t_group_rsvp
   get "/cgames", to: "connection_games#show", as: :connection_games
+  get "/cgames/welcome", to: redirect("/cgames")
   get "/cgames/dashboard", to: "cg_dashboard#show", as: :cg_dashboard
   patch "/cgames/dashboard", to: "cg_dashboard#update"
   delete "/cgames/dashboard", to: "cg_dashboard#destroy"
