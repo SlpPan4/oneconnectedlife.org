@@ -91,4 +91,32 @@ RSpec.describe WelcomeCheckInScheduler do
       end
     end
   end
+
+  describe "timezone-independence (#161)" do
+    # The scheduler must produce the same result regardless of the ambient
+    # Time.zone of the caller. The recurring job runs with Time.zone = UTC by
+    # default, while the dashboard runs with Time.zone = user.timezone. Both
+    # must agree on what date it is for the user — especially across the day
+    # boundary in user-local time.
+    let(:tokyo_user) { create(:user, phone_number: "+819012345678", timezone: "Asia/Tokyo") }
+    let!(:tokyo_profile) { create(:welcome_profile, user: tokyo_user, check_ins_per_day: 3, active: true) }
+    let!(:tokyo_partnership) { create(:welcome_partnership, :active, user: tokyo_user, partner: partner) }
+
+    subject { described_class.new(tokyo_user) }
+
+    it "uses the user's local date for seeding regardless of caller Time.zone" do
+      # 23:30 UTC == 08:30 next day in Tokyo. Server (UTC) thinks "today" but
+      # the user is already in "tomorrow".
+      travel_to Time.utc(2026, 4, 7, 23, 30) do
+        utc_times = nil
+        Time.use_zone("UTC") { utc_times = subject.upcoming_times.map(&:to_i) }
+
+        tokyo_times = nil
+        Time.use_zone("Asia/Tokyo") { tokyo_times = subject.upcoming_times.map(&:to_i) }
+
+        expect(utc_times).to eq(tokyo_times),
+          "scheduler should produce identical times regardless of caller Time.zone"
+      end
+    end
+  end
 end

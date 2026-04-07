@@ -7,19 +7,21 @@ class WelcomeCheckInScheduler
   end
 
   def due?
-    return false unless eligible?
+    in_user_timezone do
+      return false unless eligible?
 
-    user_time = current_user_time
-    return false if @profile.quiet_hours?(user_time)
+      user_time = current_user_time
+      return false if @profile.quiet_hours?(user_time)
 
-    sent_today = today_count
-    return false if sent_today >= @profile.check_ins_per_day
-    return false if sent_too_recently?
+      sent_today = today_count
+      return false if sent_today >= @profile.check_ins_per_day
+      return false if sent_too_recently?
 
-    next_time = next_scheduled_minute(sent_today)
-    return false unless next_time
+      next_time = next_scheduled_minute(sent_today)
+      return false unless next_time
 
-    current_minute(user_time) >= next_time
+      current_minute(user_time) >= next_time
+    end
   end
 
   # Returns upcoming check-in times as Time objects in user's timezone (for dashboard display).
@@ -27,22 +29,31 @@ class WelcomeCheckInScheduler
   # WelcomeCheckInJob recurring task fires on that cadence (cron 0,30 * * * *), so the
   # actual delivery time will be the next half-hour mark after the random scheduled minute.
   def upcoming_times
-    return [] unless @profile&.active?
+    in_user_timezone do
+      return [] unless @profile&.active?
 
-    user_time = current_user_time
-    current_min = current_minute(user_time)
-    sent = today_count
-    times = scheduled_times_for_today
+      user_time = current_user_time
+      current_min = current_minute(user_time)
+      sent = today_count
+      times = scheduled_times_for_today
 
-    (times[sent..] || []).filter_map do |min|
-      delivery_min = round_up_to_job_tick(min)
-      next if delivery_min < current_min
+      (times[sent..] || []).filter_map do |min|
+        delivery_min = round_up_to_job_tick(min)
+        next if delivery_min < current_min
 
-      user_time.beginning_of_day + delivery_min.minutes
+        user_time.beginning_of_day + delivery_min.minutes
+      end
     end
   end
 
   private
+
+  # Run a block with Time.zone scoped to the user's timezone, so Date.current,
+  # Time.current.to_date, etc. all reflect the user's local "today" regardless
+  # of the caller's ambient Time.zone (request → user TZ; recurring job → UTC).
+  def in_user_timezone(&block)
+    Time.use_zone(@user.timezone.presence || "UTC", &block)
+  end
 
   def eligible?
     return false unless @profile&.active?
