@@ -35,19 +35,19 @@ class WelcomeDashboardController < ApplicationController
   end
 
   def test_check_in
-    partnership = Current.user.active_welcome_partnership
-    unless partnership
-      redirect_to welcome_root_path, alert: "No active partnership."
+    target = User.find_by(id: params[:user_id])
+    unless target && teammate_of_current_user?(target)
+      redirect_to welcome_root_path, alert: "Not a teammate."
       return
     end
 
-    partner = partnership.partner_for(Current.user)
-    unless partner.has_phone_number?
-      redirect_to welcome_root_path, alert: "#{partner.name} has no phone number set."
+    unless target.has_phone_number?
+      redirect_to welcome_root_path, alert: "#{target.name} has no phone number set."
       return
     end
 
-    check_in = partner.welcome_check_ins.create!(sent_at: Time.current)
+    check_in = target.welcome_check_ins.create!(sent_at: Time.current)
+    partner = target
 
     url = Rails.application.routes.url_helpers.welcome_check_in_url(
       token: check_in.token,
@@ -63,5 +63,19 @@ class WelcomeDashboardController < ApplicationController
     redirect_to welcome_root_path, notice: "Twilio SID: #{msg.sid} | Status: #{msg.status} | To: #{msg.to} | Error: #{msg.error_code || 'none'}"
   rescue => e
     redirect_to welcome_root_path, alert: "Failed: #{e.class}: #{e.message}"
+  end
+
+  private
+
+  def teammate_of_current_user?(other)
+    return false if other == Current.user
+
+    team_ids = Current.user.active_welcome_teams.pluck(:id)
+    if team_ids.any? && other.welcome_team_memberships.active.where(welcome_team_id: team_ids).exists?
+      return true
+    end
+
+    partnership = Current.user.active_welcome_partnership
+    partnership && partnership.partner_for(Current.user) == other
   end
 end

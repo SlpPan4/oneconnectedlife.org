@@ -152,7 +152,7 @@ Rails.application.routes.draw do
 
   # ── Welcome What Is ────────────────────────────────────────────────
   get "/welcome", to: "welcome_dashboard#show", as: :welcome_root
-  post "/welcome/test_check_in", to: "welcome_dashboard#test_check_in", as: :welcome_test_check_in
+  post "/welcome/test_check_in/:user_id", to: "welcome_dashboard#test_check_in", as: :welcome_test_check_in
   resource :welcome_profile, only: %i[edit update], path: "welcome/profile"
   resources :welcome_strategies, only: %i[create destroy], path: "welcome/strategies"
   resources :welcome_partnerships, only: %i[new create], path: "welcome/partner" do
