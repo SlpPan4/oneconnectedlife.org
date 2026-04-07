@@ -25,15 +25,17 @@
                   <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
                 </svg>
               <% end %>
-              <div id="modules-dropdown" class="hidden group-hover:block group-focus-within:block absolute left-0 mt-2 w-56 bg-white rounded-lg border border-gray-200 shadow-lg py-2 z-50">
-                <% enrolled_modules.each do |mod| %>
-                  <%= link_to mod.name, mod.path,
-                        class: "block px-4 py-2 text-sm #{mod.key == current_module&.key ? 'text-gray-900 font-medium bg-gray-50' : 'text-gray-700'} hover:bg-gray-50" %>
-                <% end %>
-                <% if enrolled_modules.any? %>
-                  <div class="border-t border-gray-100 mt-1 pt-1"></div>
-                <% end %>
-                <%= link_to "Browse all modules", modules_path, class: "block px-4 py-2 text-sm text-gray-600 hover:bg-gray-50" %>
+              <div id="modules-dropdown" class="hidden group-hover:block group-focus-within:block absolute left-0 top-full pt-2 w-56 z-50">
+                <div class="bg-white rounded-lg border border-gray-200 shadow-lg py-2">
+                  <% enrolled_modules.each do |mod| %>
+                    <%= link_to mod.name, mod.path,
+                          class: "block px-4 py-2 text-sm #{mod.key == current_module&.key ? 'text-gray-900 font-medium bg-gray-50' : 'text-gray-700'} hover:bg-gray-50" %>
+                  <% end %>
+                  <% if enrolled_modules.any? %>
+                    <div class="border-t border-gray-100 mt-1 pt-1"></div>
+                  <% end %>
+                  <%= link_to "Browse all modules", modules_path, class: "block px-4 py-2 text-sm text-gray-600 hover:bg-gray-50" %>
+                </div>
               </div>
             </div>
           </div>
