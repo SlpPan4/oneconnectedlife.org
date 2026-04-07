@@ -54,7 +54,6 @@ RSpec.describe User, type: :model do
 
     describe ".bots" do
       it "returns bot users" do
-        skip "CI failure: seed bot collides with factory bot — see #131"
         expect(User.bots).to contain_exactly(bot)
       end
     end
@@ -62,7 +61,6 @@ RSpec.describe User, type: :model do
 
   describe "#assign_fernando_as_customer" do
     it "auto-creates a relationship with Fernando for new users" do
-      skip "CI failure: Fernando bot not seeded in test env — see #131"
       bot = create(:user, :bot)
       user = create(:user)
       rel = user.customer_relationships_as_performer.find_by(customer: bot)

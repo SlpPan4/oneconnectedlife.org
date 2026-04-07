@@ -22,12 +22,11 @@ RSpec.describe "Settings", type: :request do
     end
 
     it "renders action game tab for active modules" do
-      skip "CI failure: settings tab no longer shows Integrity level — see #131"
       enable_module_for(user, :action_game)
       get settings_path(tab: "action_game")
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Integrity level")
       expect(response.body).to include("Ticking frequency")
+      expect(response.body).to include("Alerts volume")
     end
 
     it "renders promise tracker tab" do
@@ -47,7 +46,7 @@ RSpec.describe "Settings", type: :request do
     it "falls back to general for inactive module tabs" do
       get settings_path(tab: "action_game")
       expect(response).to have_http_status(:ok)
-      expect(response.body).not_to include("Integrity level")
+      expect(response.body).not_to include("Ticking frequency")
     end
 
     it "shows eye icon for module visibility toggle" do
@@ -60,10 +59,9 @@ RSpec.describe "Settings", type: :request do
       let(:user) { create(:user, admin: true) }
 
       it "can access any module tab via URL regardless of enrollment" do
-        skip "CI failure: settings tab no longer shows Integrity level — see #131"
         get settings_path(tab: "action_game")
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("Integrity level")
+        expect(response.body).to include("Ticking frequency")
       end
 
       it "sidebar only shows joined modules, not all" do
@@ -179,14 +177,13 @@ RSpec.describe "Settings", type: :request do
     before { enable_module_for(user, :action_game) }
 
     it "updates action game profile settings" do
-      skip "CI failure: integrity_level no longer in settings form — see #131"
       patch settings_path(tab: "action_game"), params: {
-        action_game_profile: { ticking_frequency: 5, integrity_level: "expert" }
+        action_game_profile: { ticking_frequency: 5, alerts_volume: 80 }
       }
       expect(response).to redirect_to(settings_path(tab: "action_game"))
       profile = user.action_game_profile!.reload
       expect(profile.ticking_frequency).to eq(5)
-      expect(profile.integrity_level).to eq("expert")
+      expect(profile.alerts_volume).to eq(80)
     end
   end
 

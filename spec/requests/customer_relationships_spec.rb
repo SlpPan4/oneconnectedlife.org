@@ -28,7 +28,6 @@ RSpec.describe "CustomerRelationships", type: :request do
 
   describe "POST /customer_relationships (invite customer)" do
     it "creates a pending relationship" do
-      skip "CI failure: Fernando auto-assignment creates extra relationship — see #131"
       expect {
         post customer_relationships_path, params: { email_address: other_user.email_address, role: "customer" }
       }.to change(CustomerRelationship, :count).by(1)
@@ -43,7 +42,6 @@ RSpec.describe "CustomerRelationships", type: :request do
 
   describe "POST /customer_relationships (offer to be customer)" do
     it "creates a pending relationship as customer" do
-      skip "CI failure: Fernando auto-assignment creates extra relationship — see #131"
       expect {
         post customer_relationships_path, params: { email_address: other_user.email_address, role: "performer" }
       }.to change(CustomerRelationship, :count).by(1)
