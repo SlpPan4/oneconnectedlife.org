@@ -106,10 +106,32 @@ gh api graphql -f query="mutation { addSubIssue(input: {issueId: \"$PARENT_ID\",
 
 ## Step 9: User acceptance
 
-Commit, push, and move the issue to **Testing** on the [board](https://github.com/users/bluemihai/projects/1). Add the `testing` label. Then present the user with:
+Commit, push, and move the issue to **Testing** on the [board](https://github.com/users/bluemihai/projects/1). Add the `testing` label.
+
+**MANDATORY: before telling the user it's ready, append a `## How to acceptance test` section to the GitHub issue body** (via `gh issue edit N --body-file -` or similar). This section must contain:
+
+- A numbered list of concrete steps the user can follow weeks later
+- Exact URLs (e.g. `https://oneconnectedlife.org/welcome`, not "the dashboard")
+- Exact button labels / click targets / form values
+- What the user should SEE (expected behavior, exact text, visual change)
+- Any setup required (console commands, time-travel, fixtures, user role)
+- Any known limitations (e.g. "only testable during waking hours")
+
+Example:
+
+```markdown
+## How to acceptance test
+
+1. Visit https://oneconnectedlife.org/welcome
+2. In the Test-only amber box, click "Send test check-in to <Teammate>"
+3. Confirm the WhatsApp prompt
+4. Expected: within ~5 seconds your teammate receives a WhatsApp message; the dashboard shows a flash notice with the Twilio SID
+5. Refresh the page — the new check-in appears under Today in the teammate's column
+```
+
+Then present the user with:
 - The GitHub issue link
-- What to test (specific URL, interaction, what should be different)
-- Any console commands to simulate conditions (e.g., time-dependent features)
+- A short pointer to the new section ("Testing instructions are in the issue body under 'How to acceptance test'")
 
 Don't close the issue until the user confirms. Specs prove correctness. Acceptance proves it actually feels right.
 
