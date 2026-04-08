@@ -1,0 +1,49 @@
+<% content_for(:title) { "The Hell Yes Scale — One Connected Life" } %>
+
+<div class="max-w-2xl mx-auto space-y-8 py-8 px-4">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900">The Hell Yes Scale</h1>
+    <p class="text-gray-600 mt-2">A simple way to say how much of a yes something really is.</p>
+  </div>
+
+  <p class="text-gray-700 leading-relaxed">
+    Most of the time when we say "yes" we don't mean the same thing twice. Sometimes "yes" means
+    <em>I'd cancel my week for this.</em> Sometimes it means <em>fine, I guess.</em> The Hell Yes Scale gives
+    those different yeses different names, so you and the people in your life can stop guessing.
+  </p>
+
+  <div class="space-y-3">
+    <% HellYesScale::VALUES.each_with_index do |value, i| %>
+      <div class="p-4 rounded-lg border border-gray-200">
+        <div class="flex items-baseline gap-3">
+          <span class="text-sm text-gray-400 font-mono"><%= i + 1 %></span>
+          <h2 class="text-lg font-semibold text-gray-900"><%= HellYesScale.label_for(value) %></h2>
+        </div>
+        <p class="text-gray-700 mt-1 ml-7"><%= HellYesScale.description_for(value) %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="space-y-4">
+    <h2 class="text-xl font-semibold text-gray-900">Where it comes from</h2>
+    <p class="text-gray-700 leading-relaxed">
+      The phrase "Hell Yes or No" was popularised by Derek Sivers as a filter for big decisions: if it isn't a
+      <em>Hell Yes</em>, it's a no. That's a beautiful rule for some choices and a terrible one for others.
+      Most of life lives in the middle. The Hell Yes Scale keeps the spirit and adds the missing rungs, so
+      "yes" can be honest instead of binary.
+    </p>
+  </div>
+
+  <div class="space-y-4">
+    <h2 class="text-xl font-semibold text-gray-900">How we use it across OCL</h2>
+    <p class="text-gray-700 leading-relaxed">
+      Anywhere on One Connected Life that asks <em>how important is this?</em> or <em>how excited are you?</em>,
+      we use the same six rungs. That way an "Excited Yes" in one place means the same thing as an
+      "Excited Yes" somewhere else, and you don't have to learn a new vocabulary every time.
+    </p>
+    <p class="text-gray-700 leading-relaxed">
+      It shows up in <strong>The Missing Manual</strong> (how much each of your answers matters to you),
+      and in any future module that needs to put a number on enthusiasm without the number feeling clinical.
+    </p>
+  </div>
+</div>

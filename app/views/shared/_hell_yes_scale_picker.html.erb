@@ -1,0 +1,23 @@
+<%#
+  Reusable picker for the Hell Yes Scale.
+
+  Locals:
+    form     — a form builder
+    field    — the attribute symbol (e.g. :importance)
+    selected — optional currently-selected value (string or symbol)
+%>
+<% selected = (local_assigns[:selected] || form.object&.public_send(field)).to_s %>
+
+<fieldset class="space-y-2">
+  <legend class="text-sm font-medium text-gray-900 mb-2">How strong a yes?</legend>
+
+  <% HellYesScale::VALUES.each do |value| %>
+    <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:border-gray-400 cursor-pointer <%= "border-blue-500 bg-blue-50" if selected == value.to_s %>">
+      <%= form.radio_button field, value, checked: (selected == value.to_s), class: "mt-1" %>
+      <div class="flex-1">
+        <div class="font-medium text-gray-900"><%= HellYesScale.label_for(value) %></div>
+        <div class="text-sm text-gray-600"><%= HellYesScale.description_for(value) %></div>
+      </div>
+    </label>
+  <% end %>
+</fieldset>

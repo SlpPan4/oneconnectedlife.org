@@ -25,6 +25,7 @@ Rails.application.routes.draw do
   # Static pages
   get "/privacy", to: "pages#privacy", as: :privacy
   get "/terms", to: "pages#terms", as: :terms
+  get "/hell-yes-scale", to: "hell_yes_scale#show", as: :hell_yes_scale
 
   # Profiles
   get "/who-is/:handle", to: "profiles#show", as: :whois
