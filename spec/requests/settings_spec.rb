@@ -198,5 +198,64 @@ RSpec.describe "Settings", type: :request do
       expect(response).to redirect_to(settings_path(tab: "connection_games"))
       expect(user.participant.reload.working_on).to eq("Being present")
     end
+
+    context "coach selection" do
+      let!(:coach) { create(:user, coach_approved: true, name: "Approved Coach") }
+      let!(:other_user) { create(:user, coach_approved: false) }
+
+      it "sets the coach to an approved coach" do
+        patch settings_path(tab: "connection_games"), params: { user: { coach_id: coach.id } }
+        expect(response).to redirect_to(settings_path(tab: "connection_games"))
+        expect(user.reload.coach).to eq(coach)
+      end
+
+      it "clears the coach when blank is submitted" do
+        user.update!(coach: coach)
+        patch settings_path(tab: "connection_games"), params: { user: { coach_id: "" } }
+        expect(user.reload.coach).to be_nil
+      end
+
+      it "rejects setting a non-approved user as coach" do
+        patch settings_path(tab: "connection_games"), params: { user: { coach_id: other_user.id } }
+        expect(user.reload.coach).to be_nil
+      end
+
+      it "rejects setting yourself as your own coach" do
+        patch settings_path(tab: "connection_games"), params: { user: { coach_id: user.id } }
+        expect(user.reload.coach).to be_nil
+      end
+
+      it "shows the coach picker on the cgames tab" do
+        get settings_path(tab: "connection_games")
+        expect(response.body).to include("Your coach")
+        expect(response.body).to include(coach.name)
+      end
+
+      it "works for users without a participant profile" do
+        user.participant.destroy
+        patch settings_path(tab: "connection_games"), params: { user: { coach_id: coach.id } }
+        expect(user.reload.coach).to eq(coach)
+      end
+    end
+  end
+
+  describe "GET /cgames/dashboard coach banner" do
+    before do
+      enable_module_for(user, :connection_games)
+      create(:participant, user: user)
+    end
+
+    it "shows the choose-a-coach banner when no coach is set" do
+      get cg_dashboard_path
+      expect(response.body).to include("Choose a coach")
+    end
+
+    it "hides the banner when a coach is set" do
+      coach = create(:user, coach_approved: true, name: "My Coach")
+      user.update!(coach: coach)
+      get cg_dashboard_path
+      expect(response.body).not_to include("Choose a coach to get personalized")
+      expect(response.body).to include("My Coach")
+    end
   end
 end

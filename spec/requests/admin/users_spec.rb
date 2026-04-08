@@ -55,6 +55,21 @@ RSpec.describe "Admin::Users", type: :request do
     end
   end
 
+  describe "PATCH /admin/users/:id" do
+    it "toggles coach_approved on" do
+      expect {
+        patch admin_user_path(user), params: { user: { coach_approved: "1" } }
+      }.to change { user.reload.coach_approved? }.from(false).to(true)
+      expect(response).to redirect_to(admin_user_path(user))
+    end
+
+    it "toggles coach_approved off" do
+      user.update!(coach_approved: true)
+      patch admin_user_path(user), params: { user: { coach_approved: "0" } }
+      expect(user.reload.coach_approved?).to be false
+    end
+  end
+
   describe "DELETE /admin/users/:id" do
     it "deletes a non-admin user" do
       user # create

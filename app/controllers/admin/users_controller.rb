@@ -11,6 +11,16 @@ module Admin
       @promises = @user.promises_as_performer.includes(:customer).order(created_at: :desc)
     end
 
+    def update
+      @user = User.find(params[:id])
+      if @user.update(user_params)
+        redirect_to admin_user_path(@user), notice: "#{@user.display_name} updated."
+      else
+        @promises = @user.promises_as_performer.includes(:customer).order(created_at: :desc)
+        render :show, status: :unprocessable_content
+      end
+    end
+
     def impersonate
       user = User.find(params[:id])
       if user.bot?
@@ -58,6 +68,10 @@ module Admin
     end
 
     private
+
+    def user_params
+      params.require(:user).permit(:coach_approved)
+    end
 
     def require_impersonating
       unless session[:admin_user_id].present?

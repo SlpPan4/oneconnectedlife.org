@@ -1,16 +1,35 @@
 <% participant = @participant || Current.user.participant %>
+<% approved_coaches = User.approved_coaches.where.not(id: Current.user.id).order(:name) %>
 
-<% if participant %>
-  <%= form_with model: participant, url: settings_path(tab: "connection_games"), method: :patch, class: "space-y-4" do |f| %>
-    <%= settings_return_to_field %>
-    <div>
-      <%= f.label :working_on, "What are you working on?", class: "block text-sm font-medium text-gray-700 mb-1" %>
-      <%= f.text_area :working_on, rows: 3, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
-      <p class="text-xs text-gray-500 mt-1">Visible to your coach and other participants.</p>
-    </div>
+<%= form_with url: settings_path(tab: "connection_games"), method: :patch, class: "space-y-6" do |f| %>
+  <%= settings_return_to_field %>
 
-    <%= f.submit "Save", class: "bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
+  <% if participant %>
+    <%= fields_for :participant, participant do |pf| %>
+      <div>
+        <%= pf.label :working_on, "What are you working on?", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= pf.text_area :working_on, rows: 3, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+        <p class="text-xs text-gray-500 mt-1">Visible to your coach and other participants.</p>
+      </div>
+    <% end %>
+  <% else %>
+    <p class="text-sm text-gray-500">You don't have a participant profile yet. Visit the <%= link_to "Connection Games dashboard", cg_dashboard_path, class: "text-blue-600 hover:underline" %> to get started.</p>
   <% end %>
-<% else %>
-  <p class="text-sm text-gray-500">You don't have a participant profile yet. Visit the <%= link_to "Connection Games dashboard", cg_dashboard_path, class: "text-blue-600 hover:underline" %> to get started.</p>
+
+  <%= fields_for :user, Current.user do |uf| %>
+    <div>
+      <%= uf.label :coach_id, "Your coach", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <% if approved_coaches.any? %>
+        <%= uf.select :coach_id,
+              approved_coaches.pluck(:name, :id),
+              { include_blank: "No coach selected" },
+              class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+        <p class="text-xs text-gray-500 mt-1">Your coach can see your reflections and respond with comments.</p>
+      <% else %>
+        <p class="text-sm text-gray-500">No coaches available yet. Ask an admin to approve a coach.</p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= f.submit "Save", class: "bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 cursor-pointer font-medium" %>
 <% end %>

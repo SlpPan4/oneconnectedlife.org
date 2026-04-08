@@ -58,6 +58,48 @@ RSpec.describe User, type: :model do
         expect(User.bots).to contain_exactly(bot)
       end
     end
+
+    describe ".approved_coaches" do
+      it "returns only users with coach_approved=true" do
+        approved = create(:user, coach_approved: true)
+        _unapproved = create(:user, coach_approved: false)
+        expect(User.approved_coaches).to contain_exactly(approved)
+      end
+    end
+  end
+
+  describe "coach relationship" do
+    describe "#coach?" do
+      it "is true when coach_approved" do
+        expect(build(:user, coach_approved: true).coach?).to be true
+      end
+
+      it "is false when not coach_approved" do
+        expect(build(:user, coach_approved: false).coach?).to be false
+      end
+    end
+
+    describe "self-coaching validation" do
+      it "rejects assigning yourself as your own coach" do
+        user = create(:user)
+        user.coach_id = user.id
+        expect(user).not_to be_valid
+        expect(user.errors[:coach_id]).to include("can't be yourself")
+      end
+
+      it "allows another user as coach" do
+        coach = create(:user, coach_approved: true)
+        user = create(:user)
+        user.coach = coach
+        expect(user).to be_valid
+      end
+
+      it "allows nil coach" do
+        user = create(:user)
+        user.coach_id = nil
+        expect(user).to be_valid
+      end
+    end
   end
 
   describe "#assign_fernando_as_customer" do

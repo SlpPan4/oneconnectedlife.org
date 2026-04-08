@@ -29,7 +29,19 @@
     <p><strong>Timezone:</strong> <%= @user.timezone %></p>
     <p><strong>Onboarded:</strong> <%= @user.onboarding_completed? ? "Yes" : "No" %></p>
     <p><strong>Admin:</strong> <%= @user.admin? ? "Yes" : "No" %></p>
+    <p><strong>Coach approved:</strong> <%= @user.coach_approved? ? "Yes" : "No" %></p>
   </div>
+
+  <section class="bg-white rounded-lg border border-gray-200 p-5">
+    <h2 class="text-lg font-semibold text-gray-800 mb-3">Coach status</h2>
+    <%= form_with model: @user, url: admin_user_path(@user), method: :patch, local: true, class: "flex items-center gap-3" do |f| %>
+      <%= f.label :coach_approved, class: "flex items-center gap-2 text-sm text-gray-700 cursor-pointer" do %>
+        <%= f.check_box :coach_approved, class: "rounded border-gray-300" %>
+        Approved as coach (visible in coach picker for other users)
+      <% end %>
+      <%= f.submit "Save", class: "text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer" %>
+    <% end %>
+  </section>
 
   <section>
     <h2 class="text-lg font-semibold text-gray-800 mb-3">Promises (<%= @promises.count %>)</h2>

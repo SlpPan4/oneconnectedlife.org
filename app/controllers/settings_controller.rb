@@ -116,7 +116,9 @@ class SettingsController < ApplicationController
 
   def update_connection_games
     @participant = Current.user.participant
-    if @participant&.update(connection_games_params)
+    user_ok = Current.user.update(cgames_user_params)
+    participant_ok = @participant.nil? || @participant.update(connection_games_params)
+    if user_ok && participant_ok
       redirect_after_save("connection_games", "Connection Games settings updated.")
     else
       @tab = "connection_games"
@@ -169,7 +171,18 @@ class SettingsController < ApplicationController
   end
 
   def connection_games_params
+    return {} unless params[:participant].is_a?(ActionController::Parameters)
     params.require(:participant).permit(:working_on)
+  end
+
+  def cgames_user_params
+    return {} unless params[:user].is_a?(ActionController::Parameters)
+    permitted = params.require(:user).permit(:coach_id)
+    if permitted[:coach_id].present?
+      coach = User.approved_coaches.where.not(id: Current.user.id).find_by(id: permitted[:coach_id])
+      permitted[:coach_id] = coach&.id
+    end
+    permitted
   end
 
   def update_widgets

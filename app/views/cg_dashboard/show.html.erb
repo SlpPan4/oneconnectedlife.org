@@ -18,6 +18,12 @@
         <p class="font-semibold text-gray-900"><%= @coach.display_name %></p>
       </div>
     </div>
+  <% else %>
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 flex items-center justify-between">
+      <p class="text-sm text-blue-900">Choose a coach to get personalized feedback on your reflections.</p>
+      <%= link_to "Choose a coach →", settings_path(tab: "connection_games"),
+          class: "text-sm font-medium text-blue-700 hover:text-blue-900 whitespace-nowrap ml-4" %>
+    </div>
   <% end %>
 
   <%# Working On %>

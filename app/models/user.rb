@@ -128,9 +128,16 @@ class User < ApplicationRecord
   validate :email_domain_not_blocked, on: :create
 
   scope :bots, -> { where(bot: true) }
+  scope :approved_coaches, -> { where(coach_approved: true) }
+
+  validate :coach_cannot_be_self
 
   def bot?
     bot
+  end
+
+  def coach?
+    coach_approved?
   end
 
   def admin?
@@ -248,6 +255,10 @@ class User < ApplicationRecord
       n += 1
     end
     self.handle = candidate
+  end
+
+  def coach_cannot_be_self
+    errors.add(:coach_id, "can't be yourself") if coach_id.present? && coach_id == id
   end
 
   def email_domain_not_blocked
