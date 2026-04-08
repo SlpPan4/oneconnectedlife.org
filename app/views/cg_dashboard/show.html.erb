@@ -49,14 +49,7 @@
         <% if @attendances&.any? %>
           <div class="space-y-3">
             <% @attendances.each do |attendance| %>
-              <div class="bg-white rounded-lg border border-gray-200 p-4 flex items-center justify-between">
-                <div>
-                  <p class="font-medium text-gray-900"><%= attendance.event_session.display_title %></p>
-                  <p class="text-sm text-gray-500"><%= attendance.event_session.starts_at.strftime("%a, %b %-d, %Y") %></p>
-                </div>
-                <%= link_to "Reflect", new_reflection_path(event_session_id: attendance.event_session.id),
-                    class: "text-sm text-blue-600 hover:text-blue-800" %>
-              </div>
+              <%= render "attended_event", attendance: attendance, game_plays: (@game_plays_by_session[attendance.event_session_id] || []) %>
             <% end %>
           </div>
         <% else %>
@@ -81,16 +74,20 @@
     </div>
 
     <%# Reflections %>
-    <h2 class="text-lg font-semibold text-gray-800 mb-4">Your reflections</h2>
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-gray-800">Your reflections</h2>
+      <% if @coach || Current.user.coachees.any? %>
+        <%= link_to "Coaching →", cg_coaching_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
+      <% end %>
+    </div>
     <% if @reflections&.any? %>
       <div class="space-y-4 mb-8">
         <% @reflections.each do |reflection| %>
           <div class="bg-white rounded-lg border border-gray-200 p-5">
-            <% if reflection.event_session %>
-              <p class="text-xs text-gray-400 mb-2"><%= reflection.event_session.display_title %> — <%= reflection.submitted_at&.strftime("%b %-d, %Y") %></p>
-            <% else %>
-              <p class="text-xs text-gray-400 mb-2"><%= reflection.submitted_at&.strftime("%b %-d, %Y") %></p>
-            <% end %>
+            <p class="text-xs text-gray-400 mb-2">
+              <% if reflection.reflectable_label %><%= reflection.reflectable_label %> — <% end %>
+              <%= reflection.submitted_at&.strftime("%b %-d, %Y") %>
+            </p>
             <p class="text-gray-700 whitespace-pre-wrap"><%= reflection.content %></p>
           </div>
         <% end %>

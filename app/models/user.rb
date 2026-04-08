@@ -72,6 +72,8 @@ class User < ApplicationRecord
   has_many :videos, foreign_key: :uploader_id, dependent: :nullify
   has_many :friendships, dependent: :destroy
   has_many :friends_reflections, dependent: :destroy
+  has_many :reflections, dependent: :destroy
+  has_many :comments, dependent: :destroy
 
   # Welcome What Is
   has_one :welcome_profile, dependent: :destroy

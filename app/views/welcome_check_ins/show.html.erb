@@ -7,9 +7,37 @@
 
   <% if @completed %>
     <%# ── Already completed ── %>
-    <div class="text-center space-y-4 max-w-sm">
+    <div class="text-center space-y-4 max-w-md w-full">
       <p class="text-2xl text-gray-700">Already welcomed.</p>
       <p class="text-sm text-gray-400">You completed this check-in <%= time_ago_in_words(@check_in.responded_at) %> ago.</p>
+
+      <% if Current.user&.id == @check_in.user_id %>
+        <div class="mt-8 pt-6 border-t border-gray-200 text-left">
+          <p class="text-sm font-medium text-gray-700 mb-2">A conscious look inside (optional)</p>
+
+          <% if @check_in.reflections.any? %>
+            <div class="space-y-3 mb-4">
+              <% @check_in.reflections.recent.each do |r| %>
+                <div class="bg-white rounded-lg border border-gray-200 p-3">
+                  <p class="text-xs text-gray-400 mb-1"><%= r.submitted_at&.strftime("%b %-d, %Y") %></p>
+                  <p class="text-sm text-gray-700 whitespace-pre-wrap"><%= r.content %></p>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+
+          <%= form_with model: Reflection.new, url: reflections_path, class: "space-y-2" do |f| %>
+            <%= f.hidden_field :reflectable_type, value: "WelcomeCheckIn" %>
+            <%= f.hidden_field :reflectable_id, value: @check_in.id %>
+            <%= f.text_area :content, rows: 3,
+                class: "w-full rounded-lg border-gray-300 shadow-sm text-sm focus:border-gray-500 focus:ring-gray-500",
+                placeholder: "What is here, really?" %>
+            <%= f.submit "Add reflection", class: "text-sm bg-gray-800 text-white px-4 py-1.5 rounded-lg hover:bg-gray-700 cursor-pointer" %>
+          <% end %>
+        </div>
+      <% elsif !authenticated? %>
+        <p class="text-xs text-gray-400 mt-4"><%= link_to "Sign in", new_session_path, class: "underline" %> to add a reflection.</p>
+      <% end %>
     </div>
   <% else %>
 

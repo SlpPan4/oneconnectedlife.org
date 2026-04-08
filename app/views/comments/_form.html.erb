@@ -1,0 +1,11 @@
+<%# locals: { commentable: } %>
+<turbo-frame id="comment_form_for_<%= dom_id(commentable) %>">
+  <%= form_with model: Comment.new, url: comments_path, class: "space-y-2" do |f| %>
+    <%= f.hidden_field :commentable_type, value: commentable.class.name %>
+    <%= f.hidden_field :commentable_id, value: commentable.id %>
+    <%= f.text_area :content, rows: 2,
+        class: "w-full rounded-lg border-gray-300 shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500",
+        placeholder: "Add a comment..." %>
+    <%= f.submit "Post comment", class: "text-sm bg-blue-600 text-white px-4 py-1.5 rounded-lg hover:bg-blue-700 cursor-pointer" %>
+  <% end %>
+</turbo-frame>

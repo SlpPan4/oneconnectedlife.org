@@ -91,6 +91,30 @@
     </div>
   <% end %>
 
+  <% if authenticated? %>
+    <section class="mt-10 pt-6 border-t border-gray-100">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Reflections</h2>
+      <div id="reflections_for_<%= dom_id(@video) %>" class="space-y-4 mb-4">
+        <% @video.reflections.recent.includes(:user).each do |r| %>
+          <div id="<%= dom_id(r) %>" class="bg-white rounded-lg border border-gray-200 p-4">
+            <p class="text-xs text-gray-400 mb-2">
+              <strong><%= r.user.display_name %></strong> — <%= r.submitted_at&.strftime("%b %-d, %Y") %>
+            </p>
+            <p class="text-gray-700 text-sm whitespace-pre-wrap"><%= r.content %></p>
+          </div>
+        <% end %>
+      </div>
+      <%= form_with model: Reflection.new, url: reflections_path, class: "space-y-2" do |f| %>
+        <%= f.hidden_field :reflectable_type, value: "Video" %>
+        <%= f.hidden_field :reflectable_id, value: @video.id %>
+        <%= f.text_area :content, rows: 3,
+            class: "w-full rounded-lg border-gray-300 shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500",
+            placeholder: "What landed for you?" %>
+        <%= f.submit "Save reflection", class: "text-sm bg-blue-600 text-white px-4 py-1.5 rounded-lg hover:bg-blue-700 cursor-pointer" %>
+      <% end %>
+    </section>
+  <% end %>
+
   <% if authenticated? && @video.uploader == Current.user %>
     <div class="mt-6 pt-4 border-t border-gray-100">
       <%= link_to "Edit", edit_video_path(@video), class: "text-sm text-gray-400 hover:text-gray-600" %>

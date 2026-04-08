@@ -49,6 +49,7 @@ class Participant < ApplicationRecord
   end
 
   def anonymize!
+    user&.reflections&.destroy_all
     reflections.destroy_all
     update!(
       name: "Deleted Participant ##{id}",

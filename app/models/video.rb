@@ -39,6 +39,7 @@ class Video < ApplicationRecord
   has_many :participants, through: :video_participants
   has_many :video_modules, dependent: :destroy
   has_many :life_updates, dependent: :nullify
+  has_many :reflections, as: :reflectable, dependent: :destroy
 
   validates :youtube_id, presence: true, uniqueness: true
   validates :title, presence: true

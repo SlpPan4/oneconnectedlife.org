@@ -27,6 +27,7 @@
 #
 class WelcomeCheckIn < ApplicationRecord
   belongs_to :user
+  has_many :reflections, as: :reflectable, dependent: :destroy
 
   validates :token, presence: true, uniqueness: true
   validates :score, inclusion: { in: -10..10 }, allow_nil: true

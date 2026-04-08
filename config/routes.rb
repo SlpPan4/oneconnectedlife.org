@@ -108,6 +108,8 @@ Rails.application.routes.draw do
   patch "/cgames/dashboard", to: "cg_dashboard#update"
   delete "/cgames/dashboard", to: "cg_dashboard#destroy"
   resources :reflections, only: %i[new create]
+  resources :comments, only: %i[create]
+  get "/cgames/coaching", to: "cg_coaching#show", as: :cg_coaching
   resources :events do
     resources :event_sessions, only: %i[new create edit update]
   end

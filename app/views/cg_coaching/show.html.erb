@@ -1,0 +1,59 @@
+<% content_for(:title, "Coaching — Connection Games") %>
+
+<div class="max-w-3xl mx-auto">
+  <h1 class="text-2xl font-bold text-gray-900 mb-6">Coaching</h1>
+
+  <% if @coachees.any? %>
+    <section class="mb-12">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Your coachees (<%= @coachees.size %>)</h2>
+      <% if @coachee_reflections.any? %>
+        <div class="space-y-6">
+          <% @coachee_reflections.each do |reflection| %>
+            <div class="bg-white rounded-lg border border-gray-200 p-5">
+              <p class="text-xs text-gray-400 mb-2">
+                <strong><%= reflection.user.display_name %></strong>
+                <% if reflection.reflectable_label %> on <%= reflection.reflectable_label %><% end %>
+                — <%= reflection.submitted_at&.strftime("%b %-d, %Y") %>
+              </p>
+              <p class="text-gray-700 whitespace-pre-wrap mb-4"><%= reflection.content %></p>
+
+              <div id="comments_for_<%= dom_id(reflection) %>" class="space-y-2 mb-3">
+                <%= render reflection.comments.chronological %>
+              </div>
+              <%= render "comments/form", commentable: reflection %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-gray-400">No reflections from your coachees yet.</p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if @my_coach %>
+    <section>
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Your coaching thread with <%= @my_coach.display_name %></h2>
+      <% if @my_thread.any? %>
+        <div class="space-y-6">
+          <% @my_thread.each do |reflection| %>
+            <div class="bg-white rounded-lg border border-gray-200 p-5">
+              <p class="text-xs text-gray-400 mb-2">
+                <% if reflection.reflectable_label %><%= reflection.reflectable_label %> — <% end %>
+                <%= reflection.submitted_at&.strftime("%b %-d, %Y") %>
+              </p>
+              <p class="text-gray-700 whitespace-pre-wrap mb-4"><%= reflection.content %></p>
+              <div id="comments_for_<%= dom_id(reflection) %>" class="space-y-2 mb-3">
+                <%= render reflection.comments.chronological %>
+              </div>
+              <%= render "comments/form", commentable: reflection %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-gray-400">No reflections yet. Start with your next event.</p>
+      <% end %>
+    </section>
+  <% elsif @coachees.empty? %>
+    <p class="text-gray-500">You don't have a coach yet. <%= link_to "Choose one in settings", settings_path(tab: "connection_games"), class: "text-blue-600 hover:underline" %>.</p>
+  <% end %>
+</div>

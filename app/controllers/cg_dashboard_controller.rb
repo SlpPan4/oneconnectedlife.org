@@ -3,8 +3,11 @@ class CgDashboardController < ApplicationController
     @participant = Current.user.participant
     if @participant
       @attendances = @participant.attendances.includes(event_session: :event).attended.order("event_sessions.starts_at DESC")
-      @reflections = @participant.reflections.by_participant.recent
+      @reflections = Current.user.reflections.by_participant.recent.includes(:reflectable)
       @coach_notes = @participant.reflections.by_coach.recent
+      @game_plays_by_session = @participant.game_plays
+                                            .includes(:connection_game, reflections: { comments: :user })
+                                            .group_by(&:event_session_id)
     end
     @coach = Current.user.coach
     @all_games = ConnectionGame.active.order(:name)

@@ -1,6 +1,6 @@
 class WelcomeCheckInsController < ApplicationController
   skip_before_action :require_authentication
-
+  before_action :resume_session_if_present
   before_action :set_check_in
 
   def show
@@ -29,6 +29,10 @@ class WelcomeCheckInsController < ApplicationController
   end
 
   private
+
+  def resume_session_if_present
+    resume_session
+  end
 
   def set_check_in
     @check_in = WelcomeCheckIn.find_by!(token: params[:token])

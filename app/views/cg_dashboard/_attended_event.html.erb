@@ -1,0 +1,24 @@
+<%# locals: { attendance:, game_plays: } %>
+<div class="bg-white rounded-lg border border-gray-200 p-4">
+  <div class="flex items-center justify-between mb-2">
+    <div>
+      <p class="font-medium text-gray-900"><%= attendance.event_session.display_title %></p>
+      <p class="text-sm text-gray-500"><%= attendance.event_session.starts_at.strftime("%a, %b %-d, %Y") %></p>
+    </div>
+    <%= link_to "Reflect on event", new_reflection_path(reflectable_type: "EventSession", reflectable_id: attendance.event_session.id),
+        class: "text-sm text-blue-600 hover:text-blue-800" %>
+  </div>
+
+  <% if game_plays.any? %>
+    <div class="mt-3 pt-3 border-t border-gray-100 space-y-1">
+      <p class="text-xs text-gray-500 mb-1">Games played:</p>
+      <% game_plays.each do |gp| %>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-gray-700"><%= gp.connection_game.name %></span>
+          <%= link_to "Reflect", new_reflection_path(reflectable_type: "GamePlay", reflectable_id: gp.id),
+              class: "text-xs text-blue-600 hover:text-blue-800" %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

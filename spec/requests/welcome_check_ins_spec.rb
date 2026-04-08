@@ -28,4 +28,34 @@ RSpec.describe "WelcomeCheckIns", type: :request do
       expect(check_in.reload.welcomed_at).to be_within(1.second).of(earlier)
     end
   end
+
+  describe "GET /welcome/check_in/:token reflection section on completed check-in" do
+    let(:check_in) { create(:welcome_check_in, user: user, welcomed: true, responded_at: 1.hour.ago) }
+
+    it "shows the reflection form when signed in as the check-in's user" do
+      sign_in_as(user)
+      get welcome_check_in_path(token: check_in.token)
+      expect(response.body).to include("A conscious look inside")
+      expect(response.body).to include("What is here, really?")
+    end
+
+    it "renders existing reflections on the check-in" do
+      create(:reflection, user: user, reflectable: check_in, content: "I noticed grief.")
+      sign_in_as(user)
+      get welcome_check_in_path(token: check_in.token)
+      expect(response.body).to include("I noticed grief.")
+    end
+
+    it "shows a sign-in prompt when not authenticated" do
+      get welcome_check_in_path(token: check_in.token)
+      expect(response.body).to include("Sign in")
+      expect(response.body).not_to include("What is here, really?")
+    end
+
+    it "does not show the form to a different signed-in user" do
+      sign_in_as(create(:user))
+      get welcome_check_in_path(token: check_in.token)
+      expect(response.body).not_to include("What is here, really?")
+    end
+  end
 end

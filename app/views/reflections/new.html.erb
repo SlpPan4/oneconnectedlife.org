@@ -2,8 +2,14 @@
 
 <div class="mx-auto max-w-lg">
   <h1 class="text-2xl font-bold text-gray-900 mb-2">Reflect</h1>
-  <% if @event_session %>
-    <p class="text-gray-500 mb-6"><%= @event_session.display_title %> — <%= @event_session.starts_at.strftime("%b %-d, %Y") %></p>
+  <% if @reflectable.is_a?(EventSession) %>
+    <p class="text-gray-500 mb-6"><%= @reflectable.display_title %> — <%= @reflectable.starts_at.strftime("%b %-d, %Y") %></p>
+  <% elsif @reflectable.is_a?(GamePlay) %>
+    <p class="text-gray-500 mb-6">On the game: <strong><%= @reflectable.connection_game.name %></strong></p>
+  <% elsif @reflectable.is_a?(Video) %>
+    <p class="text-gray-500 mb-6">On the video: <strong><%= @reflectable.title %></strong></p>
+  <% elsif @reflectable.is_a?(WelcomeCheckIn) %>
+    <p class="text-gray-500 mb-6">On your check-in from <%= @reflectable.created_at.strftime("%b %-d, %Y") %></p>
   <% end %>
 
   <div class="bg-gray-50 rounded-lg border border-gray-200 p-5 mb-6 text-sm text-gray-600">
@@ -29,7 +35,10 @@
       </div>
     <% end %>
 
-    <%= f.hidden_field :event_session_id %>
+    <% if @reflectable %>
+      <%= f.hidden_field :reflectable_type, value: @reflectable.class.name %>
+      <%= f.hidden_field :reflectable_id, value: @reflectable.id %>
+    <% end %>
 
     <div>
       <%= f.label :content, "Your reflection", class: "block text-sm font-medium text-gray-700 mb-1" %>

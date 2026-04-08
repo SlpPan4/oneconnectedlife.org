@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_08_041443) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_08_050052) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -112,6 +112,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_041443) do
     t.datetime "updated_at", null: false
     t.string "verification_key", null: false
     t.index ["verification_key"], name: "index_challenges_on_verification_key", unique: true
+  end
+
+  create_table "comments", force: :cascade do |t|
+    t.bigint "commentable_id", null: false
+    t.string "commentable_type", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["commentable_type", "commentable_id"], name: "index_comments_on_commentable_type_and_commentable_id"
+    t.index ["user_id"], name: "index_comments_on_user_id"
   end
 
   create_table "connection_games", force: :cascade do |t|
@@ -412,11 +423,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_041443) do
     t.text "content", null: false
     t.datetime "created_at", null: false
     t.integer "event_session_id"
-    t.integer "participant_id", null: false
+    t.integer "participant_id"
+    t.integer "reflectable_id"
+    t.string "reflectable_type"
     t.datetime "submitted_at"
     t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
     t.index ["event_session_id"], name: "index_reflections_on_event_session_id"
     t.index ["participant_id"], name: "index_reflections_on_participant_id"
+    t.index ["reflectable_type", "reflectable_id"], name: "index_reflections_on_reflectable"
+    t.index ["user_id"], name: "index_reflections_on_user_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -615,6 +631,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_041443) do
   add_foreign_key "attendances", "participants"
   add_foreign_key "challenge_enrollments", "challenges"
   add_foreign_key "challenge_enrollments", "users"
+  add_foreign_key "comments", "users"
   add_foreign_key "customer_relationships", "users", column: "customer_id"
   add_foreign_key "customer_relationships", "users", column: "performer_id"
   add_foreign_key "event_sessions", "events"
@@ -639,6 +656,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_041443) do
   add_foreign_key "promises", "users", column: "performer_id"
   add_foreign_key "reflections", "event_sessions"
   add_foreign_key "reflections", "participants"
+  add_foreign_key "reflections", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "users", "users", column: "coach_id"
   add_foreign_key "verbs", "users"

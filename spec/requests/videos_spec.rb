@@ -115,6 +115,20 @@ RSpec.describe "Videos", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    it "shows the reflections section to authenticated viewers" do
+      sign_in_as(user)
+      get video_path(video)
+      expect(response.body).to include("Reflections")
+      expect(response.body).to include("What landed for you?")
+    end
+
+    it "renders existing reflections on the video" do
+      create(:reflection, user: user, reflectable: video, content: "I felt seen.")
+      sign_in_as(user)
+      get video_path(video)
+      expect(response.body).to include("I felt seen.")
+    end
+
     it "shows the transcript section when transcript is present" do
       video.update!(transcript: "[0:00] Hello everyone.\n[0:15] T-group facilitation.")
       sign_in_as(user)

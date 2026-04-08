@@ -1,0 +1,4 @@
+<%= turbo_stream.append "comments_for_#{dom_id(@commentable)}",
+      partial: "comments/comment", locals: { comment: @comment } %>
+<%= turbo_stream.replace "comment_form_for_#{dom_id(@commentable)}",
+      partial: "comments/form", locals: { commentable: @commentable } %>
