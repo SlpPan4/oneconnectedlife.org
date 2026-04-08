@@ -6,6 +6,8 @@
     <%= link_to "Done for now", manual_root_path, class: "text-sm text-gray-500 hover:text-gray-800 underline" %>
   </div>
 
+  <p class="text-xs text-gray-500"><%= link_to "Don't see what you need? Add your own question.", new_missing_manual_question_path, class: "underline hover:text-gray-800" %></p>
+
   <% @entries.each do |entry| %>
     <% question = entry.missing_manual_question %>
     <%= form_with model: entry, url: manual_save_answer_path, method: :post, local: true, class: "bg-white border border-gray-200 rounded-lg p-6 space-y-4" do |f| %>

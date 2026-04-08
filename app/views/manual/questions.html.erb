@@ -8,6 +8,10 @@
 
   <p class="text-gray-600">Pick anything that catches your eye. You don't have to do them in order.</p>
 
+  <p>
+    <%= link_to "+ Add your own question", new_missing_manual_question_path, class: "inline-block text-sm text-blue-700 hover:underline" %>
+  </p>
+
   <% @questions_by_category.each do |category, questions| %>
     <section class="bg-white border border-gray-200 rounded-lg p-6 space-y-3">
       <h2 class="text-lg font-semibold text-gray-900"><%= category %></h2>

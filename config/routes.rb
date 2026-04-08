@@ -168,6 +168,7 @@ Rails.application.routes.draw do
   patch "/manual/profile",             to: "manual#update_profile", as: :manual_profile
   get   "/manual/from/:handle",        to: "manual#from",           as: :manual_from
   resources :missing_manual_shares, only: %i[new create destroy], path: "manual/shares"
+  resources :missing_manual_questions, only: %i[new create], path: "manual/custom-questions"
 
   # ── Welcome What Is ────────────────────────────────────────────────
   get "/welcome", to: "welcome_dashboard#show", as: :welcome_root
@@ -211,6 +212,7 @@ Rails.application.routes.draw do
     resources :aktions, only: %i[index show]
     resources :videos, only: %i[index show edit update destroy]
     resources :participants
+    resources :missing_manual_questions, only: %i[index update]
   end
 
   # Webhooks

@@ -1,0 +1,41 @@
+<% content_for(:title) { "Missing Manual moderation — Admin" } %>
+
+<div class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+  <h1 class="text-2xl font-semibold text-gray-900">Missing Manual — pending questions</h1>
+
+  <% if @questions.empty? %>
+    <p class="text-gray-600">Nothing pending. The community is quiet.</p>
+  <% else %>
+    <% @questions.each do |q| %>
+      <%= form_with model: q, url: admin_missing_manual_question_path(q), method: :patch, local: true, class: "bg-white border border-gray-200 rounded-lg p-5 space-y-3" do |f| %>
+        <p class="text-xs text-gray-500">Submitted by @<%= q.creator&.handle %> on <%= q.created_at.to_date %></p>
+
+        <div>
+          <%= f.label :text, "Question", class: "block text-xs font-medium text-gray-700" %>
+          <%= f.text_area :text, rows: 2, class: "w-full rounded border-gray-300 text-sm" %>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <%= f.label :category, class: "block text-xs font-medium text-gray-700" %>
+            <%= f.text_field :category, class: "w-full rounded border-gray-300 text-sm" %>
+          </div>
+          <div>
+            <%= f.label :default_importance, class: "block text-xs font-medium text-gray-700" %>
+            <%= f.select :default_importance, HellYesScale.options_for_select, {}, class: "w-full rounded border-gray-300 text-sm" %>
+          </div>
+        </div>
+
+        <div>
+          <%= label_tag :reason, "Rejection reason (optional)", class: "block text-xs font-medium text-gray-700" %>
+          <%= text_field_tag :reason, nil, class: "w-full rounded border-gray-300 text-sm", placeholder: "Sent to the user if you reject" %>
+        </div>
+
+        <div class="flex gap-2">
+          <%= button_tag "Approve", name: :decision, value: "approve", class: "px-4 py-2 bg-green-600 text-white rounded text-sm hover:bg-green-700" %>
+          <%= button_tag "Reject (keep private)", name: :decision, value: "reject", class: "px-4 py-2 bg-gray-200 text-gray-800 rounded text-sm hover:bg-gray-300" %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
