@@ -1,0 +1,25 @@
+<div id="resource-form">
+  <h3 class="text-sm font-medium text-gray-700 mb-2">Add a resource</h3>
+  <%= form_with model: resource, url: welcome_resources_path, class: "space-y-2" do |f| %>
+    <% if resource.errors.any? %>
+      <div class="text-xs text-red-600">
+        <%= resource.errors.full_messages.join(", ") %>
+      </div>
+    <% end %>
+
+    <div class="flex gap-2">
+      <%= f.select :kind, WelcomeResource::KINDS.map { |k| [k.humanize, k] }, {},
+            class: "rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500 text-sm" %>
+      <%= f.text_field :title, placeholder: "Title", required: true,
+            class: "flex-1 rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500 text-sm" %>
+    </div>
+
+    <%= f.text_field :url, placeholder: "URL (optional, for links/videos)",
+          class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500 text-sm" %>
+
+    <%= f.text_area :body, rows: 2, placeholder: "Notes, quote text, phone number… (optional)",
+          class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500 text-sm" %>
+
+    <%= f.submit "Add", class: "px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 cursor-pointer text-sm" %>
+  <% end %>
+</div>

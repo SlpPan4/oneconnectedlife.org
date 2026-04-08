@@ -126,7 +126,10 @@
     <%# ── Recent check-ins ── %>
     <div class="flex items-center justify-between">
       <h2 class="text-lg font-semibold text-gray-900">Recent Check-ins</h2>
-      <%= link_to "Settings", edit_welcome_profile_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+      <div class="flex items-center gap-4">
+        <%= link_to "When I'm below the line", welcome_below_the_line_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+        <%= link_to "Settings", edit_welcome_profile_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+      </div>
     </div>
 
     <% if @team_data %>

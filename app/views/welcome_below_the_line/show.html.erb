@@ -1,0 +1,36 @@
+<% content_for(:title) { "When I'm below the line — Welcome What Is" } %>
+
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-900">When I'm below the line</h1>
+    <%= link_to "Back", welcome_root_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+  </div>
+
+  <p class="text-sm text-gray-600">
+    Welcome the feeling first. Then, if you want, here's your plan.
+  </p>
+
+  <%# ── Strategies ── %>
+  <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">My strategies</h2>
+    <p class="text-sm text-gray-500 mb-4">Things you've chosen that help you when you're below the line.</p>
+
+    <%= render "welcome_profiles/strategy_list", strategies: @strategies, catalog: @catalog %>
+  </div>
+
+  <%# ── Resources ── %>
+  <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">My resources</h2>
+    <p class="text-sm text-gray-500 mb-4">Quotes, links, videos, notes, or people to reach when you need them.</p>
+
+    <div id="resource-list" class="space-y-2 mb-6">
+      <% @resources.each do |resource| %>
+        <%= render "welcome_resources/resource", resource: resource %>
+      <% end %>
+    </div>
+
+    <div id="resource-form">
+      <%= render "welcome_resources/form", resource: @resource %>
+    </div>
+  </div>
+</div>

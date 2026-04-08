@@ -17,6 +17,7 @@ class WelcomeCheckInsController < ApplicationController
       @check_in.welcomed = true
       @check_in.welcomed_at ||= Time.current
       maybe_show_strategy
+      @show_below_the_line_link = below_the_line?
     end
 
     @check_in.save!
@@ -43,7 +44,7 @@ class WelcomeCheckInsController < ApplicationController
   end
 
   def maybe_show_strategy
-    return if @check_in.score.nil? || @check_in.score >= -1
+    return unless below_the_line?
 
     strategies = @user.welcome_strategies.ordered
     return if strategies.empty?
@@ -51,5 +52,9 @@ class WelcomeCheckInsController < ApplicationController
     strategy = strategies.sample
     @check_in.strategy_shown = strategy.label
     @strategy = strategy
+  end
+
+  def below_the_line?
+    @check_in.score.present? && @check_in.score <= -2
   end
 end

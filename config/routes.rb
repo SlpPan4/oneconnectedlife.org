@@ -161,6 +161,8 @@ Rails.application.routes.draw do
   post "/welcome/test_check_in/:user_id", to: "welcome_dashboard#test_check_in", as: :welcome_test_check_in
   resource :welcome_profile, only: %i[edit update], path: "welcome/profile"
   resources :welcome_strategies, only: %i[create destroy], path: "welcome/strategies"
+  get "/welcome/below-the-line", to: "welcome_below_the_line#show", as: :welcome_below_the_line
+  resources :welcome_resources, only: %i[create update destroy], path: "welcome/resources"
   resources :welcome_partnerships, only: %i[new create], path: "welcome/partner" do
     member do
       patch :accept

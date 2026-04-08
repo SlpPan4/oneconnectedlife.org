@@ -1,8 +1,17 @@
-<% if @strategy %>
+<% if @strategy || @show_below_the_line_link %>
   <%= turbo_stream.update "strategy-area" do %>
-    <div class="bg-white rounded-xl border border-gray-200 p-6 mb-4">
-      <p class="text-sm text-gray-500 mb-2">A strategy for you right now:</p>
-      <p class="text-lg font-medium text-gray-800"><%= @strategy.label %></p>
+    <div class="bg-white rounded-xl border border-gray-200 p-6 mb-4 space-y-3">
+      <% if @strategy %>
+        <div>
+          <p class="text-sm text-gray-500 mb-2">A strategy for you right now:</p>
+          <p class="text-lg font-medium text-gray-800"><%= @strategy.label %></p>
+        </div>
+      <% end %>
+      <% if @show_below_the_line_link %>
+        <%= link_to "See your full plan for when you're below the line →",
+              welcome_below_the_line_path,
+              class: "inline-block text-sm text-blue-600 hover:underline" %>
+      <% end %>
     </div>
   <% end %>
 <% end %>

@@ -76,6 +76,7 @@ class User < ApplicationRecord
   # Welcome What Is
   has_one :welcome_profile, dependent: :destroy
   has_many :welcome_strategies, dependent: :destroy
+  has_many :welcome_resources, dependent: :destroy
   has_many :welcome_check_ins, dependent: :destroy
   has_many :welcome_partnerships_as_user, class_name: "WelcomePartnership", foreign_key: :user_id, dependent: :destroy
   has_many :welcome_partnerships_as_partner, class_name: "WelcomePartnership", foreign_key: :partner_id, dependent: :destroy
