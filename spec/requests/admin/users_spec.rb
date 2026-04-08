@@ -13,6 +13,26 @@ RSpec.describe "Admin::Users", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(ERB::Util.html_escape(user.display_name))
     end
+
+    describe "sorting" do
+      let!(:alice) { create(:user, name: "Alice") }
+      let!(:zach)  { create(:user, name: "Zach") }
+
+      it "sorts by name ascending" do
+        get admin_users_path(sort: "name", dir: "asc")
+        expect(response.body.index("Alice")).to be < response.body.index("Zach")
+      end
+
+      it "sorts by name descending" do
+        get admin_users_path(sort: "name", dir: "desc")
+        expect(response.body.index("Zach")).to be < response.body.index("Alice")
+      end
+
+      it "ignores bogus sort columns and falls back to created_at" do
+        get admin_users_path(sort: "password_digest")
+        expect(response).to have_http_status(:ok)
+      end
+    end
   end
 
   describe "POST /admin/users/:id/impersonate" do

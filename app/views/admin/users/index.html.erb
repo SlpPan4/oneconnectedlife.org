@@ -3,12 +3,18 @@
 
   <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
     <table class="w-full text-sm">
+      <% sort_link = ->(col, label) {
+        next_dir = (@sort == col && @dir == "asc") ? "desc" : "asc"
+        arrow = (@sort == col) ? (@dir == "asc" ? " ↑" : " ↓") : ""
+        link_to "#{label}#{arrow}", admin_users_path(sort: col, dir: next_dir),
+                class: "hover:text-gray-900"
+      } %>
       <thead class="bg-gray-50 border-b border-gray-200">
         <tr>
-          <th class="text-left px-4 py-3 font-medium text-gray-600">ID</th>
-          <th class="text-left px-4 py-3 font-medium text-gray-600">Name</th>
-          <th class="text-left px-4 py-3 font-medium text-gray-600">Email</th>
-          <th class="text-left px-4 py-3 font-medium text-gray-600">Joined</th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600"><%= sort_link.("id", "ID") %></th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600"><%= sort_link.("name", "Name") %></th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600"><%= sort_link.("email_address", "Email") %></th>
+          <th class="text-left px-4 py-3 font-medium text-gray-600"><%= sort_link.("created_at", "Joined") %></th>
           <th class="text-left px-4 py-3 font-medium text-gray-600">Promises</th>
           <th class="text-right px-4 py-3 font-medium text-gray-600">Actions</th>
         </tr>

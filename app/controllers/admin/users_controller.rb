@@ -2,8 +2,12 @@ module Admin
   class UsersController < BaseController
     skip_before_action :require_admin, only: :stop_impersonating
     before_action :require_impersonating, only: :stop_impersonating
+    SORTABLE_COLUMNS = %w[id name email_address created_at].freeze
+
     def index
-      @users = User.where(bot: false).order(created_at: :desc)
+      @sort = SORTABLE_COLUMNS.include?(params[:sort]) ? params[:sort] : "created_at"
+      @dir  = params[:dir] == "asc" ? "asc" : "desc"
+      @users = User.where(bot: false).order("#{@sort} #{@dir}")
     end
 
     def show
