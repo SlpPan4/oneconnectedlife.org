@@ -71,6 +71,22 @@ RSpec.describe WelcomeCheckInScheduler do
     end
   end
 
+  describe "#seed_for_today (regression: must be process-stable)" do
+    # Ruby's String#hash is salted with a per-process random seed, so using it
+    # for seeding silently changes the "deterministic" schedule on every Puma
+    # restart. Pin the seed to a SHA256-derived integer that is identical
+    # across processes, deploys, and container restarts.
+    it "returns a fixed SHA256-derived integer for a known date + user_id" do
+      pinned_user = build_stubbed(:user, id: 42)
+      pinned_scheduler = described_class.new(pinned_user)
+      expected = Digest::SHA256.hexdigest("2026-04-08-42").to_i(16)
+
+      travel_to Time.zone.parse("2026-04-08 12:00") do
+        expect(pinned_scheduler.send(:seed_for_today)).to eq(expected)
+      end
+    end
+  end
+
   describe "#todays_slots" do
     it "returns one slot per scheduled check-in for the day" do
       travel_to Time.zone.parse("08:00") do

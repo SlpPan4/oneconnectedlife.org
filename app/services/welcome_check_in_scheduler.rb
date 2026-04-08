@@ -1,3 +1,5 @@
+require "digest"
+
 class WelcomeCheckInScheduler
   MIN_GAP_MINUTES = 60
 
@@ -100,16 +102,22 @@ class WelcomeCheckInScheduler
   end
 
   # Deterministic-random times seeded by date + user_id.
-  # Same times on every 30-min poll within a day, different day-to-day and user-to-user.
+  # Stable across processes, deploys, and container restarts within a day.
+  # NOTE: do NOT use String#hash for seeding — Ruby salts it with a per-process
+  # random seed, so the "deterministic" schedule would silently change on every
+  # Puma restart. SHA256 gives a stable integer.
   def scheduled_times_for_today
-    seed = (Date.current.to_s + @user.id.to_s).hash
-    rng = Random.new(seed)
+    rng = Random.new(seed_for_today)
 
     start_min = @profile.waking_start_hour * 60
     end_min = @profile.waking_end_hour * 60
     count = @profile.check_ins_per_day
 
     pick_random_times(rng, start_min, end_min, count)
+  end
+
+  def seed_for_today
+    Digest::SHA256.hexdigest("#{Date.current}-#{@user.id}").to_i(16)
   end
 
   def pick_random_times(rng, start_min, end_min, count)
