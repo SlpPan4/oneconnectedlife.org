@@ -85,6 +85,10 @@ class User < ApplicationRecord
   has_many :welcome_team_memberships, dependent: :destroy
   has_many :welcome_teams, through: :welcome_team_memberships
 
+  # Missing Manual
+  has_one :missing_manual_profile, dependent: :destroy
+  has_many :missing_manual_entries, dependent: :destroy
+
   # Phone verification (shared across modules)
   has_many :phone_verifications, dependent: :destroy
 
@@ -187,6 +191,10 @@ class User < ApplicationRecord
 
   def action_game_profile!
     action_game_profile || create_action_game_profile!
+  end
+
+  def missing_manual_profile!
+    missing_manual_profile || create_missing_manual_profile!
   end
 
   def active_welcome_partnership

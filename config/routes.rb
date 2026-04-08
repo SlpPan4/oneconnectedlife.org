@@ -159,6 +159,9 @@ Rails.application.routes.draw do
     end
   end
 
+  # ── Missing Manual ─────────────────────────────────────────────────
+  get "/manual", to: "manual#index", as: :manual_root
+
   # ── Welcome What Is ────────────────────────────────────────────────
   get "/welcome", to: "welcome_dashboard#show", as: :welcome_root
   post "/welcome/test_check_in/:user_id", to: "welcome_dashboard#test_check_in", as: :welcome_test_check_in

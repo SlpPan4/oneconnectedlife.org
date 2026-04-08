@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_08_061129) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_08_061559) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -269,6 +269,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_061129) do
     t.string "video_url"
     t.index ["user_id"], name: "index_life_updates_on_user_id"
     t.index ["video_id"], name: "index_life_updates_on_video_id"
+  end
+
+  create_table "missing_manual_entries", force: :cascade do |t|
+    t.text "answer"
+    t.json "contexts", default: []
+    t.datetime "created_at", null: false
+    t.integer "importance"
+    t.integer "missing_manual_question_id", null: false
+    t.integer "privacy", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["missing_manual_question_id"], name: "index_missing_manual_entries_on_missing_manual_question_id"
+    t.index ["user_id", "missing_manual_question_id"], name: "index_mm_entries_on_user_and_question", unique: true
+    t.index ["user_id"], name: "index_missing_manual_entries_on_user_id"
+  end
+
+  create_table "missing_manual_profiles", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "manual_title_style", default: 0, null: false
+    t.integer "questions_per_page", default: 1, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_missing_manual_profiles_on_user_id", unique: true
   end
 
   create_table "missing_manual_questions", force: :cascade do |t|
@@ -659,6 +682,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_061129) do
   add_foreign_key "invitations", "users", column: "inviter_id"
   add_foreign_key "life_updates", "users"
   add_foreign_key "life_updates", "videos"
+  add_foreign_key "missing_manual_entries", "missing_manual_questions"
+  add_foreign_key "missing_manual_entries", "users"
+  add_foreign_key "missing_manual_profiles", "users"
   add_foreign_key "missing_manual_questions", "users", column: "creator_id"
   add_foreign_key "module_registrations", "users"
   add_foreign_key "notifications", "promises"
