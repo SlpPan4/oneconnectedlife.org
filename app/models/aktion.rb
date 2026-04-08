@@ -14,26 +14,34 @@
 #  value_score      :integer
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
+#  action_team_id   :integer
 #  google_event_id  :string
 #  user_id          :integer          not null
 #  verb_id          :integer
 #
 # Indexes
 #
+#  index_aktions_on_action_team_id        (action_team_id)
 #  index_aktions_on_user_id               (user_id)
 #  index_aktions_on_user_id_and_timeslot  (user_id,timeslot) UNIQUE
 #  index_aktions_on_verb_id               (verb_id)
 #
 # Foreign Keys
 #
-#  user_id  (user_id => users.id)
-#  verb_id  (verb_id => verbs.id)
+#  action_team_id  (action_team_id => action_teams.id)
+#  user_id         (user_id => users.id)
+#  verb_id         (verb_id => verbs.id)
 #
 class Aktion < ApplicationRecord
   belongs_to :user
   belongs_to :verb, optional: true
+  belongs_to :action_team, optional: true
+  alias_attribute :team_id, :action_team_id
+  alias_method :team, :action_team
 
   attr_accessor :force_broadcast
+
+  before_validation :infer_team_from_verb
 
   after_create_commit :broadcast_dashboard_refresh
   after_update_commit :broadcast_dashboard_refresh, unless: :skip_broadcast?
@@ -155,5 +163,12 @@ class Aktion < ApplicationRecord
 
   def broadcast_dashboard_refresh
     Turbo::StreamsChannel.broadcast_action_to("action_dashboard_user_#{user_id}", action: "refresh")
+  end
+
+  def infer_team_from_verb
+    return if action_team_id.present?
+    return unless verb&.action_team_id
+
+    self.action_team_id = verb.action_team_id
   end
 end

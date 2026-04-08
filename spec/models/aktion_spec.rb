@@ -14,20 +14,23 @@
 #  value_score      :integer
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
+#  action_team_id   :integer
 #  google_event_id  :string
 #  user_id          :integer          not null
 #  verb_id          :integer
 #
 # Indexes
 #
+#  index_aktions_on_action_team_id        (action_team_id)
 #  index_aktions_on_user_id               (user_id)
 #  index_aktions_on_user_id_and_timeslot  (user_id,timeslot) UNIQUE
 #  index_aktions_on_verb_id               (verb_id)
 #
 # Foreign Keys
 #
-#  user_id  (user_id => users.id)
-#  verb_id  (verb_id => verbs.id)
+#  action_team_id  (action_team_id => action_teams.id)
+#  user_id         (user_id => users.id)
+#  verb_id         (verb_id => verbs.id)
 #
 require "rails_helper"
 
@@ -245,6 +248,29 @@ RSpec.describe Aktion, type: :model do
       expect {
         aktion.destroy
       }.not_to have_enqueued_job(SyncAktionToCalendarJob)
+    end
+  end
+
+  describe "team inference from verb" do
+    let(:user) { create(:user) }
+    let(:team) { create(:action_team, user: user, name: "OCL", color: "blue-500") }
+    let(:tagged_verb) { Verb.create!(name: "Programming", user: user, action_team: team) }
+
+    it "auto-fills action_team_id from the verb's team on create" do
+      aktion = create(:aktion, user: user, verb: tagged_verb, action_team_id: nil)
+      expect(aktion.action_team_id).to eq(team.id)
+    end
+
+    it "does not overwrite an explicit team choice" do
+      other = create(:action_team, user: user, name: "Saxion", color: "amber-500")
+      aktion = create(:aktion, user: user, verb: tagged_verb, action_team: other)
+      expect(aktion.action_team_id).to eq(other.id)
+    end
+
+    it "leaves team blank when the verb has no team" do
+      untagged = Verb.create!(name: "Writing", user: user)
+      aktion = create(:aktion, user: user, verb: untagged)
+      expect(aktion.action_team_id).to be_nil
     end
   end
 end

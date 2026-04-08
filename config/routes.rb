@@ -142,12 +142,17 @@ Rails.application.routes.draw do
   # ── Action Game ───────────────────────────────────────────────────
   get "/actions", to: "action_dashboard#show", as: :actions_root
   get "/actions/history", to: "aktions#index", as: :actions_history
+  resource :action_game_profile, only: %i[update], path: "actions/settings"
+  resources :action_teams, path: "actions/teams", except: %i[show] do
+    member do
+      post :retag
+    end
+  end
   resources :aktions, path: "actions", only: %i[show create update] do
     member do
       patch :stop
     end
   end
-  resource :action_game_profile, only: %i[update], path: "actions/settings"
   resources :action_imports, only: %i[new create], path: "actions/import" do
     collection do
       post :preview

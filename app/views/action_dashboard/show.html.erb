@@ -66,6 +66,12 @@
           </div>
           <div class="flex gap-3">
             <%= f.text_field :focus, name: "aktion[focus]", value: @last_aktion&.focus, placeholder: "What were you focused on?", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300", required: true %>
+            <% user_teams = Current.user.action_teams.ordered %>
+            <% if user_teams.any? %>
+              <%= select_tag "aktion[action_team_id]",
+                    options_for_select([["No team", ""]] + user_teams.map { |t| [t.name, t.id] }, @last_aktion&.action_team_id),
+                    class: "rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300" %>
+            <% end %>
             <%= f.submit "Add", class: "bg-red-600 text-white px-8 py-2 rounded-lg hover:bg-red-700 cursor-pointer font-bold text-lg" %>
           </div>
           <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer bg-amber-50 rounded-lg px-3 py-2">
@@ -126,6 +132,12 @@
           </div>
           <div class="flex gap-3">
             <%= f.text_field :focus, name: "aktion[focus]", value: @continue ? @last_aktion.focus : nil, placeholder: "Specific focus (e.g., Fix the auth crash)", class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300", required: true %>
+            <% user_teams = Current.user.action_teams.ordered %>
+            <% if user_teams.any? %>
+              <%= select_tag "aktion[action_team_id]",
+                    options_for_select([["No team", ""]] + user_teams.map { |t| [t.name, t.id] }, @continue ? @last_aktion&.action_team_id : nil),
+                    class: "rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-300" %>
+            <% end %>
             <%= f.submit "Commit", class: "bg-red-600 text-white px-8 py-2 rounded-lg hover:bg-red-700 cursor-pointer font-bold text-lg" %>
           </div>
           <% if @last_aktion %>

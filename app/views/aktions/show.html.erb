@@ -27,9 +27,14 @@
       <div class="flex items-center justify-between">
         <div>
           <p class="text-lg font-semibold text-gray-900"><%= @aktion.focus %></p>
-          <% if @aktion.verb %>
-            <p class="text-sm text-gray-500"><%= @aktion.verb.display_name %></p>
-          <% end %>
+          <div class="flex items-center gap-2 mt-0.5">
+            <% if @aktion.action_team %>
+              <span class="<%= team_badge_classes(@aktion.action_team) %> text-xs font-medium px-2.5 py-0.5 rounded-full"><%= @aktion.action_team.name %></span>
+            <% end %>
+            <% if @aktion.verb %>
+              <p class="text-sm text-gray-500"><%= @aktion.verb.display_name %></p>
+            <% end %>
+          </div>
         </div>
         <% if @editable && @profile.expert? %>
           <%= link_to "Edit", aktion_path(@aktion, edit: true), class: "text-sm text-blue-600 hover:text-blue-800" %>

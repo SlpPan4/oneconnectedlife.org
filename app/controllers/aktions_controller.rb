@@ -66,6 +66,7 @@ class AktionsController < ApplicationController
       timeslot: timeslot,
       focus: params[:aktion][:focus],
       verb: find_or_create_verb,
+      action_team_id: team_id_param,
       choice_confirmed: params[:aktion][:choice_confirmed] == "1"
     )
 
@@ -100,7 +101,9 @@ class AktionsController < ApplicationController
   private
 
   def aktion_params
-    permitted = params.require(:aktion).permit(:flow_score, :flow_notes, :value_score, :value_notes, :completed, break_activities: {})
+    permitted = params.require(:aktion).permit(:flow_score, :flow_notes, :value_score, :value_notes, :completed, :action_team_id, break_activities: {})
+    # Allow clearing the team via empty string
+    permitted[:action_team_id] = nil if permitted[:action_team_id] == ""
     # Experts can edit focus and verb after committing
     if Current.user.action_game_profile!.expert?
       permitted[:focus] = params[:aktion][:focus] if params[:aktion][:focus].present?
@@ -109,6 +112,12 @@ class AktionsController < ApplicationController
       end
     end
     permitted
+  end
+
+  def team_id_param
+    raw = params.dig(:aktion, :action_team_id) || params.dig(:aktion, :team_id)
+    return nil if raw.blank?
+    Current.user.action_teams.where(id: raw).pick(:id)
   end
 
   def find_or_create_verb

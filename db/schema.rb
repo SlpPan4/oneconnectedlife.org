@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_08_062615) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_08_093035) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -22,6 +22,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_062615) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["user_id"], name: "index_action_game_profiles_on_user_id", unique: true
+  end
+
+  create_table "action_teams", force: :cascade do |t|
+    t.string "color", null: false
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id", "name"], name: "index_action_teams_on_user_id_and_name", unique: true
+    t.index ["user_id"], name: "index_action_teams_on_user_id"
   end
 
   create_table "active_storage_attachments", force: :cascade do |t|
@@ -53,6 +64,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_062615) do
   end
 
   create_table "aktions", force: :cascade do |t|
+    t.integer "action_team_id"
     t.json "break_activities"
     t.boolean "choice_confirmed", default: false, null: false
     t.boolean "completed", default: false, null: false
@@ -67,6 +79,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_062615) do
     t.text "value_notes"
     t.integer "value_score"
     t.integer "verb_id"
+    t.index ["action_team_id"], name: "index_aktions_on_action_team_id"
     t.index ["user_id", "timeslot"], name: "index_aktions_on_user_id_and_timeslot", unique: true
     t.index ["user_id"], name: "index_aktions_on_user_id"
     t.index ["verb_id"], name: "index_aktions_on_verb_id"
@@ -537,11 +550,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_062615) do
   end
 
   create_table "verbs", force: :cascade do |t|
+    t.integer "action_team_id"
     t.datetime "created_at", null: false
     t.string "name", null: false
     t.integer "parent_id"
     t.datetime "updated_at", null: false
     t.integer "user_id"
+    t.index ["action_team_id"], name: "index_verbs_on_action_team_id"
     t.index ["name", "parent_id"], name: "index_verbs_on_name_and_parent_id", unique: true
     t.index ["parent_id"], name: "index_verbs_on_parent_id"
     t.index ["user_id"], name: "index_verbs_on_user_id"
@@ -672,8 +687,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_062615) do
   end
 
   add_foreign_key "action_game_profiles", "users"
+  add_foreign_key "action_teams", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "aktions", "action_teams"
   add_foreign_key "aktions", "users"
   add_foreign_key "aktions", "verbs"
   add_foreign_key "attendances", "event_sessions"
@@ -714,6 +731,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_062615) do
   add_foreign_key "reflections", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "users", "users", column: "coach_id"
+  add_foreign_key "verbs", "action_teams"
   add_foreign_key "verbs", "users"
   add_foreign_key "verbs", "verbs", column: "parent_id"
   add_foreign_key "video_modules", "videos"

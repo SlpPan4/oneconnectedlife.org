@@ -103,15 +103,21 @@
             <% @grid[col[:range]].each do |slot| %>
               <% aktion = @day_map[slot] %>
               <% is_past = slot < now_slot %>
-              <div class="px-3 py-1.5 flex items-start<%= ' hover:bg-gray-50' if aktion %>">
+              <% team_border = aktion ? team_border_class(aktion.action_team) : "border-transparent" %>
+              <div class="px-3 py-1.5 flex items-start border-l-4 <%= team_border %><%= ' hover:bg-gray-50' if aktion %>">
                 <% if aktion %>
                   <div class="flex items-start gap-2 w-full">
                     <span class="text-[11px] text-gray-400 whitespace-nowrap w-10 shrink-0 pt-0.5"><%= slot.in_time_zone(timezone).strftime("%-l:%M") %></span>
                     <div class="min-w-0 flex-1">
                       <% case display %>
                       <% when "summary" %>
-                        <% if aktion.verb %>
-                          <span class="text-[10px] text-gray-400"><%= aktion.verb.display_name %></span>
+                        <% if aktion.verb || aktion.action_team %>
+                          <span class="text-[10px] text-gray-400">
+                            <% if aktion.action_team %>
+                              <span class="<%= team_badge_classes(aktion.action_team) %> px-1 rounded"><%= aktion.action_team.name %></span>
+                            <% end %>
+                            <% if aktion.verb %><%= aktion.verb.display_name %><% end %>
+                          </span>
                         <% end %>
                         <%= link_to aktion.focus, aktion_path(aktion), class: "block text-xs font-medium text-gray-900 hover:text-blue-600 truncate" %>
                       <% when "flow" %>

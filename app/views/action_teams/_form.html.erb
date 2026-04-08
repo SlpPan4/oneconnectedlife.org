@@ -1,0 +1,51 @@
+<%= form_with model: team, url: team.persisted? ? action_team_path(team) : action_teams_path, class: "space-y-4" do |f| %>
+  <% if team.errors.any? %>
+    <div class="rounded border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+      <%= team.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :name, class: "block text-xs font-medium text-gray-700 mb-1" %>
+    <%= f.text_field :name, placeholder: "OCL", required: true, class: "block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+  </div>
+
+  <div>
+    <label class="block text-xs font-medium text-gray-700 mb-2">Color</label>
+    <div class="flex flex-wrap gap-2">
+      <% ActionTeam::COLORS.each do |color| %>
+        <label class="cursor-pointer">
+          <%= f.radio_button :color, color, class: "sr-only peer" %>
+          <span class="block w-7 h-7 rounded-full bg-<%= color %> ring-2 ring-transparent peer-checked:ring-gray-900 hover:ring-gray-400"></span>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
+  <% if team.persisted? %>
+    <div>
+      <label class="block text-xs font-medium text-gray-700 mb-2">Verbs in this team</label>
+      <p class="text-xs text-gray-500 mb-2">When you commit a new action with one of these verbs, it'll auto-tag with this team. Use "Retag past" on the team list to apply retroactively.</p>
+      <% user_verbs = Verb.for_user(Current.user).order(:name) %>
+      <% if user_verbs.any? %>
+        <div class="grid grid-cols-2 gap-1 max-h-64 overflow-y-auto border border-gray-200 rounded p-2">
+          <% user_verbs.each do |verb| %>
+            <label class="flex items-center gap-2 text-xs text-gray-700 px-1.5 py-1 rounded hover:bg-gray-50">
+              <%= check_box_tag "action_team[verb_ids][]", verb.id, verb.action_team_id == team.id, class: "rounded border-gray-300" %>
+              <span class="truncate"><%= verb.display_name %></span>
+            </label>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-xs text-gray-400 italic">No verbs yet. Commit some actions first.</p>
+      <% end %>
+      <%# Hidden field ensures verb_ids key is always present so a fully-unchecked submit clears all %>
+      <%= hidden_field_tag "action_team[verb_ids][]", "" %>
+    </div>
+  <% end %>
+
+  <div class="flex items-center gap-3 pt-2">
+    <%= f.submit submit_label, class: "px-4 py-2 rounded bg-blue-600 text-white text-sm hover:bg-blue-700 cursor-pointer" %>
+    <%= link_to "Cancel", action_teams_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+  </div>
+<% end %>

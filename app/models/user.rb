@@ -50,6 +50,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :module_registrations, dependent: :destroy
   has_many :aktions, dependent: :destroy
+  has_many :action_teams, dependent: :destroy
   has_one :action_game_profile, dependent: :destroy
   has_one :google_calendar_connection, dependent: :destroy
 
