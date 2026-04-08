@@ -42,9 +42,9 @@ class ModuleDefinition
     },
     missing_manual: {
       name: "Missing Manual",
-      description: "Structured self-disclosure. Answer frontloading questions and share your manual with people you trust.",
+      description: "The care and feeding of you. Author a small honest doc and hand it to people you'd like to be known by.",
       path: "/manual",
-      visibility: :hidden,
+      visibility: :public,
       access_type: :join,
       icon: "book-open",
       color: "amber-500",

@@ -142,6 +142,17 @@ OCL is a modular app. Each module (Promise Tracker, Action Game, Education, etc.
 2. Save → settings persisted
 - TODO
 
+### 3.7 Missing Manual end-to-end (answer → share → recipient view)
+1. Visit `/manual` (lazy-creates a profile + module registration)
+2. Click **Answer some**, fill in 3 questions in the trickle flow.
+   For at least one, set context to `dating` and privacy to `shared`.
+3. Click **Done for now** → entries appear on `/manual` grouped by category
+4. Click **Share**, enter another user's handle, pick `dating`, submit
+5. As the recipient: visit `/manual/from/owner-handle` — see only the
+   dating-tagged shared/public entries
+- Spec: `spec/requests/manual_spec.rb`, `spec/requests/manual_fill_out_spec.rb`, `spec/requests/manual_share_spec.rb`
+- TODO: feature spec covering the full path in a real browser
+
 ---
 
 ## Not Yet Implemented
