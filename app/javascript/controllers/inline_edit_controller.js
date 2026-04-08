@@ -89,7 +89,7 @@ export default class extends Controller {
 
     select.addEventListener("keydown", (e) => this._handleKey(e))
     select.addEventListener("blur", () => this._save())
-    select.addEventListener("change", () => this._save())
+    // select.addEventListener("change", () => this._save()) <-- This event was breaking everything
 
     this.displayTarget.classList.add("hidden")
     this.element.appendChild(select)
