@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_08_061559) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_08_062615) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -307,6 +307,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_061559) do
     t.index ["category", "position"], name: "index_missing_manual_questions_on_category_and_position"
     t.index ["creator_id"], name: "index_missing_manual_questions_on_creator_id"
     t.index ["visibility"], name: "index_missing_manual_questions_on_visibility"
+  end
+
+  create_table "missing_manual_shares", force: :cascade do |t|
+    t.string "context", null: false
+    t.datetime "created_at", null: false
+    t.integer "owner_id", null: false
+    t.integer "recipient_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_id", "recipient_id", "context"], name: "index_mm_shares_on_owner_recipient_context", unique: true
+    t.index ["owner_id"], name: "index_missing_manual_shares_on_owner_id"
+    t.index ["recipient_id"], name: "index_missing_manual_shares_on_recipient_id"
   end
 
   create_table "module_registrations", force: :cascade do |t|
@@ -686,6 +697,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_061559) do
   add_foreign_key "missing_manual_entries", "users"
   add_foreign_key "missing_manual_profiles", "users"
   add_foreign_key "missing_manual_questions", "users", column: "creator_id"
+  add_foreign_key "missing_manual_shares", "users", column: "owner_id"
+  add_foreign_key "missing_manual_shares", "users", column: "recipient_id"
   add_foreign_key "module_registrations", "users"
   add_foreign_key "notifications", "promises"
   add_foreign_key "notifications", "users"

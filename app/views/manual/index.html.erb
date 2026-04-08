@@ -13,8 +13,23 @@
     <div class="flex gap-2">
       <%= link_to "Answer some", manual_answer_path, class: "px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm" %>
       <%= link_to "Browse all", manual_questions_path, class: "px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm" %>
+      <%= link_to "Share", new_missing_manual_share_path, class: "px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm" %>
     </div>
   </div>
+
+  <% if @my_shares.any? %>
+    <section class="bg-white border border-gray-200 rounded-lg p-4 text-sm">
+      <h2 class="font-medium text-gray-900 mb-2">You're sharing with</h2>
+      <ul class="space-y-1">
+        <% @my_shares.each do |share| %>
+          <li class="flex items-center justify-between">
+            <span>@<%= share.recipient.handle %> &mdash; <em><%= share.context.tr("_", " ") %></em></span>
+            <%= button_to "Revoke", missing_manual_share_path(share), method: :delete, class: "text-xs text-red-700 hover:underline", data: { turbo_confirm: "Revoke access?" } %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 
   <%= form_with model: @profile, url: manual_profile_path, method: :patch, local: true, class: "bg-white border border-gray-200 rounded-lg p-4 flex items-center gap-3 text-sm" do |f| %>
     <%= f.label :questions_per_page, "Questions per page:", class: "text-gray-700" %>

@@ -88,6 +88,8 @@ class User < ApplicationRecord
   # Missing Manual
   has_one :missing_manual_profile, dependent: :destroy
   has_many :missing_manual_entries, dependent: :destroy
+  has_many :missing_manual_shares_as_owner,     class_name: "MissingManualShare", foreign_key: :owner_id,     dependent: :destroy
+  has_many :missing_manual_shares_as_recipient, class_name: "MissingManualShare", foreign_key: :recipient_id, dependent: :destroy
 
   # Phone verification (shared across modules)
   has_many :phone_verifications, dependent: :destroy

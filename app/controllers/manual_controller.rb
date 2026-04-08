@@ -12,6 +12,7 @@ class ManualController < ApplicationController
                                   .group_by { |e| e.missing_manual_question.category }
     @total_questions = MissingManualQuestion.available_to(Current.user).count
     @answered_count  = Current.user.missing_manual_entries.answered.count
+    @my_shares       = Current.user.missing_manual_shares_as_owner.includes(:recipient)
   end
 
   # GET /manual/answer (or /manual/answer/:question_id)
@@ -64,6 +65,27 @@ class ManualController < ApplicationController
     @questions_by_category = MissingManualQuestion.available_to(Current.user)
                                                   .ordered
                                                   .group_by(&:category)
+  end
+
+  # GET /manual/from/:handle
+  def from
+    @owner = User.find_by!(handle: params[:handle])
+    shares = MissingManualShare.for_owner_and_recipient(@owner, Current.user)
+    if shares.empty?
+      render plain: "No access to this manual.", status: :forbidden and return
+    end
+
+    contexts = shares.pluck(:context)
+    @owner_profile = @owner.missing_manual_profile || @owner.build_missing_manual_profile
+
+    @entries_by_category = @owner.missing_manual_entries
+                                 .answered
+                                 .where(privacy: [:shared, :public])
+                                 .includes(:missing_manual_question)
+                                 .select { |e| (e.contexts_array & contexts).any? }
+                                 .sort_by { |e| [e.missing_manual_question.category, e.missing_manual_question.position] }
+                                 .group_by { |e| e.missing_manual_question.category }
+    @contexts = contexts
   end
 
   # PATCH /manual/profile

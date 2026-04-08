@@ -166,6 +166,8 @@ Rails.application.routes.draw do
   post  "/manual/answer",              to: "manual#save_answer",    as: :manual_save_answer
   get   "/manual/questions",           to: "manual#questions",      as: :manual_questions
   patch "/manual/profile",             to: "manual#update_profile", as: :manual_profile
+  get   "/manual/from/:handle",        to: "manual#from",           as: :manual_from
+  resources :missing_manual_shares, only: %i[new create destroy], path: "manual/shares"
 
   # ── Welcome What Is ────────────────────────────────────────────────
   get "/welcome", to: "welcome_dashboard#show", as: :welcome_root
