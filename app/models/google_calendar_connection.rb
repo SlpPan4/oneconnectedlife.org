@@ -1,3 +1,30 @@
+# == Schema Information
+#
+# Table name: google_calendar_connections
+#
+#  id                 :integer          not null, primary key
+#  access_token       :text
+#  broken_reason      :text
+#  google_email       :string
+#  last_synced_at     :datetime
+#  refresh_token      :text
+#  scopes             :string
+#  sync_enabled       :boolean          default(TRUE), not null
+#  sync_status        :string           default("active"), not null
+#  token_expires_at   :datetime
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  google_calendar_id :string
+#  user_id            :integer          not null
+#
+# Indexes
+#
+#  index_google_calendar_connections_on_user_id  (user_id) UNIQUE
+#
+# Foreign Keys
+#
+#  user_id  (user_id => users.id)
+#
 class GoogleCalendarConnection < ApplicationRecord
   SCOPE = "https://www.googleapis.com/auth/calendar.app.created".freeze
   CALENDAR_NAME = "OCL Actions".freeze
