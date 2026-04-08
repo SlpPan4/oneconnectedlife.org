@@ -46,8 +46,13 @@ class WelcomeDashboardController < ApplicationController
       return
     end
 
-    check_in = target.welcome_check_ins.create!(sent_at: Time.current)
-    partner = target
+    # Build first, send via Twilio, then persist only if Twilio accepted it.
+    # Otherwise we'd have a phantom check-in with no message ever delivered.
+    # See #183 for full delivery-status tracking.
+    check_in = target.welcome_check_ins.build(
+      sent_at: Time.current,
+      token: SecureRandom.urlsafe_base64(16)
+    )
 
     url = Rails.application.routes.url_helpers.welcome_check_in_url(
       token: check_in.token,
@@ -55,10 +60,12 @@ class WelcomeDashboardController < ApplicationController
     )
 
     msg = SmsDeliveryService.new(
-      to: partner.phone_number,
+      to: target.phone_number,
       body: "What feeling is there to welcome now?\n\n#{url}",
       channel: :whatsapp
     ).deliver
+
+    check_in.save!
 
     redirect_to welcome_root_path, notice: "Twilio SID: #{msg.sid} | Status: #{msg.status} | To: #{msg.to} | Error: #{msg.error_code || 'none'}"
   rescue => e
