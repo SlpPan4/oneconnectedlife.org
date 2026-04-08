@@ -10,8 +10,11 @@ RSpec.describe WelcomeCheckInScheduler do
 
   describe "#due?" do
     context "during waking hours with no check-ins today" do
+      # Travel to the very end of the waking window so every random schedule
+      # pick is guaranteed to be in the past (otherwise this test is flaky on
+      # the deterministic-random seed derived from user.id).
       it "returns true" do
-        travel_to Time.zone.parse("12:00") do
+        travel_to Time.zone.parse("21:00") do
           expect(subject.due?).to be true
         end
       end
@@ -68,26 +71,32 @@ RSpec.describe WelcomeCheckInScheduler do
     end
   end
 
-  describe "#upcoming_times" do
-    # WelcomeCheckInJob runs at :00 and :30 of each hour (cron 0,30 * * * *).
-    # The displayed upcoming times must match when delivery will actually happen,
-    # so each scheduled minute is rounded UP to the next :00 or :30 boundary.
-    it "rounds each scheduled time up to the next :00 or :30 boundary" do
+  describe "#todays_slots" do
+    it "returns one slot per scheduled check-in for the day" do
       travel_to Time.zone.parse("08:00") do
-        times = subject.upcoming_times
-        expect(times).not_to be_empty
-        times.each do |t|
-          expect(t.min).to satisfy("be 0 or 30, got #{t.min}") { |m| m == 0 || m == 30 }
-          expect(t.sec).to eq(0)
+        slots = subject.todays_slots
+        expect(slots.length).to eq(profile.check_ins_per_day)
+      end
+    end
+
+    it "returns a 10-minute bucket within the waking window for each slot" do
+      travel_to Time.zone.parse("08:00") do
+        subject.todays_slots.each do |slot|
+          expect(slot[:bucket_end_minute] - slot[:bucket_start_minute]).to eq(10)
+          expect(slot[:bucket_start_minute] % 10).to eq(0)
+          expect(slot[:bucket_start_minute]).to be >= profile.waking_start_hour * 60
+          expect(slot[:bucket_end_minute]).to be <= profile.waking_end_hour * 60
+          expect(slot[:sent_at]).to be_nil
         end
       end
     end
 
-    it "returns times that are not in the past" do
-      travel_to Time.zone.parse("12:00") do
-        subject.upcoming_times.each do |t|
-          expect(t).to be >= Time.current
-        end
+    it "matches sent check-ins positionally and exposes their actual sent_at" do
+      travel_to Time.zone.parse("08:00") do
+        first_sent = create(:welcome_check_in, user: user, sent_at: Time.current)
+        slots = subject.todays_slots
+        expect(slots.first[:sent_at]).to be_within(1.second).of(first_sent.sent_at)
+        expect(slots.drop(1).map { |s| s[:sent_at] }).to all(be_nil)
       end
     end
   end
@@ -108,14 +117,14 @@ RSpec.describe WelcomeCheckInScheduler do
       # 23:30 UTC == 08:30 next day in Tokyo. Server (UTC) thinks "today" but
       # the user is already in "tomorrow".
       travel_to Time.utc(2026, 4, 7, 23, 30) do
-        utc_times = nil
-        Time.use_zone("UTC") { utc_times = subject.upcoming_times.map(&:to_i) }
+        utc_buckets = nil
+        Time.use_zone("UTC") { utc_buckets = subject.todays_slots.map { |s| s[:bucket_start_minute] } }
 
-        tokyo_times = nil
-        Time.use_zone("Asia/Tokyo") { tokyo_times = subject.upcoming_times.map(&:to_i) }
+        tokyo_buckets = nil
+        Time.use_zone("Asia/Tokyo") { tokyo_buckets = subject.todays_slots.map { |s| s[:bucket_start_minute] } }
 
-        expect(utc_times).to eq(tokyo_times),
-          "scheduler should produce identical times regardless of caller Time.zone"
+        expect(utc_buckets).to eq(tokyo_buckets),
+          "scheduler should produce identical slots regardless of caller Time.zone"
       end
     end
   end

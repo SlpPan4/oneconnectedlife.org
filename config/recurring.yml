@@ -21,7 +21,7 @@ default: &default
 
   welcome_check_in:
     class: WelcomeCheckInJob
-    schedule: "0,30 * * * *"
+    schedule: "*/10 * * * *"
 
   welcome_weekly_summary:
     class: WelcomeWeeklySummaryJob

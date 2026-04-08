@@ -1,6 +1,11 @@
 class WelcomeCheckInScheduler
   MIN_GAP_MINUTES = 60
 
+  # Width of the displayed delivery window. Must match the WelcomeCheckInJob
+  # recurring tick (config/recurring.yml: "*/10 * * * *") so the window is the
+  # tightest range that always contains the actual delivery instant.
+  BUCKET_MINUTES = 10
+
   def initialize(user)
     @user = user
     @profile = user.welcome_profile
@@ -24,24 +29,31 @@ class WelcomeCheckInScheduler
     end
   end
 
-  # Returns upcoming check-in times as Time objects in user's timezone (for dashboard display).
-  # Each scheduled minute is rounded UP to the next :00 or :30 boundary because the
-  # WelcomeCheckInJob recurring task fires on that cadence (cron 0,30 * * * *), so the
-  # actual delivery time will be the next half-hour mark after the random scheduled minute.
-  def upcoming_times
+  # Returns today's check-in slots in order, each as a hash with:
+  #   :bucket_start_minute / :bucket_end_minute — minute-of-day window
+  #     (BUCKET_MINUTES wide) that contains the actual delivery instant
+  #   :sent_at — Time the matching check-in was actually delivered, or nil
+  #     if the slot is still pending
+  #
+  # Pending slots are shown as a window because the exact delivery instant
+  # depends on the WelcomeCheckInJob recurring tick. Once a check-in has been
+  # delivered, the slot exposes the precise sent_at instead.
+  #
+  # Sent check-ins are matched to slots positionally (Nth sent ↔ Nth slot).
+  def todays_slots
     in_user_timezone do
       return [] unless @profile&.active?
 
-      user_time = current_user_time
-      current_min = current_minute(user_time)
-      sent = today_count
-      times = scheduled_times_for_today
+      minutes = scheduled_times_for_today
+      sent_times = @user.welcome_check_ins.today.order(:sent_at).pluck(:sent_at)
 
-      (times[sent..] || []).filter_map do |min|
-        delivery_min = round_up_to_job_tick(min)
-        next if delivery_min < current_min
-
-        user_time.beginning_of_day + delivery_min.minutes
+      minutes.each_with_index.map do |min, i|
+        bucket_start = (min / BUCKET_MINUTES) * BUCKET_MINUTES
+        {
+          bucket_start_minute: bucket_start,
+          bucket_end_minute: bucket_start + BUCKET_MINUTES,
+          sent_at: sent_times[i]
+        }
       end
     end
   end
@@ -78,12 +90,6 @@ class WelcomeCheckInScheduler
 
   def current_minute(user_time)
     user_time.hour * 60 + user_time.min
-  end
-
-  # Round a minute-of-day UP to the next :00 or :30 (matching WelcomeCheckInJob cron 0,30 * * * *).
-  def round_up_to_job_tick(minute_of_day)
-    remainder = minute_of_day % 30
-    remainder.zero? ? minute_of_day : minute_of_day + (30 - remainder)
   end
 
   def next_scheduled_minute(sent_today)
