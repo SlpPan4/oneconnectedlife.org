@@ -14,6 +14,13 @@
     </p>
   </header>
 
+  <% if @public_manual_entries_by_category.any? %>
+    <%= render "missing_manual",
+               user: @user,
+               profile: @manual_profile,
+               entries_by_category: @public_manual_entries_by_category %>
+  <% end %>
+
   <% if @widgets.any? %>
     <% @widgets.each do |widget| %>
       <section class="bg-white p-6 rounded-xl shadow-sm mb-6">

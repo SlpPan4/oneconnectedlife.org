@@ -5,6 +5,14 @@ class ProfilesController < ApplicationController
     @user = User.find_by!(handle: params[:handle])
     @widgets = @user.enabled_widgets
     @is_owner = authenticated? && Current.user == @user
+
+    @public_manual_entries_by_category = @user.missing_manual_entries
+                                              .answered
+                                              .where(privacy: :public)
+                                              .includes(:missing_manual_question)
+                                              .sort_by { |e| [e.missing_manual_question.category, e.missing_manual_question.position] }
+                                              .group_by { |e| e.missing_manual_question.category }
+    @manual_profile = @user.missing_manual_profile
   end
 
   def edit

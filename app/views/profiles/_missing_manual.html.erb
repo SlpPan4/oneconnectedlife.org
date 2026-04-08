@@ -1,0 +1,18 @@
+<%# Locals: user, profile, entries_by_category %>
+<section class="bg-white p-6 rounded-xl shadow-sm mb-6">
+  <h2 class="text-xl font-semibold text-gray-900 mb-4">
+    <%= profile&.title_for(user) || "The care and feeding of #{user.name}" %>
+  </h2>
+
+  <% entries_by_category.each do |category, entries| %>
+    <div class="mb-5 last:mb-0">
+      <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2"><%= category %></h3>
+      <% entries.each do |entry| %>
+        <div class="mb-3 last:mb-0">
+          <p class="text-gray-900 font-medium"><%= entry.missing_manual_question.text %></p>
+          <p class="text-gray-700 whitespace-pre-line mt-1"><%= entry.answer %></p>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>
