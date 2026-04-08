@@ -41,7 +41,7 @@ class Aktion < ApplicationRecord
 
   attr_accessor :force_broadcast
 
-  before_validation :infer_team_from_verb
+  before_validation :infer_team_from_verb, on: :create
 
   after_create_commit :broadcast_dashboard_refresh
   after_update_commit :broadcast_dashboard_refresh, unless: :skip_broadcast?
