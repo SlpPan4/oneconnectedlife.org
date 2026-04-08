@@ -161,16 +161,24 @@ verbs = {
   "Building" => %w[Assembling Repairing Crafting]
 }
 
+# Verb uniqueness is scoped on (name, parent_id) only — not user_id — so
+# match find_or_create_by to that scope, then ensure user_id is nil for system verbs.
+def upsert_system_verb!(name:, parent: nil)
+  verb = Verb.find_or_create_by!(name: name, parent: parent)
+  verb.update!(user: nil) if verb.user_id.present?
+  verb
+end
+
 verbs.each do |parent_name, children|
-  parent = Verb.find_or_create_by!(name: parent_name, parent: nil, user: nil)
+  parent = upsert_system_verb!(name: parent_name)
   children.each do |child_name|
-    Verb.find_or_create_by!(name: child_name, parent: parent, user: nil)
+    upsert_system_verb!(name: child_name, parent: parent)
   end
 end
 
 # Top-level verbs (no children)
 %w[Presenting Facilitating Networking Shopping Exploring Brainstorming Analyzing Strategizing Negotiating Volunteering].each do |name|
-  Verb.find_or_create_by!(name: name, parent: nil, user: nil)
+  upsert_system_verb!(name: name)
 end
 
 puts "Seeding T-Group event..."
