@@ -5,6 +5,7 @@
     <table class="w-full text-sm">
       <thead class="bg-gray-50 border-b border-gray-200">
         <tr>
+          <th class="text-left px-4 py-3 font-medium text-gray-600">ID</th>
           <th class="text-left px-4 py-3 font-medium text-gray-600">Name</th>
           <th class="text-left px-4 py-3 font-medium text-gray-600">Email</th>
           <th class="text-left px-4 py-3 font-medium text-gray-600">Joined</th>
@@ -15,6 +16,7 @@
       <tbody>
         <% @users.each do |user| %>
           <tr class="border-b border-gray-100 hover:bg-gray-50">
+            <td class="px-4 py-3 text-gray-400 font-mono text-xs"><%= user.id %></td>
             <td class="px-4 py-3">
               <%= link_to user.display_name, admin_user_path(user), class: "font-medium text-gray-900 hover:text-blue-600" %>
               <% if user.admin? %>
