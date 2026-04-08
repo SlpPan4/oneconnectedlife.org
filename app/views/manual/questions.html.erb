@@ -1,0 +1,28 @@
+<% content_for(:title) { "All questions — #{@profile.title_for(Current.user)}" } %>
+
+<div class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+  <div class="flex items-baseline justify-between">
+    <h1 class="text-2xl font-semibold text-gray-900">All the questions</h1>
+    <%= link_to "Back to my manual", manual_root_path, class: "text-sm text-gray-500 hover:text-gray-800 underline" %>
+  </div>
+
+  <p class="text-gray-600">Pick anything that catches your eye. You don't have to do them in order.</p>
+
+  <% @questions_by_category.each do |category, questions| %>
+    <section class="bg-white border border-gray-200 rounded-lg p-6 space-y-3">
+      <h2 class="text-lg font-semibold text-gray-900"><%= category %></h2>
+      <ul class="divide-y divide-gray-100">
+        <% questions.each do |q| %>
+          <li class="py-2 flex items-center justify-between gap-4">
+            <span class="text-gray-800"><%= q.text %></span>
+            <% if @answered_ids.include?(q.id) %>
+              <%= link_to "answered ✓", manual_answer_question_path(question_id: q.id), class: "text-xs text-green-700 bg-green-50 px-2 py-1 rounded border border-green-200 whitespace-nowrap" %>
+            <% else %>
+              <%= link_to "answer", manual_answer_question_path(question_id: q.id), class: "text-xs text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-200 whitespace-nowrap" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</div>

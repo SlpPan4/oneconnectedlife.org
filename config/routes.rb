@@ -160,7 +160,12 @@ Rails.application.routes.draw do
   end
 
   # ── Missing Manual ─────────────────────────────────────────────────
-  get "/manual", to: "manual#index", as: :manual_root
+  get   "/manual",                     to: "manual#index",          as: :manual_root
+  get   "/manual/answer",              to: "manual#answer",         as: :manual_answer
+  get   "/manual/answer/:question_id", to: "manual#answer",         as: :manual_answer_question
+  post  "/manual/answer",              to: "manual#save_answer",    as: :manual_save_answer
+  get   "/manual/questions",           to: "manual#questions",      as: :manual_questions
+  patch "/manual/profile",             to: "manual#update_profile", as: :manual_profile
 
   # ── Welcome What Is ────────────────────────────────────────────────
   get "/welcome", to: "welcome_dashboard#show", as: :welcome_root
