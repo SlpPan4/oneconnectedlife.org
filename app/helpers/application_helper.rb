@@ -34,10 +34,10 @@ module ApplicationHelper
     dt.in_time_zone.strftime("%b %d #{time_only_format} %Z")
   end
 
-  # Render a minute-of-day window like "between 9:20 and 9:30" (24h) or
-  # "between 9:20 AM and 9:30 AM" (12h), respecting the user's time format pref.
+  # Render a minute-of-day window like "9:20-9:30" (24h) or
+  # "9:20 AM-9:30 AM" (12h), respecting the user's time format pref.
   def time_window_label(start_minute_of_day, end_minute_of_day)
-    "between #{format_minute_of_day(start_minute_of_day)} and #{format_minute_of_day(end_minute_of_day)}"
+    "#{format_minute_of_day(start_minute_of_day)}-#{format_minute_of_day(end_minute_of_day)}"
   end
 
   def onboarding_tour_attrs
