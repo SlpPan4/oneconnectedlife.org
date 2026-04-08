@@ -85,4 +85,62 @@ RSpec.describe "Zoom Webhooks" do
       expect(response).to have_http_status(:unauthorized)
     end
   end
+
+  describe "recording.transcript_completed event" do
+    let!(:video) { create(:video, zoom_meeting_id: "meeting_xyz", status: "awaiting_transcript") }
+
+    let(:payload) do
+      {
+        event: "recording.transcript_completed",
+        payload: {
+          object: {
+            id: "meeting_xyz",
+            topic: "CG Weekly",
+            recording_files: []
+          }
+        }
+      }
+    end
+
+    def post_signed(payload)
+      timestamp = Time.current.to_i.to_s
+      body_json = payload.to_json
+      message = "v0:#{timestamp}:#{body_json}"
+      signature = "v0=" + OpenSSL::HMAC.hexdigest("SHA256", webhook_secret, message)
+
+      post webhook_url,
+        params: body_json,
+        headers: {
+          "Content-Type" => "application/json",
+          "x-zm-request-timestamp" => timestamp,
+          "x-zm-signature" => signature
+        }
+    end
+
+    it "enqueues RefreshVideoTranscriptJob for the matching video" do
+      expect {
+        post_signed(payload)
+      }.to have_enqueued_job(RefreshVideoTranscriptJob).with(video, attempt: 1)
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "is a no-op when no matching video exists" do
+      payload[:payload][:object][:id] = "unknown_meeting"
+
+      expect {
+        post_signed(payload)
+      }.not_to have_enqueued_job(RefreshVideoTranscriptJob)
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "is a no-op when the matching video already has a transcript" do
+      video.update!(transcript: "[0:00] already here", status: "published")
+
+      expect {
+        post_signed(payload)
+      }.not_to have_enqueued_job(RefreshVideoTranscriptJob)
+    end
+  end
 end

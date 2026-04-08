@@ -11,8 +11,8 @@ class VideoSummarizerService
     transcript = fetch_transcript
 
     if transcript.blank?
-      Rails.logger.warn("VideoSummarizerService: No transcript available for Video##{@video.id} (#{@video.youtube_id}) — skipping summarization, can retry later")
-      @video.update!(status: "published")
+      Rails.logger.warn("VideoSummarizerService: No transcript available for Video##{@video.id} (#{@video.youtube_id}) — marking awaiting_transcript for retry")
+      @video.update!(status: "awaiting_transcript")
       return
     end
 
@@ -45,48 +45,7 @@ class VideoSummarizerService
   private
 
   def fetch_transcript
-    return @video.transcript if @video.transcript.present?
-
-    fetch_via_youtube_api
-  end
-
-  def fetch_via_youtube_api
-    api_key = ENV["GOOGLE_API_KEY"]
-    return nil unless api_key.present?
-
-    # Step 1: List caption tracks
-    list_url = "https://www.googleapis.com/youtube/v3/captions?videoId=#{@video.youtube_id}&part=snippet&key=#{api_key}"
-    list_response = Net::HTTP.get_response(URI(list_url))
-    return nil unless list_response.is_a?(Net::HTTPSuccess)
-
-    captions = JSON.parse(list_response.body)["items"]
-    return nil if captions.blank?
-
-    # Prefer English, fall back to first available
-    caption = captions.find { |c| c.dig("snippet", "language")&.start_with?("en") } || captions.first
-    caption_id = caption["id"]
-
-    # Download caption track via OAuth
-    service = YoutubeCredentials.youtube_service
-    srt = service.download_caption(caption_id, tfmt: "srt")
-    parse_srt(srt)
-  rescue Google::Apis::Error => e
-    Rails.logger.warn("YouTube API transcript fetch failed: #{e.message}")
-    nil
-  rescue => e
-    Rails.logger.warn("YouTube API transcript fetch failed: #{e.message}")
-    nil
-  end
-
-  def parse_srt(srt)
-    lines = []
-    srt.scan(/(\d{2}):(\d{2}):(\d{2}),\d{3} --> .*?\n(.*?)(?:\n\n|\z)/m).each do |h, m, s, text|
-      h, m, s = h.to_i, m.to_i, s.to_i
-      ts = h > 0 ? "#{h}:#{format('%02d', m)}:#{format('%02d', s)}" : "#{m}:#{format('%02d', s)}"
-      clean = text.strip.gsub("\n", " ")
-      lines << "[#{ts}] #{clean}" if clean.present?
-    end
-    lines.any? ? lines.join("\n") : nil
+    @video.transcript.presence
   end
 
   def summarize(transcript)

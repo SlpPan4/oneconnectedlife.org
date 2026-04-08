@@ -31,6 +31,20 @@ class ZoomWebhooksController < ApplicationController
       end
     end
 
+    # Handle recording.transcript_completed event — Zoom fires this when the
+    # audio transcript (VTT) becomes available, often after recording.completed.
+    if params[:event] == "recording.transcript_completed"
+      meeting_id = params.dig(:payload, :object, :id)&.to_s
+      video = Video.find_by(zoom_meeting_id: meeting_id) if meeting_id.present?
+
+      if video && video.transcript.blank?
+        RefreshVideoTranscriptJob.perform_later(video, attempt: 1)
+        Rails.logger.info("[ZoomWebhook] Enqueued transcript refresh for Video##{video.id} (meeting #{meeting_id})")
+      else
+        Rails.logger.info("[ZoomWebhook] transcript_completed: no action for meeting #{meeting_id} (video=#{video&.id || 'none'})")
+      end
+    end
+
     head :ok
   end
 

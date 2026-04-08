@@ -18,15 +18,15 @@ class ZoomToYoutubeJob < ApplicationJob
     end
 
     # Read Zoom transcripts (VTT files) if available
-    zoom_transcript = result.transcripts.map { |path| parse_vtt(File.read(path)) }.join("\n")
+    zoom_transcript = result.transcripts.map { |path| ZoomVttParser.parse(File.read(path)) }.join("\n")
 
     # Read Zoom chat transcript if available
     chat_transcript = result.chat_files.map { |path| File.read(path) }.join("\n").presence
 
     # Step 2: Process each video
-    success_count = 0
+    processed_videos = []
     result.videos.each_with_index do |video_path, index|
-      process_video(
+      video = process_video(
         video_path: video_path,
         topic: result.meeting_topic,
         start_time: result.start_time,
@@ -37,17 +37,30 @@ class ZoomToYoutubeJob < ApplicationJob
         index: index,
         total: result.videos.size
       )
-      success_count += 1
+      processed_videos << video
     rescue => e
       Rails.logger.error("[ZoomToYoutubeJob] Failed to process video #{video_path}: #{e.message}")
       next
     end
 
-    # Step 3: Delete Zoom cloud recording only if ALL videos uploaded successfully
-    if meeting_id.present? && success_count == result.videos.size
+    # Step 3: Schedule retry for any video left awaiting transcript
+    processed_videos.each do |video|
+      next unless video&.awaiting_transcript?
+      Rails.logger.info("[ZoomToYoutubeJob] Video##{video.id} awaiting transcript — scheduling retry")
+      RefreshVideoTranscriptJob.set(wait: RefreshVideoTranscriptJob::RETRY_DELAYS[1]).perform_later(video, attempt: 1)
+    end
+
+    # Step 4: Delete Zoom cloud recording only if ALL videos uploaded AND fully summarized.
+    # Anything still awaiting_transcript needs the recording to remain so the retry can fetch it.
+    all_uploaded = processed_videos.compact.size == result.videos.size
+    all_done = processed_videos.compact.all? { |v| v.published? }
+
+    if meeting_id.present? && all_uploaded && all_done
       delete_zoom_recording(meeting_id)
-    elsif success_count < result.videos.size
-      Rails.logger.warn("[ZoomToYoutubeJob] Skipping Zoom recording deletion — #{result.videos.size - success_count} video(s) failed")
+    elsif !all_uploaded
+      Rails.logger.warn("[ZoomToYoutubeJob] Skipping Zoom recording deletion — #{result.videos.size - processed_videos.compact.size} video(s) failed")
+    else
+      Rails.logger.info("[ZoomToYoutubeJob] Skipping Zoom recording deletion — at least one video awaiting transcript")
     end
   ensure
     cleanup_temp_files
@@ -88,12 +101,15 @@ class ZoomToYoutubeJob < ApplicationJob
     # Step 2d: Summarize (tightly coupled — runs immediately)
     Rails.logger.info("[ZoomToYoutubeJob] Summarizing video #{video.id}")
     SummarizeVideoJob.perform_now(video)
+    video.reload
 
     # Step 2e: Push chapters to YouTube
-    if video.reload.chapters.present?
+    if video.chapters.present?
       Rails.logger.info("[ZoomToYoutubeJob] Pushing chapters to YouTube for #{youtube_id}")
       YoutubeChaptersService.new(video).call
     end
+
+    video
   end
 
   def build_title(topic, start_time, index, total)
@@ -112,17 +128,6 @@ class ZoomToYoutubeJob < ApplicationJob
   def parse_date(start_time)
     return nil unless start_time.present?
     Time.parse(start_time).to_date
-  end
-
-  def parse_vtt(vtt_content)
-    lines = []
-    vtt_content.scan(/(\d{2}):(\d{2}):(\d{2})\.\d+ --> .*?\n(.*?)(?:\n\n|\z)/m).each do |h, m, s, text|
-      h, m, s = h.to_i, m.to_i, s.to_i
-      ts = h > 0 ? "#{h}:#{format('%02d', m)}:#{format('%02d', s)}" : "#{m}:#{format('%02d', s)}"
-      clean = text.strip.gsub("\n", " ")
-      lines << "[#{ts}] #{clean}" if clean.present?
-    end
-    lines.join("\n")
   end
 
   PARTICIPANT_ALIASES = VideoSummarizerService::PARTICIPANT_ALIASES

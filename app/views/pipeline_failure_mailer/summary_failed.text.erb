@@ -1,0 +1,22 @@
+Video #<%= @video.id %> failed to be summarized after retrying.
+
+Title: <%= @video.title %>
+Recorded on: <%= @video.recorded_on || "unknown" %>
+Zoom meeting id: <%= @video.zoom_meeting_id || "(none)" %>
+YouTube: <%= @video.youtube_url %>
+Admin: <%= @video_url %>
+
+The Zoom→YouTube pipeline could not obtain a transcript for this video after several
+retries. The Zoom cloud recording has been left in place — investigate manually.
+
+Possible causes:
+  - Zoom never generated an audio transcript (very short meeting?)
+  - Zoom transcript generation took longer than the retry window
+  - Zoom recording was deleted before the retries finished
+
+Next steps:
+  1. Visit <%= @video_url %>
+  2. Check the Zoom recording for that meeting id
+  3. If a transcript exists, you can retry manually:
+       Video.find(<%= @video.id %>).update!(transcript: "...")
+       SummarizeVideoJob.perform_now(Video.find(<%= @video.id %>))

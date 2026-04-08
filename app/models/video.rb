@@ -31,7 +31,7 @@
 #  uploader_id  (uploader_id => users.id)
 #
 class Video < ApplicationRecord
-  STATUSES = %w[draft processing published error].freeze
+  STATUSES = %w[draft processing awaiting_transcript published error summary_failed].freeze
 
   belongs_to :uploader, class_name: "User", optional: true
 
@@ -81,6 +81,14 @@ class Video < ApplicationRecord
 
   def processing?
     status == "processing"
+  end
+
+  def awaiting_transcript?
+    status == "awaiting_transcript"
+  end
+
+  def summary_failed?
+    status == "summary_failed"
   end
 
   def published?

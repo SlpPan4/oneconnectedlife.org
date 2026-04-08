@@ -1,0 +1,26 @@
+<h2>Video #<%= @video.id %> failed to be summarized</h2>
+
+<p>The Zoom→YouTube pipeline could not obtain a transcript for this video after several retries.</p>
+
+<ul>
+  <li><strong>Title:</strong> <%= @video.title %></li>
+  <li><strong>Recorded on:</strong> <%= @video.recorded_on || "unknown" %></li>
+  <li><strong>Zoom meeting id:</strong> <%= @video.zoom_meeting_id || "(none)" %></li>
+  <li><strong>YouTube:</strong> <%= link_to @video.youtube_url, @video.youtube_url %></li>
+  <li><strong>Admin:</strong> <%= link_to @video_url, @video_url %></li>
+</ul>
+
+<p>The Zoom cloud recording has been left in place — investigate manually.</p>
+
+<p>Possible causes:</p>
+<ul>
+  <li>Zoom never generated an audio transcript (very short meeting?)</li>
+  <li>Zoom transcript generation took longer than the retry window</li>
+  <li>Zoom recording was deleted before the retries finished</li>
+</ul>
+
+<p>To retry manually after locating a transcript:</p>
+<pre>
+Video.find(<%= @video.id %>).update!(transcript: "...")
+SummarizeVideoJob.perform_now(Video.find(<%= @video.id %>))
+</pre>

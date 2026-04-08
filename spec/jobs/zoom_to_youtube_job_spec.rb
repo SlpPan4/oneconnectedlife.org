@@ -144,10 +144,34 @@ RSpec.describe ZoomToYoutubeJob do
       allow(ZoomClient).to receive(:new).and_return(mock_zoom_client)
     end
 
-    it "deletes Zoom recording after all videos succeed" do
+    it "deletes Zoom recording after all videos succeed and are summarized" do
+      allow(SummarizeVideoJob).to receive(:perform_now) do |video|
+        video.update!(status: "published", tldr: "ok")
+      end
+
       described_class.perform_now(meeting_id: "meeting_abc")
 
       expect(mock_zoom_client).to have_received(:delete_meeting_recordings).with("meeting_abc")
+    end
+
+    it "does not delete recording when a video is awaiting transcript" do
+      allow(SummarizeVideoJob).to receive(:perform_now) do |video|
+        video.update!(status: "awaiting_transcript")
+      end
+
+      described_class.perform_now(meeting_id: "meeting_abc")
+
+      expect(mock_zoom_client).not_to have_received(:delete_meeting_recordings)
+    end
+
+    it "schedules a RefreshVideoTranscriptJob when video is awaiting transcript" do
+      allow(SummarizeVideoJob).to receive(:perform_now) do |video|
+        video.update!(status: "awaiting_transcript")
+      end
+
+      expect {
+        described_class.perform_now(meeting_id: "meeting_abc")
+      }.to have_enqueued_job(RefreshVideoTranscriptJob).at_least(:once)
     end
 
     it "does not delete if any video fails" do

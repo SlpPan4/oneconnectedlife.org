@@ -57,11 +57,11 @@ RSpec.describe VideoSummarizerService do
         allow_any_instance_of(described_class).to receive(:fetch_transcript).and_return(nil)
       end
 
-      it "sets status to published without summary" do
+      it "sets status to awaiting_transcript without summary" do
         described_class.new(video).call
 
         video.reload
-        expect(video.status).to eq("published")
+        expect(video.status).to eq("awaiting_transcript")
         expect(video.tldr).to be_nil
         expect(video.summary).to be_nil
       end
