@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_08_050052) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_08_061129) do
   create_table "action_game_profiles", force: :cascade do |t|
     t.integer "alerts_volume", default: 70, null: false
     t.boolean "allow_late_commit", default: false, null: false
@@ -269,6 +269,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_050052) do
     t.string "video_url"
     t.index ["user_id"], name: "index_life_updates_on_user_id"
     t.index ["video_id"], name: "index_life_updates_on_video_id"
+  end
+
+  create_table "missing_manual_questions", force: :cascade do |t|
+    t.string "category", null: false
+    t.datetime "created_at", null: false
+    t.integer "creator_id"
+    t.json "default_contexts", default: []
+    t.integer "default_importance", default: 3, null: false
+    t.integer "position", default: 0, null: false
+    t.text "text", null: false
+    t.datetime "updated_at", null: false
+    t.integer "visibility", default: 0, null: false
+    t.index ["category", "position"], name: "index_missing_manual_questions_on_category_and_position"
+    t.index ["creator_id"], name: "index_missing_manual_questions_on_creator_id"
+    t.index ["visibility"], name: "index_missing_manual_questions_on_visibility"
   end
 
   create_table "module_registrations", force: :cascade do |t|
@@ -644,6 +659,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_050052) do
   add_foreign_key "invitations", "users", column: "inviter_id"
   add_foreign_key "life_updates", "users"
   add_foreign_key "life_updates", "videos"
+  add_foreign_key "missing_manual_questions", "users", column: "creator_id"
   add_foreign_key "module_registrations", "users"
   add_foreign_key "notifications", "promises"
   add_foreign_key "notifications", "users"

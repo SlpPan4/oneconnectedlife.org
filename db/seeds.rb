@@ -235,4 +235,6 @@ unless Rails.env.production?
   VideoModule.find_or_create_by!(video: video, module_key: "connection_games")
 end
 
+require_relative "seeds/missing_manual_questions"
+
 puts "Done!"
